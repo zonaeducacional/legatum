@@ -1,0 +1,88 @@
+Legatum art licence
+===================
+
+The original artwork in this repository is licensed under the Creative Commons
+Attribution 4.0 International licence (CC BY 4.0):
+
+    https://creativecommons.org/licenses/by/4.0/legalcode
+
+You may share and adapt it, including commercially, if you give appropriate credit
+("Legatum, Sam Corcos and contributors, CC BY 4.0"), link to the licence, and say whether
+you made changes.
+
+What this covers
+----------------
+Every image and video in this repository that depicts Legatum is under CC BY 4.0, wherever
+it sits: generated art, sprites, icons, heraldry, screenshots, diagrams and film. The main
+places are:
+
+- app/src/assets/      unit, city, era, leader, people, resource and key art, icons and heraldry
+- app/public/terrain/  terrain sprites
+- app/public/wonders/  natural-wonder sprites
+- app/public/favicon*, apple-touch-icon.png  the app icon
+- docs/media/          screenshots, diagrams and film
+- docs/design/         design-review images
+
+Images elsewhere (for example under docs/playtests/, docs/research/, docs/status/,
+docs/sim-results/, tools/design/ and app/e2e/) are covered in the same way.
+
+What this does not cover
+------------------------
+- Everything that is not an image or a video: source code, scripts, documentation, in-game
+  text, the art prompts (`*.prompt.txt`), scenarios, saves, test fixtures, simulation results
+  and other data files. These are under the MIT licence (LICENSE).
+- Audio (app/public/audio/). All shipped music and sound effects are third-party works: some
+  released under CC0 1.0 (Kenney, Breviceps, vitalezzz and others), the music of each people, the
+  battle sounds and the sounds of the land from 0 A.D. by Wildfire Games under CC BY-SA 3.0,
+  later-era music from Unknown Horizons and the Warzone 2100 soundtracks under CC BY-SA 3.0 (the edited files stay under
+  CC BY-SA 3.0) and from FreeCol under CC BY 4.0, four pieces for the Aztecs by Alexandr Zhelanov under
+  CC BY 3.0 and CC BY 4.0, and three Freesound recordings under CC BY 4.0
+  and CC BY 3.0, and twelve files from The Battle for Wesnoth and Warzone 2100 under the GPL,
+  version 2 or later. See app/public/audio/CREDITS.md and
+  app/public/audio/licenses/.
+- Fonts (Cormorant and Libre Franklin, SIL Open Font License 1.1), installed from npm through
+  `@fontsource` and not stored in this repository.
+- Historical peoples, places and names depicted in the game, which are public-domain history.
+- The 3D unit models of the 3D map (app/public/models/units/). Each is built on the skeleton and
+  animations of a unit from the open-source game 0 A.D. by Wildfire Games (https://play0ad.com),
+  licensed under the Creative Commons Attribution-ShareAlike 3.0 licence (CC BY-SA 3.0,
+  https://creativecommons.org/licenses/by-sa/3.0/), so each model is licensed under CC BY-SA 3.0 as
+  a whole, not CC BY 4.0. A screenshot or film that shows one of these models contains CC BY-SA 3.0
+  art and must carry its credit. The Spearman
+  (spearman.glb) also adapts "Hoplite Warrior" by Casey DeDore
+  (https://sketchfab.com/3d-models/hoplite-warrior-62d5291dd0454cb28a29a37056a59013), licensed
+  under CC BY 4.0, and its helmet is "PBR Corinthian Helmet" by timothyhsu
+  (https://sketchfab.com/3d-models/793a3eb779454e8db5552ac934f20098), licensed under CC BY 4.0.
+  Credit: "Hoplite Warrior by Casey DeDore (Sketchfab), CC BY 4.0; helmet: PBR Corinthian Helmet
+  by timothyhsu (Sketchfab), CC BY 4.0; animation
+  and rig: 0 A.D. art by Wildfire Games, CC BY-SA 3.0; adapted for Legatum". The sources used and
+  what we changed are in app/public/models/units/PROVENANCE-<model>.md.
+- The 3D map's trees, rock surface and water normal maps are third-party files released under CC0 1.0,
+  not covered by this licence and needing no attribution (courtesy credit is given): seven tree models
+  from Kenney's Nature Kit (app/public/models/trees/), "Rock 06" by Rob Tuytel / Poly Haven
+  (app/public/textures/map3d/rock-strata.webp), and the Ocean and Wave normal maps by Procedural Texture
+  Online (app/public/textures/map3d/ocean-normal.webp, wave-normal.webp). Sources are in
+  app/public/models/PROVENANCE-trees.md, app/public/textures/PROVENANCE-rock.md and
+  app/public/textures/PROVENANCE-water.md.
+
+How the art was made
+--------------------
+All of the 2D art is AI-generated (the 3D unit models, trees, rock surface and water normal maps above are the exceptions). Most of it was generated with OpenAI image models (through
+ChatGPT and the Codex image tool) from prompts, many of which are stored beside the files in
+the source tree (`*.prompt.txt`). The results were then selected, cropped, resized and
+composed for the game. The full-size masters of several sets are in this repository beside
+the files the game loads. `app/src/assets/PROVENANCE.md` lists, for each class of asset, how
+it was made and where its prompts are; a few sets have no stored prompt. The icons, heraldry glyphs and seals are drawn as SVG by scripts in this
+repository.
+
+Because purely machine-generated images may not attract copyright in some jurisdictions, the
+licence applies to the extent that rights exist.
+
+The Niter, Oil and Silicon resource medallions in app/src/assets/resources/ were generated
+with the Codex OpenAI image-generation tool on 2026-10-24 from the prompts beside the PNGs,
+using the existing resource medallions as visual references. Selected variants were resized
+for the game. They are included under the CC BY 4.0 terms above to the extent rights exist.
+
+Trademarks
+----------
+Legatum is an independent project and is not affiliated with, endorsed by or derived from Sid Meier's Civilization, Take-Two Interactive Software, Inc. or Firaxis Games; "Civilization" is their trademark and is named only to describe the genre.
