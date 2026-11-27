@@ -32,7 +32,7 @@ export function wonderReward(wonder: Wonder): { gold: number; science: number } 
 /** Public assets keep this URL usable by the app and Playwright's Node fixtures. */
 export function wonderArt(wonder: Wonder, style: 'a' | 'b'): string {
   const { slug } = WONDER_INFO[wonder];
-  return `/wonders/${slug}-${style}-${style === 'a' ? '512' : '128'}.png`;
+  return `${import.meta.env?.BASE_URL ?? '/'}wonders/${slug}-${style}-${style === 'a' ? '512' : '128'}.png`;
 }
 
 export const WONDER_PERCENT = 25;
