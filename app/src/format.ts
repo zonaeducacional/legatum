@@ -46,16 +46,16 @@ export const OUTMATCHED_PREFIX = 'outmatched: ';
 export type EventCategory = 'attack' | 'combat' | 'cities' | 'movement' | 'science' | 'victory' | 'economy' | 'orders' | 'diplomacy' | 'discoveries';
 
 export const CATEGORY_LABEL: Record<EventCategory, string> = {
-  attack: 'Under attack',
-  diplomacy: 'Diplomacy',
-  discoveries: 'Discoveries',
-  victory: 'Victory race',
-  combat: 'Combat',
-  cities: 'Cities',
-  science: 'Research',
-  economy: 'Economy',
-  movement: 'Movement',
-  orders: 'Orders',
+  attack: translate("Under attack"),
+  diplomacy: translate("Diplomacy"),
+  discoveries: translate("Discoveries"),
+  victory: translate("Victory race"),
+  combat: translate("Combat"),
+  cities: translate("Cities"),
+  science: translate("Research"),
+  economy: translate("Economy"),
+  movement: translate("Movement"),
+  orders: translate("Orders"),
 };
 
 export const CATEGORY_ORDER: EventCategory[] = ['attack', 'diplomacy', 'victory', 'discoveries', 'combat', 'cities', 'science', 'economy', 'movement', 'orders'];
@@ -311,7 +311,7 @@ type Mine = (p: PlayerId) => boolean;
 
 /** A signed HP loss as written in a line ("−35 HP"): bad when it is the viewer's, good when the viewer dealt it. */
 function hpLoss(amount: number, owner: PlayerId, other: PlayerId, mine: Mine): HpMark {
-  return { text: `−${amount} health`, tone: mine(owner) ? 'bad' : mine(other) ? 'good' : 'neutral' };
+  return { text: translate("−{0} health", String(amount)), tone: mine(owner) ? 'bad' : mine(other) ? 'good' : 'neutral' };
 }
 
 /**
@@ -400,9 +400,9 @@ export const WALLS_UNDER_ATTACK_NOTE = "Not while the city is under attack. Prod
 export function cityHealStatus(city: CityView): { blocked: boolean; text: string } | null {
   const d = city.detail;
   if (!d || city.hp >= city.max_hp) return null;
-  if (d.heal_blocked) return { blocked: true, text: 'Not healing: an enemy military unit is adjacent' };
+  if (d.heal_blocked) return { blocked: true, text: translate("Not healing: an enemy military unit is adjacent") };
   const turns = d.turns_to_heal ?? Math.ceil((city.max_hp - city.hp) / CITY_HEAL);
-  return { blocked: false, text: `Heals +${CITY_HEAL} a turn · full ${turns <= 1 ? 'next turn' : `in ${turns} turns`}` };
+  return { blocked: false, text: translate("Heals +{0} a turn · full {1}", String(CITY_HEAL), String(turns <= 1 ? 'next turn' : `in ${turns} turns`)) };
 }
 
 /**
@@ -415,7 +415,7 @@ export function cityFireStatus(view: PlayerView, city: CityView): { fires: boole
   // Core `data::never_walls`: a Mongol city never has Walls, so the status names the rule, not a fix.
   if (!city.walls) return { fires: false, text: faction === 'Mongols' ? translate("Can't fire: Mongols never build Walls") : translate("No {0}: can't fire", wall) };
   if (!cityCanFire(city.walls, city.hp)) return { fires: false, text: translate("0 health: can't fire") };
-  return { fires: true, text: `${wall}: fires at units within 2 tiles` };
+  return { fires: true, text: translate("{0}: fires at units within 2 tiles", String(wall)) };
 }
 
 /** Each empire's first 2 military units are free (core `FREE_MILITARY_UNITS`); every extra costs 1 Gold/turn, 3 for Switzerland. Scouts and civilians never cost upkeep.
@@ -438,7 +438,7 @@ function cityShotLine(e: Battle, city: number, ctx: ReportContext, mine: Mine): 
   const where = ctx.place?.(e.at) ? ` ${at(ctx, e.at)}` : '';
   const hp = [hpLoss(e.damage_to_defender, d.owner, e.attacker_owner, mine)];
   const text = e.defender_hp_after <= 0
-    ? `${shooter} fired on ${target}${where}: ${hp[0].text}, destroyed`
+    ? translate("{0} fired on {1}{2}: {3}, destroyed", String(shooter), String(target), String(where), String(hp[0].text))
     : `${shooter} fired on ${target}${where}: ${hp[0].text} (${e.defender_hp_after} left)`;
   return line('combat', cap(text), {
     at: e.at,
@@ -480,10 +480,10 @@ function interceptionLine(e: Battle, ctx: ReportContext, mine: Mine): ReportLine
   const toStriker = hpLoss(e.damage_to_attacker, strikerOwner, fighterOwner, mine);
   const lost = e.defender_hp_after <= 0 ? ` The Fighter was shot down.` : e.attacker_hp_after <= 0 ? ` The ${kind ? UNIT_NAME[kind] : 'aircraft'} was shot down.` : '';
   const text = mine(fighterOwner)
-    ? `${cap(fighter(fighterOwner))} intercepted ${lowerStriker(strikerOwner).replace(/^your /, '')}: the strike did not land.${lost}`
+    ? translate("{0} intercepted {1}: the strike did not land.{2}", String(cap(fighter(fighterOwner))), String(lowerStriker(strikerOwner).replace(/^your /, '')), String(lost))
     : mine(strikerOwner)
-      ? `${cap(lowerStriker(strikerOwner))} was intercepted by ${fighter(fighterOwner)}: the strike did not land.${lost}`
-      : `${cap(lowerStriker(strikerOwner))} was intercepted by ${fighter(fighterOwner)}.${lost}`;
+      ? translate("{0} was intercepted by {1}: the strike did not land.{2}", String(cap(lowerStriker(strikerOwner))), String(fighter(fighterOwner)), String(lost))
+      : translate("{0} was intercepted by {1}.{2}", String(cap(lowerStriker(strikerOwner))), String(fighter(fighterOwner)), String(lost));
   const tone: Tone = mine(fighterOwner) === mine(strikerOwner) ? 'neutral' : mine(fighterOwner) ? 'good' : 'bad';
   return line('combat', text, {
     at: e.at, players: [strikerOwner, fighterOwner], weight: mine(fighterOwner) || mine(strikerOwner) ? 2 : 1, tone, hp: [toFighter, toStriker],
@@ -513,7 +513,7 @@ function battleLine(e: Battle, ctx: ReportContext, mine: Mine): ReportLine {
     e.ranged
       ? `Dealt ${e.damage_to_defender} damage (roll ${e.attacker_roll}%). Ranged: no retaliation.`
       : `Dealt ${e.damage_to_defender} (roll ${e.attacker_roll}%), took ${e.damage_to_attacker} (roll ${e.defender_roll}%).`];
-  if (e.meeting) details.push('Meeting engagement: both were moving, so no terrain or fortify bonus.');
+  if (e.meeting) details.push(translate("Meeting engagement: both were moving, so no terrain or fortify bonus."));
   const involved = mine(e.attacker_owner) || mine(d.owner);
   const base = {
     at: e.at, from: e.attacker_at ?? null, players: [e.attacker_owner, d.owner],
@@ -534,14 +534,14 @@ function battleLine(e: Battle, ctx: ReportContext, mine: Mine): ReportLine {
     const reached = events.slice(events.indexOf(e) + 1)
       .flatMap((x) => (x.type === 'UnitMoved' && x.unit === d.unit && x.to ? [x.to] : [])).at(-1) ?? null;
     const place = reached ? (ctx.place?.(reached) ?? 'this tile') : null;
-    details.push('Hit while pulling back: no fortification bonus. A unit that survives completes its move.');
+    details.push(translate("Hit while pulling back: no fortification bonus. A unit that survives completes its move."));
     if (mine(d.owner)) {
-      return line('combat', `${cap(defName)} was hit by ${lower(atk)}${from} while pulling back (${toDef.text}) and ${place ? `reached ${place}` : 'was stopped'}`, {
+      return line('combat', translate("{0} was hit by {1}{2} while pulling back ({3}) and {4}", String(cap(defName)), String(lower(atk)), String(from), String(toDef.text), String(place ? `reached ${place}` : 'was stopped')), {
         ...base, at: reached ?? e.at, hp: [toDef],
       });
     }
     const name = unitName(ctx, d.unit, d.owner, d.unit_kind);
-    return line('combat', `${atk} hit the retreating ${name}${from} (${toDef.text}); it ${reached ? 'got away' : 'was stopped'} with ${e.defender_hp_after} health. Needs orders.`, {
+    return line('combat', translate("{0} hit the retreating {1}{2} ({3}); it {4} with {5} health. Needs orders.", String(atk), String(name), String(from), String(toDef.text), String(reached ? 'got away' : 'was stopped'), String(e.defender_hp_after)), {
       ...base, hp: [toDef],
     });
   }
@@ -581,24 +581,24 @@ function heirGoalLine(e: GoalEvent, ctx: ReportContext): ReportLine {
   const loss = (p: PlayerId) => (mine(p) ? ` (−${e.vp} VP)` : '');
   const base = { weight: 2, icon: 'unit-heirtothethrone' } as const;
   if (e.type === 'FactionGoalLost') {
-    const text = isByzantium(e.player) ? `${subject(e.player)} lost the Heir: nobody scores until he is held again` : `${subject(e.player)} lost Byzantine Heir`;
+    const text = isByzantium(e.player) ? translate("{0} lost the Heir: nobody scores until he is held again", String(subject(e.player))) : translate("{0} lost Byzantine Heir", String(subject(e.player)));
     return line('victory', `${text}${loss(e.player)}`, { ...base, players: [e.player], tone: mine(e.player) ? 'bad' : 'neutral' });
   }
   const taker = e.player;
   const from = heirLoss(ctx.events)?.player ?? null;
   const opts = { ...base, players: from === null ? [taker] : [taker, from] };
   if (isByzantium(taker)) {
-    if (from === null) return line('victory', `${subject(taker)} trained the Heir${gain(taker)}`, { ...opts, tone: mine(taker) ? 'good' : 'neutral' });
+    if (from === null) return line('victory', translate("{0} trained the Heir{1}", String(subject(taker)), String(gain(taker))), { ...opts, tone: mine(taker) ? 'good' : 'neutral' });
     const text = `${subject(taker)} retook ${taker === ctx.me ? 'your' : 'its'} Heir from ${whom(ctx, from)}`;
     return line('victory', `${text}${gain(taker)}${loss(from)}`, { ...opts, tone: mine(taker) ? 'good' : mine(from) ? 'bad' : 'neutral' });
   }
-  if (from === null) return line('victory', `${subject(taker)} freed Byzantium's Heir${gain(taker)}`, { ...opts, tone: mine(taker) ? 'good' : 'neutral' });
+  if (from === null) return line('victory', translate("{0} freed Byzantium's Heir{1}", String(subject(taker)), String(gain(taker))), { ...opts, tone: mine(taker) ? 'good' : 'neutral' });
   if (mine(taker)) return line('victory', `${subject(taker)} captured Byzantium's Heir from ${whom(ctx, from)}${gain(taker)}`, { ...opts, tone: 'good' });
   if (mine(from)) {
     const what = isByzantium(from) && from === ctx.me ? 'your Heir' : `Byzantium's Heir from ${whom(ctx, from)}`;
     return line('victory', `${subject(taker)} captured ${what}${loss(from)}`, { ...opts, tone: 'bad' });
   }
-  return line('victory', `Byzantium's Heir changed hands: ${who(ctx, taker)} now holds him`, { ...opts, tone: 'neutral' });
+  return line('victory', translate("Byzantium's Heir changed hands: {0} now holds him", String(who(ctx, taker))), { ...opts, tone: 'neutral' });
 }
 
 /**
@@ -617,8 +617,8 @@ function hallGoalLine(e: GoalEvent, ctx: ReportContext): ReportLine {
     const razed = events.find((x): x is Extract<Event, { type: 'CityRazed' }> => x.type === 'CityRazed' && x.from === e.player);
     const lost = mine(e.player) ? ` (−${e.vp} VP)` : '';
     const text = razed
-      ? `${e.player === ctx.me ? 'Your' : `${possessiveOf(who(ctx, e.player))}`} Yam Relay Station is gone: its city was sacked${mine(e.player) ? ', and the open road with it. It can be built again' : ''}`
-      : `${subject(e.player)} lost the Yam Relay Station: nobody scores until its city is retaken`;
+      ? translate("{0} Yam Relay Station is gone: its city was sacked{1}", String(e.player === ctx.me ? 'Your' : `${possessiveOf(who(ctx, e.player))}`), String(mine(e.player) ? ', and the open road with it. It can be built again' : ''))
+      : translate("{0} lost the Yam Relay Station: nobody scores until its city is retaken", String(subject(e.player)));
     return line('victory', `${text}${lost}`, { ...base, players: [e.player], at: razed?.at, tone: mine(e.player) ? 'bad' : 'neutral' });
   }
   const taker = e.player;
@@ -628,14 +628,14 @@ function hallGoalLine(e: GoalEvent, ctx: ReportContext): ReportLine {
   const where = city === undefined ? '' : ` in ${ctx.cityName(city)}`;
   const opts = { ...base, players: cap ? [taker, cap.from] : [taker], ...(city === undefined ? {} : { at: ctx.cityPos(city) }) };
   if (!cap) {
-    if (taker === ctx.me) return line('victory', `You built the Yam Relay Station${where}: every empire may cross your land at Peace now${gain}`, { ...opts, tone: 'good' });
-    return line('victory', `${who(ctx, taker)} built the Yam Relay Station${where}: their land is open to every empire at Peace`, { ...opts, tone: mine(taker) ? 'good' : 'neutral' });
+    if (taker === ctx.me) return line('victory', translate("You built the Yam Relay Station{0}: every empire may cross your land at Peace now{1}", String(where), String(gain)), { ...opts, tone: 'good' });
+    return line('victory', translate("{0} built the Yam Relay Station{1}: their land is open to every empire at Peace", String(who(ctx, taker)), String(where)), { ...opts, tone: mine(taker) ? 'good' : 'neutral' });
   }
   const from = cap.from;
-  if (isBarbarian(from)) return line('victory', `${subject(taker)} took the Yam Relay Station back from the barbarians${where}${gain}`, { ...opts, tone: mine(taker) ? 'good' : 'neutral' });
+  if (isBarbarian(from)) return line('victory', translate("{0} took the Yam Relay Station back from the barbarians{1}{2}", String(subject(taker)), String(where), String(gain)), { ...opts, tone: mine(taker) ? 'good' : 'neutral' });
   if (mine(taker)) return line('victory', `${subject(taker)} took the Yam Relay Station${where} from ${whom(ctx, from)}: the open road is ${taker === ctx.me ? 'yours' : 'your team’s'} now, and every empire crosses ${taker === ctx.me ? 'your' : 'its'} land at Peace${gain}`, { ...opts, tone: 'good' });
-  if (mine(from)) return line('victory', `${subject(taker)} took the Yam Relay Station${where} from ${from === ctx.me ? 'you' : whom(ctx, from)}: the open road and the points went with the city. Retake it to get them back${from === ctx.me ? ' (−' + e.vp + ' VP)' : ''}`, { ...opts, tone: 'bad' });
-  return line('victory', `${who(ctx, taker)} took the Yam Relay Station${where}: every empire may now cross ${possessiveOf(who(ctx, taker))} land at Peace`, { ...opts, tone: 'neutral' });
+  if (mine(from)) return line('victory', translate("{0} took the Yam Relay Station{1} from {2}: the open road and the points went with the city. Retake it to get them back{3}", String(subject(taker)), String(where), String(from === ctx.me ? 'you' : whom(ctx, from)), String(from === ctx.me ? ' (−' + e.vp + ' VP)' : '')), { ...opts, tone: 'bad' });
+  return line('victory', translate("{0} took the Yam Relay Station{1}: every empire may now cross {2} land at Peace", String(who(ctx, taker)), String(where), String(possessiveOf(who(ctx, taker)))), { ...opts, tone: 'neutral' });
 }
 
 /**
@@ -658,8 +658,8 @@ function goalCityGoalLine(e: GoalEvent, ctx: ReportContext): ReportLine {
     const lost = mine(e.player) ? ` (−${e.vp} VP)` : '';
     const again = ours ? (kind === 'colonia' ? 'Found another' : 'Build another') : kind === 'colonia' ? 'Rome may found another' : 'Egypt may build another';
     const text = razed
-      ? `${cap(whose)} is gone: ${ctx.cityName(razed.city)} was razed. ${again}`
-      : `${who(ctx, e.player)} lost ${whose}: nobody scores until its city is retaken`;
+      ? translate("{0} is gone: {1} was razed. {2}", String(cap(whose)), String(ctx.cityName(razed.city)), String(again))
+      : translate("{0} lost {1}: nobody scores until its city is retaken", String(who(ctx, e.player)), String(whose));
     return line('victory', `${text}${lost}`, { ...base, players: [e.player], ...(razed ? { at: razed.at } : {}), tone: mine(e.player) ? 'bad' : 'neutral' });
   }
   const taker = e.player;
@@ -671,8 +671,8 @@ function goalCityGoalLine(e: GoalEvent, ctx: ReportContext): ReportLine {
     const name = founded?.name ?? raised?.name;
     const where = founded?.at ?? raised?.at;
     const text = kind === 'colonia'
-      ? (taker === ctx.me ? `You founded ${name ?? 'a city'}: it is your Colonia Victrix${gain}` : `${who(ctx, taker)} founded its Colonia Victrix${name ? ` at ${name}` : ''}: ${e.vp} VP to whoever holds it`)
-      : (taker === ctx.me ? `The Royal Tomb stands in ${name ?? 'your capital'}: your cities build and grow again${gain}` : `${possessiveOf(who(ctx, taker))} Royal Tomb stands${name ? ` in ${name}` : ''}: ${e.vp} VP to whoever holds it`);
+      ? (taker === ctx.me ? translate("You founded {0}: it is your Colonia Victrix{1}", String(name ?? 'a city'), String(gain)) : translate("{0} founded its Colonia Victrix{1}: {2} VP to whoever holds it", String(who(ctx, taker)), String(name ? ` at ${name}` : ''), String(e.vp)))
+      : (taker === ctx.me ? translate("The Royal Tomb stands in {0}: your cities build and grow again{1}", String(name ?? 'your capital'), String(gain)) : translate("{0} Royal Tomb stands{1}: {2} VP to whoever holds it", String(possessiveOf(who(ctx, taker))), String(name ? ` in ${name}` : ''), String(e.vp)));
     // The tomb standing wears its engraved reward emblem, like its card; the progress lines keep the goal mark.
     return line('victory', text, { ...base, ...(kind === 'tomb' ? { icon: 'emblem-tomb' } : {}), players: [taker], ...(where ? { at: where } : {}), tone: mine(taker) ? 'good' : 'neutral' });
   }
@@ -680,10 +680,10 @@ function goalCityGoalLine(e: GoalEvent, ctx: ReportContext): ReportLine {
   const city = ctx.cityName(captured.city);
   const opts = { ...base, players: [taker, from], at: ctx.cityPos(captured.city) };
   if (mine(taker)) {
-    const text = ours && taker === ctx.me ? `You retook your ${title}, ${city}` : `${who(ctx, taker)} took ${whose}, ${city}, from ${whom(ctx, from)}`;
+    const text = ours && taker === ctx.me ? translate("You retook your {0}, {1}", String(title), String(city)) : translate("{0} took {1}, {2}, from {3}", String(who(ctx, taker)), String(whose), String(city), String(whom(ctx, from)));
     return line('victory', `${text}${gain}`, { ...opts, tone: 'good' });
   }
-  if (mine(from)) return line('victory', `${who(ctx, taker)} took ${whose}, ${city}: retake the city to score again${from === ctx.me ? ` (−${e.vp} VP)` : ''}`, { ...opts, tone: 'bad' });
+  if (mine(from)) return line('victory', translate("{0} took {1}, {2}: retake the city to score again{3}", String(who(ctx, taker)), String(whose), String(city), String(from === ctx.me ? ` (−${e.vp} VP)` : '')), { ...opts, tone: 'bad' });
   return line('victory', `${who(ctx, taker)} took ${whose}, ${city}, from ${whom(ctx, from)}: ${who(ctx, taker)} now scores the ${e.vp} VP`, { ...opts, tone: 'neutral' });
 }
 
@@ -698,21 +698,21 @@ function buyCityLine(e: ByzantineEvent, ctx: ReportContext, mine: (p: PlayerId) 
   switch (e.type) {
     case 'CityOfferMade': {
       const opts = { at: ctx.cityPos(e.city), players: [e.buyer, e.seller], weight: 2 as const, icon: 'yield-gold' };
-      if (mine(e.buyer)) return line('cities', `${e.buyer === ctx.me ? 'You are' : `${who(ctx, e.buyer)} is`} buying ${city(e.city)} for ${e.escrow} Gold: it changes hands at the end of turn ${e.ends_turn}`, {
+      if (mine(e.buyer)) return line('cities', translate("{0} buying {1} for {2} Gold: it changes hands at the end of turn {3}", String(e.buyer === ctx.me ? 'You are' : `${who(ctx, e.buyer)} is`), String(city(e.city)), String(e.escrow), String(e.ends_turn)), {
         ...opts, tone: 'good', details: [`The Gold is held until then. War calls the offer off and returns it. If ${whom(ctx, e.seller)} raise${e.seller === ctx.me ? '' : 's'} the price above ${e.escrow} Gold, the offer fails and ${FAIL_FEE_PERCENT}% is lost.`],
       });
       if (mine(e.seller)) return line('cities', `${who(ctx, e.buyer)} will buy ${city(e.city)} for ${e.escrow} Gold${e.price && e.escrow > e.price ? ` (its price is ${e.price})` : ''} at the end of turn ${e.ends_turn}.`, {
         ...opts, tone: 'bad', details: [`To keep it, ${keepPhrase(e.guards_to_stop ?? 0, null)}. If nothing changes, ${e.seller === ctx.me ? 'you get' : `${who(ctx, e.seller)} gets`} the ${e.escrow} Gold and the city goes to ${who(ctx, e.buyer)}.`],
       });
-      return line('cities', `${who(ctx, e.buyer)} is buying ${city(e.city)} from ${whom(ctx, e.seller)}: it changes hands at the end of turn ${e.ends_turn}`, { ...opts, weight: 1, tone: 'neutral' });
+      return line('cities', translate("{0} is buying {1} from {2}: it changes hands at the end of turn {3}", String(who(ctx, e.buyer)), String(city(e.city)), String(whom(ctx, e.seller)), String(e.ends_turn)), { ...opts, weight: 1, tone: 'neutral' });
     }
     case 'CityOfferEnded': {
       const opts = { at: ctx.cityPos(e.city), players: [e.buyer, e.seller], weight: 2 as const, icon: 'yield-gold' };
       if (e.outcome === 'Sold') {
         const paid = e.paid ?? 0;
-        return line('cities', mine(e.buyer) ? `${who(ctx, e.buyer)} bought ${city(e.city)} from ${whom(ctx, e.seller)} for ${paid} Gold`
-          : mine(e.seller) ? `${who(ctx, e.buyer)} bought ${city(e.city)} from ${whom(ctx, e.seller)}: ${e.seller === ctx.me ? 'you get' : `${who(ctx, e.seller)} gets`} ${paid} Gold`
-          : `${who(ctx, e.buyer)} bought ${city(e.city)} from ${whom(ctx, e.seller)} for ${paid} Gold`, {
+        return line('cities', mine(e.buyer) ? translate("{0} bought {1} from {2} for {3} Gold", String(who(ctx, e.buyer)), String(city(e.city)), String(whom(ctx, e.seller)), String(paid))
+          : mine(e.seller) ? translate("{0} bought {1} from {2}: {3} {4} Gold", String(who(ctx, e.buyer)), String(city(e.city)), String(whom(ctx, e.seller)), String(e.seller === ctx.me ? 'you get' : `${who(ctx, e.seller)} gets`), String(paid))
+          : translate("{0} bought {1} from {2} for {3} Gold", String(who(ctx, e.buyer)), String(city(e.city)), String(whom(ctx, e.seller)), String(paid)), {
           ...opts, tone: mine(e.buyer) ? 'good' : mine(e.seller) ? 'bad' : 'neutral', icon: 'emblem-captured',
           details: ['A bought city keeps its population, buildings and land. Units of other empires inside it moved out.'],
         });
@@ -720,14 +720,14 @@ function buyCityLine(e: ByzantineEvent, ctx: ReportContext, mine: (p: PlayerId) 
       const offerOf = `${possessive(ctx, e.buyer)} offer for ${city(e.city)}`;
       if (e.outcome === 'Cancelled') {
         const why = /called off: (.+?)\. The Gold went back\.$/.exec(e.reason)?.[1];
-        return line('cities', `${offerOf} was called off${why ? `: ${plain(why)}` : ''}`, {
+        return line('cities', translate("{0} was called off{1}", String(offerOf), String(why ? `: ${plain(why)}` : '')), {
           ...opts, weight: mine(e.buyer) || mine(e.seller) ? 2 : 1, tone: mine(e.seller) ? 'good' : 'neutral',
           details: [mine(e.buyer) ? `All ${e.refund ?? 0} Gold came back.` : `The ${e.refund ?? 0} Gold went back to ${who(ctx, e.buyer)}.`],
         });
       }
       const rose = /price rose to (\d+) Gold/.exec(e.reason)?.[1];
       const fee = e.fee ?? 0, refund = e.refund ?? 0;
-      return line('cities', `${offerOf} failed: ${rose ? `its price rose to ${rose} Gold` : 'its price rose above the offer'}. ${mine(e.seller) ? `${city(e.city)} stays ${e.seller === ctx.me ? 'yours' : `with ${who(ctx, e.seller)}`}` : mine(e.buyer) ? `${fee} Gold was lost` : `${city(e.city)} stays with ${who(ctx, e.seller)}`}`, {
+      return line('cities', translate("{0} failed: {1}. {2}", String(offerOf), String(rose ? `its price rose to ${rose} Gold` : 'its price rose above the offer'), String(mine(e.seller) ? `${city(e.city)} stays ${e.seller === ctx.me ? 'yours' : `with ${who(ctx, e.seller)}`}` : mine(e.buyer) ? `${fee} Gold was lost` : `${city(e.city)} stays with ${who(ctx, e.seller)}`)), {
         ...opts, weight: mine(e.buyer) || mine(e.seller) ? 2 : 1, tone: mine(e.seller) ? 'good' : mine(e.buyer) ? 'bad' : 'neutral',
         details: [mine(e.buyer) ? `${refund} Gold came back; ${fee} Gold (${FAIL_FEE_PERCENT}%) was lost.` : `${who(ctx, e.buyer)} got ${refund} Gold back and lost ${fee} Gold.`],
       });
@@ -742,7 +742,7 @@ function buyCityLine(e: ByzantineEvent, ctx: ReportContext, mine: (p: PlayerId) 
       });
     }
     case 'HeirRefuge':
-      return line('combat', `${who(ctx, e.captor)} took ${city(e.capital)}, but ${e.player === ctx.me ? 'your' : `${possessiveOf(who(ctx, e.player))}`} Heir shelters in ${city(e.refuge)}: it is the capital now, and no other city fell`, {
+      return line('combat', translate("{0} took {1}, but {2} Heir shelters in {3}: it is the capital now, and no other city fell", String(who(ctx, e.captor)), String(city(e.capital)), String(e.player === ctx.me ? 'your' : `${possessiveOf(who(ctx, e.player))}`), String(city(e.refuge))), {
         at: ctx.cityPos(e.refuge), players: [e.player, e.captor], weight: 2, icon: 'unit-heirtothethrone',
         tone: mine(e.player) ? 'good' : 'neutral',
       });
@@ -768,7 +768,7 @@ export function victoryNearLine(near: HoldCard, ctx: ReportContext): ReportLine 
   const named = peoples.length ? peoples.join(' and ') : empireLabel(ctx, near.team);
   const unknown = named === UNKNOWN_EMPIRE;
   const subject = own ? ((ctx.teamPlayers?.(near.team).length ?? 1) > 1 ? 'Your team is' : 'You are') : `${named.charAt(0).toUpperCase()}${named.slice(1)} ${unknown ? 'is' : 'are'}`;
-  return line('victory', `${subject} ${near.target - near.vp} VP from victory: ${near.vp} of ${near.target}`, {
+  return line('victory', translate("{0} {1} VP from victory: {2} of {3}", String(subject), String(near.target - near.vp), String(near.vp), String(near.target)), {
     weight: 2, tone: own ? 'good' : ally ? 'neutral' : 'bad', icon: 'vp', empire: near.team,
     details: [NEAR_RULE],
     reopenHold: { ...near, near: true },
@@ -849,12 +849,12 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       const r = e.relation;
       const until = r.security?.protected_until;
       const upkeep = terms ? `${terms.upkeep} Gold a turn for every city it owns, and never less than ${terms.upkeep} Gold` : 'Gold for each owned city every turn';
-      return diplomacyLine(`Alliance ${between(r.a, r.b)} signed · begins turn ${r.effective_turn}`, { weight: 2,
+      return diplomacyLine(translate("Alliance {0} signed · begins turn {1}", String(between(r.a, r.b)), String(r.effective_turn)), { weight: 2,
         details: [ALLIANCE_SHARES, `Each empire pays ${upkeep}.`,
           ...(until ? [`Protected until turn ${until}: leaving before then costs ${terms ? `${terms.breachCost} Gold` : 'Gold'} and is a betrayal.`] : [])] });
     }
     // Deals: Open Borders let each side's units enter the other's land at Peace.
-    case 'BordersOpened': return diplomacyLine(`Open Borders ${between(e.a, e.b)} begin.`, { weight: 2, treaty: 'OpenBorders',
+    case 'BordersOpened': return diplomacyLine(translate("Open Borders {0} begin.", String(between(e.a, e.b))), { weight: 2, treaty: 'OpenBorders',
       details: [[e.a, e.b].includes(ctx.teamId ?? -1) ? 'Your units may enter their land, and theirs may enter yours.' : 'Their units may enter each other’s land.'] });
     case 'BordersClosed': {
       // Short, as the opening line: who closed them, or why they lapsed.
@@ -862,7 +862,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       const closed = e.reason.endsWith('closed the borders');
       const why = closed ? `${rename(e.reason)}.` : e.reason === 'They went to War' ? 'War.'
         : e.reason.startsWith('They signed an Alliance') ? 'the Alliance includes them.' : 'an empire fell.';
-      const text = closed && ours ? why : `Open Borders ${between(e.a, e.b)} end: ${why}`;
+      const text = closed && ours ? why : translate("Open Borders {0} end: {1}", String(between(e.a, e.b)), String(why));
       return diplomacyLine(text, { weight: 2, treaty: 'OpenBorders',
         ...(ours && closed ? { details: ['Units already inside may stay, but cannot heal or fortify there.'] } : {}) });
     }
@@ -875,13 +875,13 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
         return diplomacyLine(`${treaty(e.treaty_id)} ${between(e.a, e.b)} ended turn ${e.effective_turn}${reason === 'Alliance ended' || reason === 'Alliance broken' ? '' : `: ${reason}`}`, { weight: 2 });
       }
       const stayer = leaver === e.a ? e.b : e.a;
-      return diplomacyLine(`${cap(sideName(leaver))} left the Alliance with ${sideName(stayer)} · turn ${e.effective_turn}`, {
+      return diplomacyLine(translate("{0} left the Alliance with {1} · turn {2}", String(cap(sideName(leaver))), String(sideName(stayer)), String(e.effective_turn)), {
         weight: 2, tone: stayer === ctx.teamId ? 'bad' : 'neutral',
         details: ['Sight is no longer shared and borders close: both teams are at Peace.'],
       });
     }
     // Broken against you, it is "with you": `between` names the other side, which is the breaker itself.
-    case 'TreatyBreached': return diplomacyLine(`${who(ctx, e.player)} broke the Alliance ${e.with === ctx.teamId ? 'with you' : between(e.by, e.with)} early · ${e.cost} Gold · turn ${e.effective_turn}`, {
+    case 'TreatyBreached': return diplomacyLine(translate("{0} broke the Alliance {1} early · {2} Gold · turn {3}", String(who(ctx, e.player)), String(e.with === ctx.teamId ? 'with you' : between(e.by, e.with)), String(e.cost), String(e.effective_turn)), {
       weight: 2,
       details: [`Leaving within ${terms.protectedTurns} turns of signing costs the leaver ${e.cost} Gold.`],
       // Broken against you, it is bad news; breaking it yourself cost your Gold.
@@ -893,7 +893,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     case 'AllianceBetrayed': {
       const b = e.betrayal;
       const them = b.by === ctx.teamId ? 'you' : 'them';
-      return diplomacyLine(`${cap(sideName(b.by))} betrayed ${sideName(b.against)}: ${sideName(b.against)} won't ally with ${them} until turn ${b.until}`, {
+      return diplomacyLine(translate("{0} betrayed {1}: {2} won't ally with {3} until turn {4}", String(cap(sideName(b.by))), String(sideName(b.against)), String(sideName(b.against)), String(them), String(b.until)), {
         weight: 2,
         details: [`Leaving an Alliance within ${terms.protectedTurns} turns of signing, or declaring war on an ally, is a betrayal: the betrayed team won't ally with the betrayer for ${b.until - b.turn} turns.`],
         // Betrayed, you lost an ally; betraying, you're shut out of an Alliance with them. Both cost you.
@@ -919,7 +919,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
             details: ['No treaty stood between you, so the declaration took effect at once (a surprise war).'],
           });
         }
-        return diplomacyLine(`War: ${team(r.a)} and ${team(r.b)} · started this turn`, {
+        return diplomacyLine(translate("War: {0} and {1} · started this turn", String(team(r.a)), String(team(r.b))), {
           weight: 2, tone: 'neutral', details: [`Declared by ${r.declarers.map(team).join(' and ')}.`,
             r.declarers.includes(ctx.teamId ?? -1)
               ? 'No treaty stood between you, so the war began at once and the attacks you ordered took place this turn.'
@@ -927,7 +927,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
         });
       }
       const onYou = ctx.teamId !== undefined && [r.a, r.b].includes(ctx.teamId) && !r.declarers.includes(ctx.teamId);
-      return diplomacyLine(`War: ${team(r.a)} and ${team(r.b)} · begins turn ${r.effective_turn}`, {
+      return diplomacyLine(translate("War: {0} and {1} · begins turn {2}", String(team(r.a)), String(team(r.b)), String(r.effective_turn)), {
         weight: 2, tone: onYou ? 'bad' : 'neutral', details: [`Declared by ${r.declarers.map(team).join(' and ')}.`,
           `Turn ${r.effective_turn - 1} resolved under Peace. Both teams can plan before the first combat in turn ${r.effective_turn}.`],
       });
@@ -946,20 +946,20 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       if (alliedNow && enemy === you) {
         const joining = name(e.team);
         const subject = /^(Mongols|Aztecs|Celts)$/.test(joining) ? `The ${joining}` : joining;
-        return diplomacyLine(`${subject} allied with ${name(e.ally)} and joined its war against you`, {
+        return diplomacyLine(translate("{0} allied with {1} and joined its war against you", String(subject), String(name(e.ally))), {
           weight: 2, tone: 'bad', details: ['Allies defend each other at once.'],
         });
       }
       const text = defended
-        ? (e.team === you ? `You came to the defence of ${name(e.ally)} against ${name(enemy)}`
+        ? (e.team === you ? translate("You came to the defence of {0} against {1}", String(name(e.ally)), String(name(enemy)))
           : enemy === you ? `${name(e.team)} came to the defence of ${name(e.ally)} against you`
-          : e.ally === you ? `${name(e.team)} came to your defence against ${name(enemy)}`
-          : `${name(e.team)} came to the defence of ${name(e.ally)} against ${name(enemy)}`)
-        : (e.team === you ? `You joined ${name(e.ally)}'s war on ${name(enemy)}`
-          : enemy === you ? `${name(e.team)} joined ${name(e.ally)}'s war on you`
-          : e.ally === you ? `${name(e.team)} joined your war on ${name(enemy)}`
-          : `${name(e.team)} joined ${name(e.ally)}'s war on ${name(enemy)}`);
-      return diplomacyLine(`${text} · started turn ${e.relation.effective_turn}`, {
+          : e.ally === you ? translate("{0} came to your defence against {1}", String(name(e.team)), String(name(enemy)))
+          : translate("{0} came to the defence of {1} against {2}", String(name(e.team)), String(name(e.ally)), String(name(enemy))))
+        : (e.team === you ? translate("You joined {0}'s war on {1}", String(name(e.ally)), String(name(enemy)))
+          : enemy === you ? translate("{0} joined {1}'s war on you", String(name(e.team)), String(name(e.ally)))
+          : e.ally === you ? translate("{0} joined your war on {1}", String(name(e.team)), String(name(enemy)))
+          : translate("{0} joined {1}'s war on {2}", String(name(e.team)), String(name(e.ally)), String(name(enemy))));
+      return diplomacyLine(translate("{0} · started turn {1}", String(text), String(e.relation.effective_turn)), {
         weight: 2, tone: enemy === you ? 'bad' : e.ally === you ? 'good' : 'neutral',
         details: [defended ? 'Allies defend each other at once: an ally that is attacked is joined by its allies the same turn.'
           : 'This ally answered the call to arms and joined the war.'],
@@ -967,10 +967,10 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     }
     case 'CallToArms': {
       const { ally, target, team } = e.call;
-      const text = team === ctx.teamId ? `${empire(ally)} calls you to arms against ${empire(target)}`
-        : ally === ctx.teamId ? `You called ${empire(team)} to arms against ${empire(target)}`
-        : `${empire(ally)} called ${empire(team)} to arms against ${empire(target)}`;
-      return diplomacyLine(`${text} · answer by turn ${e.call.respond_by}`, {
+      const text = team === ctx.teamId ? translate("{0} calls you to arms against {1}", String(empire(ally)), String(empire(target)))
+        : ally === ctx.teamId ? translate("You called {0} to arms against {1}", String(empire(team)), String(empire(target)))
+        : translate("{0} called {1} to arms against {2}", String(empire(ally)), String(empire(team)), String(empire(target)));
+      return diplomacyLine(translate("{0} · answer by turn {1}", String(text), String(e.call.respond_by)), {
         weight: team === ctx.teamId ? 2 : 1, ...(team === ctx.teamId ? { openInboxTeam: ally } : {}),
         details: ['Joining puts the team at War with the target. Declining keeps the Alliance and the Peace, with no penalty.'],
       });
@@ -978,24 +978,24 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     case 'CallAnswered': {
       const { ally, target, team } = e.call;
       const who = team === ctx.teamId ? 'You' : empire(team);
-      const text = e.joined ? `${who} joined ${ally === ctx.teamId ? 'your' : `${empire(ally)}'s`} war on ${empire(target)}`
-        : `${who} declined ${ally === ctx.teamId ? 'your' : `${empire(ally)}'s`} call to arms against ${empire(target)}`;
-      return diplomacyLine(`${text} · turn ${e.effective_turn}`, {
+      const text = e.joined ? translate("{0} joined {1} war on {2}", String(who), String(ally === ctx.teamId ? 'your' : `${empire(ally)}'s`), String(empire(target)))
+        : translate("{0} declined {1} call to arms against {2}", String(who), String(ally === ctx.teamId ? 'your' : `${empire(ally)}'s`), String(empire(target)));
+      return diplomacyLine(translate("{0} · turn {1}", String(text), String(e.effective_turn)), {
         weight: 1, tone: e.joined && ally === ctx.teamId ? 'good' : !e.joined && ally === ctx.teamId ? 'bad' : 'neutral',
         ...(e.joined ? {} : { details: ['The Alliance stands and the Peace with the target stays.'] }),
       });
     }
     case 'CallLapsed': {
       const { ally, target, team } = e.call;
-      const text = team === ctx.teamId ? `The call to arms from ${empire(ally)} against ${empire(target)} ended`
+      const text = team === ctx.teamId ? translate("The call to arms from {0} against {1} ended", String(empire(ally)), String(empire(target)))
         : ally === ctx.teamId ? `Your call to arms to ${empire(team)} against ${empire(target)} ended`
-        : `The call to arms from ${empire(ally)} to ${empire(team)} against ${empire(target)} ended`;
+        : translate("The call to arms from {0} to {1} against {2} ended", String(empire(ally)), String(empire(team)), String(empire(target)));
       return diplomacyLine(`${text}: ${rename(e.reason)}`, { weight: 1 });
     }
     case 'PeaceEstablished': {
       const r = e.relation;
       const team = (id: number) => ctx.teamName?.(id) ?? `Team ${id}`;
-      return diplomacyLine(`Peace: ${team(r.a)} and ${team(r.b)} · begins turn ${r.effective_turn}`, {
+      return diplomacyLine(translate("Peace: {0} and {1} · begins turn {2}", String(team(r.a)), String(team(r.b)), String(r.effective_turn)), {
         weight: 2, details: [`Guaranteed through turn ${r.guarantee_until - 1}. Earliest new War: turn ${r.guarantee_until}.`,
           'Borders are closed. Units left inside may stay without healing or fortification; each move must approach an exit.'],
       });
@@ -1003,18 +1003,18 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     case 'ProposalCreated': return diplomacyLine(`${offer(e.proposal)} ${ctx.teamId === e.proposal.to ? 'arrived' : 'sent'}${dealGold(e.proposal)}${e.proposal.kind === 'Peace' && e.proposal.required_teams?.length ? ` · would end ${peaceWar(e.proposal)}` : ''} · respond by turn ${e.proposal.respond_by}`, { weight: 1, details: peaceDetails(e.proposal), ...(ctx.teamId === e.proposal.to ? { openInboxTeam: e.proposal.from } : {}) });
     case 'ProposalAccepted': case 'ProposalRejected': case 'ProposalWithdrawn': case 'ProposalExpired':
       return diplomacyLine(`${offer(e.proposal)} ${e.type.slice(8).toLowerCase()}${e.type === 'ProposalAccepted' && e.proposal.kind === 'Peace' && e.proposal.required_teams?.length ? ` · ended ${peaceWar(e.proposal)}` : ''} · turn ${e.effective_turn}`, { weight: 1, details: e.type === 'ProposalAccepted' ? peaceDetails(e.proposal, true) : [] });
-    case 'ProposalInvalidated': return diplomacyLine(`${offer(e.proposal)} invalidated: ${rename(e.reason)}`, { weight: 1 });
-    case 'OrderSuperseded': return diplomacyLine(`${possessive(ctx, e.decision.player)} diplomatic order was dropped; ${whom(ctx, e.decision.winner)} gave the order that was used`, {
+    case 'ProposalInvalidated': return diplomacyLine(translate("{0} invalidated: {1}", String(offer(e.proposal)), String(rename(e.reason))), { weight: 1 });
+    case 'OrderSuperseded': return diplomacyLine(translate("{0} diplomatic order was dropped; {1} gave the order that was used", String(possessive(ctx, e.decision.player)), String(whom(ctx, e.decision.winner))), {
       weight: 1, players: [e.decision.player, e.decision.winner], details: [
         `The lower-numbered seat's order is used. ${e.decision.winner_order.type} was used; ${e.decision.order.type} was dropped.`,
       ],
     });
     case 'UnitMoved':
       if (!e.from || !e.to) {
-        const action = e.to ? `entered sight ${at(ctx, e.to)}` : e.from ? `left sight ${at(ctx, e.from)}` : 'moved beyond sight';
+        const action = e.to ? translate("entered sight {0}", String(at(ctx, e.to))) : e.from ? translate("left sight {0}", String(at(ctx, e.from))) : translate("moved beyond sight");
         return line('movement', `${unitLabel(ctx, e.unit, e.owner)} ${action}`, { at: e.to ?? e.from, players: [e.owner] });
       }
-      return line('movement', `${unitLabel(ctx, e.unit, e.owner)} moved 1 tile, now ${at(ctx, e.to)}`, {
+      return line('movement', translate("{0} moved 1 tile, now {1}", String(unitLabel(ctx, e.unit, e.owner)), String(at(ctx, e.to))), {
         at: e.to,
         players: [e.owner],
       });
@@ -1029,7 +1029,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       }
       // Core's stop after repeated blocked turns: the unit needs orders, so it is news, not movement.
       if (e.reason.startsWith(MOVE_STOPPED_PREFIX)) {
-        return line('orders', `${unitLabel(ctx, e.unit, e.owner)} stopped and needs orders: ${rename(e.reason.slice(MOVE_STOPPED_PREFIX.length))}`, {
+        return line('orders', translate("{0} stopped and needs orders: {1}", String(unitLabel(ctx, e.unit, e.owner)), String(rename(e.reason.slice(MOVE_STOPPED_PREFIX.length)))), {
           at: e.at,
           players: [e.owner],
           weight: mine(e.owner) ? 2 : 0,
@@ -1039,14 +1039,14 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       // A move onto a unit of a team at Peace never attacks it: say so plainly, never as hidden movement.
       if (e.reason.startsWith(PEACE_BLOCK_PREFIX) && mine(e.owner)) {
         const blocker = rename(e.reason.slice(PEACE_BLOCK_PREFIX.length));
-        return line('orders', `${unitLabel(ctx, e.unit, e.owner)} couldn't enter ${e.toward ? location(ctx, e.toward) : 'the tile'}: ${blocker} is there and ${e.owner === ctx.me ? "you're" : "they're"} at Peace`, {
+        return line('orders', translate("{0} couldn't enter {1}: {2} is there and {3} at Peace", String(unitLabel(ctx, e.unit, e.owner)), String(e.toward ? location(ctx, e.toward) : 'the tile'), String(blocker), String(e.owner === ctx.me ? "you're" : "they're")), {
           at: e.at, players: [e.owner], weight: 2, tone: 'neutral',
           details: ['A move never attacks a unit of a team at Peace. To attack it, click it and confirm Declare War; or give this unit a new order.'],
         });
       }
       // Units of teams not at War stepped onto one tile: the stronger moved in, nobody fought.
       if (e.reason.startsWith(OUTMATCHED_PREFIX)) {
-        return line('orders', `${unitLabel(ctx, e.unit, e.owner)} couldn't enter ${e.toward ? location(ctx, e.toward) : 'the tile'}: ${rename(e.reason.slice(OUTMATCHED_PREFIX.length))}`, {
+        return line('orders', translate("{0} couldn't enter {1}: {2}", String(unitLabel(ctx, e.unit, e.owner)), String(e.toward ? location(ctx, e.toward) : 'the tile'), String(rename(e.reason.slice(OUTMATCHED_PREFIX.length)))), {
           at: e.at, players: [e.owner], weight: mine(e.owner) ? 2 : 0, tone: 'neutral',
           details: [mine(e.owner)
             ? 'Empires not at War never fight over a tile: the stronger side moves in. This unit stayed put and keeps its order; give it a new route.'
@@ -1055,18 +1055,18 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       }
       // The attack's target died to ranged fire before movement and nothing hostile is left there.
       if (e.reason === TARGET_GONE) {
-        return line('orders', `${unitLabel(ctx, e.unit, e.owner)} didn't attack: its target was destroyed first. Needs orders.`, {
+        return line('orders', translate("{0} didn't attack: its target was destroyed first. Needs orders.", String(unitLabel(ctx, e.unit, e.owner))), {
           at: e.at, players: [e.owner], weight: mine(e.owner) ? 2 : 0, tone: 'neutral',
         });
       }
       // A friend held a tile on the route (core `stayed_reason`): name it, from the viewer's side.
       if (e.reason.startsWith(FRIEND_BLOCK_PREFIX) && e.reason.includes(', which ') && mine(e.owner)) {
-        return line('orders', `${unitLabel(ctx, e.unit, e.owner)} was blocked ${e.at ? at(ctx, e.at) : 'beyond sight'} by ${rename(e.reason.slice(FRIEND_BLOCK_PREFIX.length))}`, {
+        return line('orders', translate("{0} was blocked {1} by {2}", String(unitLabel(ctx, e.unit, e.owner)), String(e.at ? at(ctx, e.at) : 'beyond sight'), String(rename(e.reason.slice(FRIEND_BLOCK_PREFIX.length)))), {
           at: e.at, players: [e.owner], weight: 2, tone: toneFor(e.owner, false),
           details: ['Routes go around your units that stay put whenever a free route exists; this turn there was none. Move the blocking unit or give this one another route.'],
         });
       }
-      return line('movement', `${unitLabel(ctx, e.unit, e.owner)} was blocked ${e.at ? at(ctx, e.at) : 'beyond sight'}`, {
+      return line('movement', translate("{0} was blocked {1}", String(unitLabel(ctx, e.unit, e.owner)), String(e.at ? at(ctx, e.at) : 'beyond sight')), {
         at: e.at,
         players: [e.owner],
         // Core's reason is written for the unit's owner ("against your 30"); for anyone else's unit, name the owner.
@@ -1080,17 +1080,17 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       const where = e.target_at ? ` ${at(ctx, e.target_at)}` : '';
       const base = { at: e.target_at ?? e.at, players: [e.owner, e.target_owner] };
       switch (e.outcome) {
-        case 'Followed': return line('orders', `${prey} slipped away; ${own} followed but couldn't reach it this turn. Needs orders.`, {
+        case 'Followed': return line('orders', translate("{0} slipped away; {1} followed but couldn't reach it this turn. Needs orders.", String(prey), String(own)), {
           ...base, at: e.at, weight: 2, tone: toneFor(e.owner, false), details: [ONE_TURN_ATTACK],
         });
-        case 'OutOfReach': return line('orders', `${cap(own)} couldn't reach ${prey}${where} this turn. Needs orders.`, {
+        case 'OutOfReach': return line('orders', translate("{0} couldn't reach {1}{2} this turn. Needs orders.", String(cap(own)), String(prey), String(where)), {
           ...base, at: e.at, weight: 2, details: [ONE_TURN_ATTACK],
         });
-        case 'Attacked': return line('combat', `${prey} slipped away; ${own} followed and attacked it${where}`, { ...base, weight: 1 });
-        case 'LostSight': return line('orders', `${prey} slipped away; ${own} lost sight of it and needs orders`, {
+        case 'Attacked': return line('combat', translate("{0} slipped away; {1} followed and attacked it{2}", String(prey), String(own), String(where)), { ...base, weight: 1 });
+        case 'LostSight': return line('orders', translate("{0} slipped away; {1} lost sight of it and needs orders", String(prey), String(own)), {
           ...base, at: e.at, weight: 2, tone: toneFor(e.owner, false),
         });
-        case 'AwaitingWar': return line('combat', `${own.replace(/^your /, 'Your ')} will attack ${prey}${where} when War begins next turn`, { ...base, weight: 1 });
+        case 'AwaitingWar': return line('combat', translate("{0} will attack {1}{2} when War begins next turn", String(own.replace(/^your /, 'Your ')), String(prey), String(where)), { ...base, weight: 1 });
       }
       break;
     }
@@ -1102,10 +1102,10 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       const city = ctx.cityName(e.city);
       const unit = cap(unitLabel(ctx, e.unit, e.owner, e.unit_kind));
       const text = fell
-        ? `${unit} reached ${city} first and fought as its garrison, but the city fell`
+        ? translate("{0} reached {1} first and fought as its garrison, but the city fell", String(unit), String(city))
         : lost
-          ? `${unit} reached ${city} first and fought as its garrison until it was destroyed`
-          : `${unit} reached ${city} first and held it`;
+          ? translate("{0} reached {1} first and fought as its garrison until it was destroyed", String(unit), String(city))
+          : translate("{0} reached {1} first and held it", String(unit), String(city));
       return line('combat', text, {
         at: e.at, players: [e.owner], weight: mine(e.owner) ? 2 : 1,
         tone: mine(e.owner) ? (fell || lost ? 'bad' : 'good') : 'neutral',
@@ -1113,7 +1113,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       });
     }
     case 'Bounce':
-      return line('movement', `${e.units.length} units contested ${location(ctx, e.tile)} and all stayed put`, {
+      return line('movement', translate("{0} units contested {1} and all stayed put", String(e.units.length), String(location(ctx, e.tile))), {
         at: e.tile,
         details: ['Friendly units stepping into the same tile bounce; their destinations are kept.'],
       });
@@ -1139,52 +1139,52 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       });
     }
     case 'SpartaKillHeal':
-      return line('combat', `Spartan units regained ${e.hp_healed} health by destroying ${possessive(ctx, e.victim_owner)} ${itemName({ kind: 'Unit', unit: e.unit_kind })}`, {
+      return line('combat', translate("Spartan units regained {0} health by destroying {1} {2}", String(e.hp_healed), String(possessive(ctx, e.victim_owner)), String(itemName({ kind: 'Unit', unit: e.unit_kind }))), {
         players: [e.player], tone: toneFor(e.player), weight: 2,
       });
     case 'UnitAwakened':
-      return line('orders', `${unitLabel(ctx, e.unit, e.owner, e.unit_kind)} woke: enemy military in sight within movement range. Needs orders.`, {
+      return line('orders', translate("{0} woke: enemy military in sight within movement range. Needs orders.", String(unitLabel(ctx, e.unit, e.owner, e.unit_kind))), {
         at: e.at, players: [e.owner], weight: 2, tone: 'neutral',
       });
     case 'UnitHealed':
-      return line('orders', `${unitLabel(ctx, e.unit, e.owner, e.unit_kind)} healed to full. Needs orders.`, {
+      return line('orders', translate("{0} healed to full. Needs orders.", String(unitLabel(ctx, e.unit, e.owner, e.unit_kind))), {
         at: e.at, players: [e.owner], weight: 1, tone: 'good', icon: 'mark-heal',
       });
     case 'AutomationStopped':
-      return line('orders', `${unitLabel(ctx, e.unit, e.owner)} stopped auto-explore: ${STOP_REASON[e.reason]}. Needs orders.`, {
+      return line('orders', translate("{0} stopped auto-explore: {1}. Needs orders.", String(unitLabel(ctx, e.unit, e.owner)), String(STOP_REASON[e.reason])), {
         at: e.at, players: [e.owner], weight: 2, tone: 'neutral',
       });
     case 'UnitDisbanded':
       // The reason is the news: never hide it behind the expander (F10).
-      return line('orders', `${unitLabel(ctx, e.unit, e.owner)} was disbanded: ${e.reason}`, {
+      return line('orders', translate("{0} was disbanded: {1}", String(unitLabel(ctx, e.unit, e.owner)), String(e.reason)), {
         players: [e.owner],
         tone: toneFor(e.owner, false),
       });
     case 'SettlerCaptured':
       if (isBarbarian(e.from)) {
-        return line('combat', `${who(ctx, e.to)} freed a captive Settler from the barbarians ${at(ctx, e.at)}`, {
+        return line('combat', translate("{0} freed a captive Settler from the barbarians {1}", String(who(ctx, e.to)), String(at(ctx, e.at))), {
           at: e.at, players: [e.to], weight: 2, tone: toneFor(e.to),
         });
       }
-      return line('combat', `${who(ctx, e.to)} captured ${e.from === ctx.me ? 'your' : possessiveOf(who(ctx, e.from))} Settler ${at(ctx, e.at)}`, {
+      return line('combat', translate("{0} captured {1} Settler {2}", String(who(ctx, e.to)), String(e.from === ctx.me ? 'your' : possessiveOf(who(ctx, e.from))), String(at(ctx, e.at))), {
         at: e.at,
         players: [e.from, e.to],
         weight: 2,
         tone: mine(e.to) ? 'good' : mine(e.from) ? 'bad' : 'neutral',
       });
     case 'CityFounded':
-      return line('cities', `${who(ctx, e.owner)} founded ${e.name}`, {
+      return line('cities', translate("{0} founded {1}", String(who(ctx, e.owner)), String(e.name)), {
         at: e.at,
         players: [e.owner],
         weight: mine(e.owner) ? 2 : 1,
         tone: toneFor(e.owner),
       });
     case 'FlowerWars':
-      return line('cities', `Flower Wars: ${ctx.cityName(e.city)} gains 1 population (now ${e.population})`, { at: ctx.cityPos(e.city), players: [e.owner], weight: 1, tone: toneFor(e.owner) });
+      return line('cities', translate("Flower Wars: {0} gains 1 population (now {1})", String(ctx.cityName(e.city)), String(e.population)), { at: ctx.cityPos(e.city), players: [e.owner], weight: 1, tone: toneFor(e.owner) });
     case 'CityGrew': {
       // Name what the new population unlocks (e.g. the Settler at 2), so growth is never a surprise.
       const unlocked = mine(e.owner) ? ctx.growthUnlocks?.(e.city, e.population) : null;
-      return line('cities', `${ctx.cityName(e.city)} grew to ${e.population} population${unlocked ? ` · unlocks ${unlocked}` : ''}`, {
+      return line('cities', translate("{0} grew to {1} population{2}", String(ctx.cityName(e.city)), String(e.population), String(unlocked ? ` · unlocks ${unlocked}` : '')), {
         at: ctx.cityPos(e.city),
         players: [e.owner],
         weight: unlocked ? 2 : 0,
@@ -1192,7 +1192,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       });
     }
     case 'CityStarved':
-      return line('cities', `${ctx.cityName(e.city)} is starving: population fell to ${e.population}`, {
+      return line('cities', translate("{0} is starving: population fell to {1}", String(ctx.cityName(e.city)), String(e.population)), {
         at: ctx.cityPos(e.city),
         players: [e.owner],
         weight: 1,
@@ -1221,10 +1221,10 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     case 'WallsBreached': {
       const by = e.by ?? null;
       const text = mine(e.owner)
-        ? `${ctx.cityName(e.city)}'s Walls fell. Build Walls again when the attack is over.`
+        ? translate("{0}'s Walls fell. Build Walls again when the attack is over.", String(ctx.cityName(e.city)))
         : by != null && mine(by)
           ? `You broke ${ctx.cityName(e.city)}'s Walls. ${ctx.cityName(e.city)} can no longer fire.`
-          : `${ctx.cityName(e.city)}'s Walls fell.`;
+          : translate("{0}'s Walls fell.", String(ctx.cityName(e.city)));
       return line('combat', text, {
         at: ctx.cityPos(e.city), players: by != null ? [e.owner, by] : [e.owner], weight: 2,
         tone: mine(e.owner) ? 'bad' : by != null && mine(by) ? 'good' : 'neutral',
@@ -1233,19 +1233,19 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     }
     case 'AthensCityCaptured':
       return line('science', mine(e.to)
-        ? `Captured ${ctx.cityName(e.city)} from Athens: you gain one free technology. Choose it.`
-        : `${who(ctx, e.to)} captured ${ctx.cityName(e.city)} from Athens: one free technology`, {
+        ? translate("Captured {0} from Athens: you gain one free technology. Choose it.", String(ctx.cityName(e.city)))
+        : translate("{0} captured {1} from Athens: one free technology", String(who(ctx, e.to)), String(ctx.cityName(e.city))), {
         at: ctx.cityPos(e.city), players: [e.from, e.to], weight: 2,
         tone: mine(e.to) ? 'good' : mine(e.from) ? 'bad' : 'neutral',
         details: ['The captor chooses a technology from its current era. Each empire can earn this reward once per city.'],
       });
     case 'SpartaConquest':
-      return line('combat', `Spartan units healed by the conquest of ${ctx.cityName(e.city)}`, {
+      return line('combat', translate("Spartan units healed by the conquest of {0}", String(ctx.cityName(e.city))), {
         at: ctx.cityPos(e.city), players: [e.player], weight: 2, tone: toneFor(e.player),
         details: [`${e.units_healed} wounded units healed within two tiles.`],
       });
     case 'BuildingDismantled':
-      return line('cities', `The ${itemName({ kind: 'Building', building: e.building }, ctx.playerFaction?.(e.owner))} in ${ctx.cityName(e.city)} was dismantled: ${e.reason}`, {
+      return line('cities', translate("The {0} in {1} was dismantled: {2}", String(itemName({ kind: 'Building', building: e.building }, ctx.playerFaction?.(e.owner))), String(ctx.cityName(e.city)), String(e.reason)), {
         at: ctx.cityPos(e.city),
         players: [e.owner],
         weight: 1,
@@ -1254,12 +1254,12 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     case 'HeirBorn': {
       const vp = factionGoalVp('Byzantium');
       if (mine(e.owner)) {
-        return line('victory', `${e.owner === ctx.me ? 'Your' : `${possessiveOf(who(ctx, e.owner))}`} Heir was born in ${e.city_name}: hold him to score ${vp} VP, and keep him safe`, {
+        return line('victory', translate("{0} Heir was born in {1}: hold him to score {2} VP, and keep him safe", String(e.owner === ctx.me ? 'Your' : `${possessiveOf(who(ctx, e.owner))}`), String(e.city_name), String(vp)), {
           at: e.at, players: [e.owner], weight: 2, tone: 'good', icon: 'unit-heirtothethrone',
           details: ['Every empire was told where he was born. His position is public from now on: a rival that captures him scores the points.'],
         });
       }
-      return line('victory', `${possessiveOf(who(ctx, e.owner))} Heir was born in ${e.city_name}: be at War, then capture him to score ${vp} VP`, {
+      return line('victory', translate("{0} Heir was born in {1}: be at War, then capture him to score {2} VP", String(possessiveOf(who(ctx, e.owner))), String(e.city_name), String(vp)), {
         at: e.at, players: [e.owner], weight: 2, tone: 'neutral', icon: 'unit-heirtothethrone',
         details: ['Every empire is told where he was born. His position is public every turn, on the map and the minimap, and whoever holds him scores the points. To capture him you must be at War with his holder.'],
       });
@@ -1267,7 +1267,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     case 'CityOfferMade': case 'CityOfferEnded': case 'CapitalFell': case 'HeirRefuge':
       return buyCityLine(e, ctx, mine);
     case 'ItemBought':
-      return line('economy', `${ctx.cityName(e.city)} bought ${builtName(e.item, ctx, e.city, ctx.playerFaction?.(e.owner))} for ${e.gold} Gold`, {
+      return line('economy', translate("{0} bought {1} for {2} Gold", String(ctx.cityName(e.city)), String(builtName(e.item, ctx, e.city, ctx.playerFaction?.(e.owner))), String(e.gold)), {
         at: ctx.cityPos(e.city),
         players: [e.owner],
       });
@@ -1301,39 +1301,39 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
         tone: toneFor(e.player),
       });
     case 'ResearchQueueAdvanced':
-      return line('science', e.next ? (e.player === ctx.me ? `Next research: ${TECH_NAME[e.next]}` : `${who(ctx, e.player)}: next research is ${TECH_NAME[e.next]}`) : `${mine(e.player) ? '' : `${who(ctx, e.player)}: `}Research queue finished: choose next`, {
+      return line('science', e.next ? (e.player === ctx.me ? translate("Next research: {0}", String(TECH_NAME[e.next])) : translate("{0}: next research is {1}", String(who(ctx, e.player)), String(TECH_NAME[e.next]))) : translate("{0}Research queue finished: choose next", String(mine(e.player) ? '' : `${who(ctx, e.player)}: `)), {
         players: [e.player],
         weight: mine(e.player) && !e.next ? 2 : 0,
       });
     case 'AircraftRebased':
       return line('orders', `${mine(e.owner) ? 'Your' : `${possessive(ctx, e.owner)}`} ${UNIT_NAME[e.kind]} rebased from ${ctx.cityName(e.from)} to ${ctx.cityName(e.to)}`, { players: [e.owner] });
     case 'TileBought':
-      return line('economy', `${mine(e.owner) ? ctx.cityName(e.city) : `${possessive(ctx, e.owner)} city ${ctx.cityName(e.city)}`} bought a tile for ${e.gold} Gold`, {
+      return line('economy', translate("{0} bought a tile for {1} Gold", String(mine(e.owner) ? ctx.cityName(e.city) : `${possessive(ctx, e.owner)} city ${ctx.cityName(e.city)}`), String(e.gold)), {
         at: e.tile,
         players: [e.owner],
       });
     case 'TileClaimed': {
       const tile = ctx.claimedTile?.(e.tile, e.owner);
-      return line('cities', tile ? `${ctx.cityName(e.city)} claimed ${/^[AEIOU]/.test(tile.terrain) ? 'an' : 'a'} ${tile.terrain} tile${tile.yields ? ` (${tile.yields})` : ''}` : `${ctx.cityName(e.city)} claimed a tile ${at(ctx, e.tile)}`, {
+      return line('cities', tile ? translate("{0} claimed {1} {2} tile{3}", String(ctx.cityName(e.city)), String(/^[AEIOU]/.test(tile.terrain) ? 'an' : 'a'), String(tile.terrain), String(tile.yields ? ` (${tile.yields})` : '')) : translate("{0} claimed a tile {1}", String(ctx.cityName(e.city)), String(at(ctx, e.tile))), {
         at: e.tile,
         players: [e.owner],
         tone: toneFor(e.owner),
       });
     }
     case 'TileReleased':
-      return line('cities', `${ctx.cityName(e.city)} gave up a tile${e.tile ? ` ${at(ctx, e.tile)}` : ''} as its population fell`, {
+      return line('cities', translate("{0} gave up a tile{1} as its population fell", String(ctx.cityName(e.city)), String(e.tile ? ` ${at(ctx, e.tile)}` : '')), {
         at: e.tile,
         players: [e.owner],
       });
     case 'TilesReassigned':
-      return line('cities', `${ctx.cityName(e.to)} took over ${e.tiles.length} ${e.tiles.length === 1 ? 'tile' : 'tiles'} from ${ctx.cityName(e.from)} so it can work ${e.tiles.length === 1 ? 'it' : 'them'}`, {
+      return line('cities', translate("{0} took over {1} {2} from {3} so it can work {4}", String(ctx.cityName(e.to)), String(e.tiles.length), String(e.tiles.length === 1 ? 'tile' : 'tiles'), String(ctx.cityName(e.from)), String(e.tiles.length === 1 ? 'it' : 'them')), {
         at: e.tiles[0] ?? null,
         players: [e.owner],
         tone: toneFor(e.owner),
       });
     case 'RuinExplored': {
       const reward = ruinText(e.reward, ctx.cityName, ctx.playerFaction?.(e.owner));
-      return line('discoveries', `${unitLabel(ctx, e.unit, e.owner)} explored an ancient ruin: ${reward.effect}`, {
+      return line('discoveries', translate("{0} explored an ancient ruin: {1}", String(unitLabel(ctx, e.unit, e.owner)), String(reward.effect)), {
         details: reward.details,
         at: e.at,
         players: [e.owner],
@@ -1347,11 +1347,11 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
         details: [wonderBonusSentence(e.wonder)],
       });
     case 'CapitalTaken':
-      return line('victory', `${who(ctx, e.captor)} took the original capital ${e.name}: +1 VP while holding it`, {
+      return line('victory', translate("{0} took the original capital {1}: +1 VP while holding it", String(who(ctx, e.captor)), String(e.name)), {
         at: ctx.cityPos(e.capital), players: [e.captor], weight: 2, tone: toneFor(e.captor),
       });
     case 'CapitalSacked':
-      return line('victory', `${who(ctx, e.captor)} sacked the original capital ${e.name}: +1 VP, kept for good`, {
+      return line('victory', translate("{0} sacked the original capital {1}: +1 VP, kept for good", String(who(ctx, e.captor)), String(e.name)), {
         players: [e.captor], weight: 2, tone: e.captor === ctx.me ? 'good' : 'neutral',
       });
     case 'GoldGiven': {
@@ -1359,13 +1359,13 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       const before = ctx.events?.[ctx.events.indexOf(e) - 1];
       const deal = before?.type === 'ProposalAccepted' && before.proposal.gold ? ` for ${treatyNoun(before.proposal.kind)}` : '';
       return line('economy', e.from === ctx.me
-        ? `You gave ${withThe(who(ctx, e.to))} ${e.amount} Gold${deal}`
-        : e.to === ctx.me ? `${cap(withThe(who(ctx, e.from)))} gave you ${e.amount} Gold${deal}` : `${cap(withThe(who(ctx, e.from)))} gave ${withThe(who(ctx, e.to))} ${e.amount} Gold${deal}`, {
+        ? translate("You gave {0} {1} Gold{2}", String(withThe(who(ctx, e.to))), String(e.amount), String(deal))
+        : e.to === ctx.me ? translate("{0} gave you {1} Gold{2}", String(cap(withThe(who(ctx, e.from)))), String(e.amount), String(deal)) : translate("{0} gave {1} {2} Gold{3}", String(cap(withThe(who(ctx, e.from)))), String(withThe(who(ctx, e.to))), String(e.amount), String(deal)), {
         players: [e.from, e.to], weight: 2, tone: e.to === ctx.me ? 'good' : 'neutral',
       });
     }
     case 'CapitalLost':
-      return line('victory', `${who(ctx, e.player)} no longer ${e.player === ctx.me ? 'hold' : 'holds'} the original capital ${e.name}: −1 VP`, {
+      return line('victory', translate("{0} no longer {1} the original capital {2}: −1 VP", String(who(ctx, e.player)), String(e.player === ctx.me ? 'hold' : 'holds'), String(e.name)), {
         at: ctx.cityPos(e.capital), players: [e.player], weight: 2, tone: e.player === ctx.me ? 'bad' : 'neutral',
       });
     case 'EraEntered': {
@@ -1373,7 +1373,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       // player sees it, the first empire into an era is a notable line for all; the Age it begins has its own line (`AgeBegan`).
       const named = ctx.eraName?.(e.era);
       const era = named ?? eraName(e.era - 1);
-      const text = `${e.player === ctx.me ? 'You' : who(ctx, e.player)} entered the ${era} era${e.first ? ' first' : ''}`;
+      const text = translate("{0} entered the {1} era{2}", String(e.player === ctx.me ? 'You' : who(ctx, e.player)), String(era), String(e.first ? ' first' : ''));
       return line(named ? 'victory' : 'science', text, {
         players: [e.player],
         weight: e.first || mine(e.player) ? 2 : 1,
@@ -1386,7 +1386,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       // World Ages: the engine's one announcement of an Age. It names no player, so every report filter shows it. It stands in for the first empire's `EraEntered` line (`formatEvents`).
       const era = ctx.eraName?.(e.era) ?? eraName(e.era - 1);
       const mineFirst = e.first === ctx.me;
-      return line('victory', `The ${ageName(era)} began: ${mineFirst ? 'You' : who(ctx, e.first)} entered the ${era} era first. Its card is open to every empire.`, {
+      return line('victory', translate("The {0} began: {1} entered the {2} era first. Its card is open to every empire.", String(ageName(era)), String(mineFirst ? 'You' : who(ctx, e.first)), String(era)), {
         players: [], weight: 2, tone: toneFor(e.first), openLedger: true,
         // Every player can see the Age's score check again (the opener its own era-up first).
         reopenEra: { era: e.era, first: mineFirst, age: e.first },
@@ -1395,16 +1395,16 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     case 'EraObjectiveScored': {
       const name = ctx.eraName?.(e.era);
       const card = ctx.ageCard?.(e.era, e.slot);
-      return line('victory', `${who(ctx, e.player)} scored ${name ? `the ${ageName(name)}` : `Age ${e.era}`} with ${card ? cardName(e.objective) : e.objective}: +1 VP`, {
+      return line('victory', translate("{0} scored {1} with {2}: +1 VP", String(who(ctx, e.player)), String(name ? `the ${ageName(name)}` : `Age ${e.era}`), String(card ? cardName(e.objective) : e.objective)), {
         players: [e.player], weight: 2, tone: toneFor(e.player),
       });
     }
     case 'GreatWorkCompleted':
-      return line('victory', `${who(ctx, e.player)} ${e.again ? 'retook' : 'holds'} the ${BUILDING_NAME[e.building]} (+${e.vp} VP)`, {
+      return line('victory', translate("{0} {1} the {2} (+{3} VP)", String(who(ctx, e.player)), String(e.again ? 'retook' : 'holds'), String(BUILDING_NAME[e.building]), String(e.vp)), {
         players: [e.player], weight: 2, tone: toneFor(e.player),
       });
     case 'GreatWorkLost':
-      return line('victory', `${who(ctx, e.player)} lost the ${BUILDING_NAME[e.building]} (−${e.vp} VP)`, {
+      return line('victory', translate("{0} lost the {1} (−{2} VP)", String(who(ctx, e.player)), String(BUILDING_NAME[e.building]), String(e.vp)), {
         players: [e.player], weight: 2, tone: mine(e.player) ? 'bad' : 'good',
       });
     case 'FactionGoalCompleted':
@@ -1416,7 +1416,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
         const built = ctx.events?.find((x): x is Extract<Event, { type: 'ProductionCompleted' }> => x.type === 'ProductionCompleted' && x.owner === e.player && x.item.kind === 'Building' && x.item.building === 'ImperialDiwan');
         const city = captured?.city ?? built?.city;
         const place = city === undefined ? '' : ` in ${ctx.cityName(city)}`;
-        return line('victory', `${who(ctx, e.player)} ${captured ? 'took' : 'built'} the Imperial Diwan${place} (+${e.vp} VP while holding its city)`, {
+        return line('victory', translate("{0} {1} the Imperial Diwan{2} (+{3} VP while holding its city)", String(who(ctx, e.player)), String(captured ? 'took' : 'built'), String(place), String(e.vp)), {
           players: [e.player], weight: 2, tone: toneFor(e.player), icon: 'building-imperialdiwan',
         });
       }
@@ -1429,11 +1429,11 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       if (goalCityKindOf(e.faction)) return goalCityGoalLine(e, ctx);
       if (e.faction === 'Byzantium') return heirGoalLine(e, ctx);
       if (e.faction === 'Mongols') return hallGoalLine(e, ctx);
-      if (e.faction === 'India') return line('victory', `${who(ctx, e.player)} lost the Imperial Diwan (−${e.vp} VP): retake its city to score again`, {
+      if (e.faction === 'India') return line('victory', translate("{0} lost the Imperial Diwan (−{1} VP): retake its city to score again", String(who(ctx, e.player)), String(e.vp)), {
         players: [e.player], weight: 2, tone: mine(e.player) ? 'bad' : 'good', icon: 'building-imperialdiwan',
       });
       if (e.faction === 'Celts') {
-        return line('victory', `${who(ctx, e.player)} lost ${FACTION_GOAL.Celts.name} (−${e.vp} VP): a city has no wild camp left${mine(e.player) ? '. Raise the Warbands again to raise one in every city' : ''}`, {
+        return line('victory', translate("{0} lost {1} (−{2} VP): a city has no wild camp left{3}", String(who(ctx, e.player)), String(FACTION_GOAL.Celts.name), String(e.vp), String(mine(e.player) ? '. Raise the Warbands again to raise one in every city' : '')), {
           players: [e.player],
           weight: 2,
           tone: mine(e.player) ? 'bad' : 'good',
@@ -1450,7 +1450,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     case 'SwarmUnleashed': {
       const lost = e.cities.reduce((n, c) => n + c.lost, 0), tiles = e.cities.reduce((n, c) => n + c.tiles, 0);
       const cities = e.cities.map((c) => `${ctx.cityName(c.city)} −${c.lost}`).join(', ');
-      return line('victory', `${who(ctx, e.player)} kindled the New Fire: ${lost} population sacrificed across ${e.cities.length} ${e.cities.length === 1 ? 'city' : 'cities'}, ${tiles} ${tiles === 1 ? 'tile' : 'tiles'} released${mine(e.player) ? ' (+2 VP, kept for good)' : ': its cities are thin'}`, {
+      return line('victory', translate("{0} kindled the New Fire: {1} population sacrificed across {2} {3}, {4} {5} released{6}", String(who(ctx, e.player)), String(lost), String(e.cities.length), String(e.cities.length === 1 ? 'city' : 'cities'), String(tiles), String(tiles === 1 ? 'tile' : 'tiles'), String(mine(e.player) ? ' (+2 VP, kept for good)' : ': its cities are thin')), {
         players: [e.player],
         weight: 2,
         tone: mine(e.player) ? 'good' : 'neutral',
@@ -1460,27 +1460,27 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     case 'TombStarted': {
       const left = Math.max(0, RULES.tombTurns - e.turns);
       return line('victory', e.player === ctx.me
-        ? `You began work on the Royal Tomb: no city builds or grows while it goes on. ${turnsWord(left)} of work left`
-        : `${who(ctx, e.player)} is building its Royal Tomb: its cities do not build or grow. ${turnsWord(left)} of work left`, {
+        ? translate("You began work on the Royal Tomb: no city builds or grows while it goes on. {0} of work left", String(turnsWord(left)))
+        : translate("{0} is building its Royal Tomb: its cities do not build or grow. {1} of work left", String(who(ctx, e.player)), String(turnsWord(left))), {
         players: [e.player], weight: 2, tone: 'neutral', icon: 'goal-royal-tomb',
       });
     }
     case 'TombPaused':
       return line('victory', e.player === ctx.me
-        ? `You paused the Royal Tomb at ${e.turns} of ${RULES.tombTurns} turns: your cities build and grow again. The count is kept`
-        : `${who(ctx, e.player)} paused its Royal Tomb at ${e.turns} of ${RULES.tombTurns} turns: its cities build and grow again`, {
+        ? translate("You paused the Royal Tomb at {0} of {1} turns: your cities build and grow again. The count is kept", String(e.turns), String(RULES.tombTurns))
+        : translate("{0} paused its Royal Tomb at {1} of {2} turns: its cities build and grow again", String(who(ctx, e.player)), String(e.turns), String(RULES.tombTurns)), {
         players: [e.player], weight: 2, tone: 'neutral', icon: 'goal-royal-tomb',
       });
     case 'TombRaised':
       // The goal's own line (`FactionGoalCompleted`) names the city and the points; this one stands alone only without it.
-      return line('victory', e.player === ctx.me ? `The Royal Tomb stands in ${e.name}: your cities build and grow again` : `${possessiveOf(who(ctx, e.player))} Royal Tomb stands in ${e.name}`, {
+      return line('victory', e.player === ctx.me ? translate("The Royal Tomb stands in {0}: your cities build and grow again", String(e.name)) : translate("{0} Royal Tomb stands in {1}", String(possessiveOf(who(ctx, e.player))), String(e.name)), {
         at: e.at, players: [e.player], weight: 2, tone: mine(e.player) ? 'good' : 'neutral', icon: 'goal-royal-tomb',
       });
     case 'SakokuClosed': {
       const turns = sakokuTarget();
       return line('victory', mine(e.player)
-        ? `You closed the country (Sakoku): no war, no Alliances, no tech diffusion, and nobody may cross your land at Peace. After ${turns} turns closed, you hold +2 VP`
-        : `${who(ctx, e.player)} closed the country (Sakoku): it can't declare war or ally, learns nothing from abroad, and nobody may cross its land at Peace. After ${turns} turns closed it holds 2 VP`, {
+        ? translate("You closed the country (Sakoku): no war, no Alliances, no tech diffusion, and nobody may cross your land at Peace. After {0} turns closed, you hold +2 VP", String(turns))
+        : translate("{0} closed the country (Sakoku): it can't declare war or ally, learns nothing from abroad, and nobody may cross its land at Peace. After {1} turns closed it holds 2 VP", String(who(ctx, e.player)), String(turns)), {
         players: [e.player],
         weight: 2,
         tone: 'neutral',
@@ -1488,8 +1488,8 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     }
     case 'SakokuReopened':
       return line('victory', mine(e.player)
-        ? `You reopened the country after ${e.turns} ${e.turns === 1 ? 'turn' : 'turns'} closed: Sakoku and its VP are lost, and the count restarts`
-        : `${who(ctx, e.player)} reopened the country after ${e.turns} ${e.turns === 1 ? 'turn' : 'turns'} closed: its Sakoku VP is gone, and it can declare war and ally again`, {
+        ? translate("You reopened the country after {0} {1} closed: Sakoku and its VP are lost, and the count restarts", String(e.turns), String(e.turns === 1 ? 'turn' : 'turns'))
+        : translate("{0} reopened the country after {1} {2} closed: its Sakoku VP is gone, and it can declare war and ally again", String(who(ctx, e.player)), String(e.turns), String(e.turns === 1 ? 'turn' : 'turns')), {
         players: [e.player],
         weight: 2,
         tone: mine(e.player) ? 'neutral' : 'good',
@@ -1498,10 +1498,10 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       const names = e.receivers.map((r) => who(ctx, r));
       const received = e.receivers.includes(ctx.me);
       const text = e.from === ctx.me
-        ? `You shared learning: ${names.length ? `${names.join(', ')} each gain` : 'nobody gains'} ${e.techs_each} free technologies of their choice (+2 VP, kept for good)`
+        ? translate("You shared learning: {0} {1} free technologies of their choice (+2 VP, kept for good)", String(names.length ? `${names.join(', ')} each gain` : 'nobody gains'), String(e.techs_each))
         : received
-          ? `${who(ctx, e.from)} shared learning: you gain ${e.techs_each} free technologies of your choice. Choose them.`
-          : `${who(ctx, e.from)} shared learning: ${names.length ? `${names.join(', ')} each gain` : 'nobody gains'} ${e.techs_each} free technologies`;
+          ? translate("{0} shared learning: you gain {1} free technologies of your choice. Choose them.", String(who(ctx, e.from)), String(e.techs_each))
+          : translate("{0} shared learning: {1} {2} free technologies", String(who(ctx, e.from)), String(names.length ? `${names.join(', ')} each gain` : 'nobody gains'), String(e.techs_each));
       return line('victory', text, {
         players: [e.from, ...e.receivers],
         weight: 2,
@@ -1511,8 +1511,8 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     case 'RoadsLaid': {
       const city = ctx.cityName(e.city);
       return line('victory', mine(e.owner)
-        ? `The Yam Network: roads now link every city to ${city}`
-        : `${who(ctx, e.owner)} built the Yam Relay Station: roads now link every city to ${city}. Capture it for its 2 VP.`, {
+        ? translate("The Yam Network: roads now link every city to {0}", String(city))
+        : translate("{0} built the Yam Relay Station: roads now link every city to {1}. Capture it for its 2 VP.", String(who(ctx, e.owner)), String(city)), {
         players: [e.owner],
         at: e.at,
         weight: 2,
@@ -1530,20 +1530,20 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     }
     case 'WildCalled':
       return line('victory', e.player === ctx.me || ctx.team.includes(e.player)
-        ? `${e.player === ctx.me ? 'You' : who(ctx, e.player)} called the warbands: ${e.camps} wild ${e.camps === 1 ? 'camp now stands' : 'camps now stand'} in ${e.camps === 1 ? 'your territory' : 'your cities'}`
-        : `${who(ctx, e.player)} called the warbands: ${e.camps} wild ${e.camps === 1 ? 'camp now stands' : 'camps now stand'} in its land. Clearing one takes its VP away, and pays the usual Gold`, {
+        ? translate("{0} called the warbands: {1} wild {2} in {3}", String(e.player === ctx.me ? 'You' : who(ctx, e.player)), String(e.camps), String(e.camps === 1 ? 'camp now stands' : 'camps now stand'), String(e.camps === 1 ? 'your territory' : 'your cities'))
+        : translate("{0} called the warbands: {1} wild {2} in its land. Clearing one takes its VP away, and pays the usual Gold", String(who(ctx, e.player)), String(e.camps), String(e.camps === 1 ? 'camp now stands' : 'camps now stand')), {
         players: [e.player],
         weight: 2,
         tone: e.player === ctx.me || ctx.team.includes(e.player) ? 'good' : 'neutral',
       });
     case 'FreeTechsChosen':
-      return line('science', `${who(ctx, e.player)} chose ${e.techs.length} free ${e.techs.length === 1 ? 'technology' : 'technologies'}: ${e.techs.map((t) => TECH_NAME[t]).join(', ')}${e.from !== null ? ` (from ${possessiveOf(who(ctx, e.from))} broadcast)` : ''}`, {
+      return line('science', translate("{0} chose {1} free {2}: {3}{4}", String(who(ctx, e.player)), String(e.techs.length), String(e.techs.length === 1 ? 'technology' : 'technologies'), String(e.techs.map((t) => TECH_NAME[t]).join(', ')), String(e.from !== null ? ` (from ${possessiveOf(who(ctx, e.from))} broadcast)` : '')), {
         players: [e.player],
         weight: 1,
         tone: toneFor(e.player),
       });
     case 'UnitPromoted':
-      return line('combat', `${unitLabel(ctx, e.unit, e.owner, e.unit_kind)} was promoted to level ${e.level} (+${e.level * STRENGTH_PERCENT}% strength)`, {
+      return line('combat', translate("{0} was promoted to level {1} (+{2}% strength)", String(unitLabel(ctx, e.unit, e.owner, e.unit_kind)), String(e.level), String(e.level * STRENGTH_PERCENT)), {
         at: e.at,
         players: [e.owner],
         weight: 1,
@@ -1559,7 +1559,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
           weight: mine(e.player) ? 1 : 0,
           tone: toneFor(e.player),
         })
-        : line('economy', `${name} found near ${ctx.cityName(e.city)}: +${e.supply} ${name} supply`, {
+        : line('economy', translate("{0} found near {1}: +{2} {3} supply", String(name), String(ctx.cityName(e.city)), String(e.supply), String(name)), {
           players: [e.player],
           weight: mine(e.player) ? 2 : 0,
           tone: toneFor(e.player),
@@ -1572,18 +1572,18 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
         ? ` Idle: ${idleNames.slice(0, 3).join(', ')}${idleNames.length > 3 ? `, and ${idleNames.length - 3} more` : ''}.`
         : '';
       return e.idle === 0
-        ? line('economy', `${name} supply restored: every building and unit works again`, { players: [e.player], weight: mine(e.player) ? 2 : 0, tone: toneFor(e.player) })
+        ? line('economy', translate("{0} supply restored: every building and unit works again", String(name)), { players: [e.player], weight: mine(e.player) ? 2 : 0, tone: toneFor(e.player) })
         : line('economy', `Short of ${name}: ${idleCountText(e.idle)}.${users} You have ${e.supplied > 0 ? `${e.supplied} ${name}` : `no ${name}`} and need ${e.used}. ${fixClause(e.resource, e.supplied > 0, ctx.playerFaction?.(e.player))}`, {
           at: ctx.idleSupplyAt?.(e.resource) ?? null, players: [e.player], weight: mine(e.player) ? 2 : 0, tone: toneFor(e.player, false),
         });
     }
     case 'SiegeBought':
-      return line('economy', `${unitLabel(ctx, e.unit, e.owner)} bought Siege for ${e.gold} Gold: its attacks on a city ignore enemy Walls`, {
+      return line('economy', translate("{0} bought Siege for {1} Gold: its attacks on a city ignore enemy Walls", String(unitLabel(ctx, e.unit, e.owner)), String(e.gold)), {
         players: [e.owner],
         icon: ctx.unitKind(e.unit) ? unitIconName(ctx.unitKind(e.unit)!, ctx.playerFaction?.(e.owner)) : undefined,
       });
     case 'UnitUpgraded':
-      return line('economy', `${unitLabel(ctx, e.unit, e.owner)} upgraded to ${itemName({ kind: 'Unit', unit: e.to }, ctx.playerFaction?.(e.owner))} for ${e.gold} Gold`, {
+      return line('economy', translate("{0} upgraded to {1} for {2} Gold", String(unitLabel(ctx, e.unit, e.owner)), String(itemName({ kind: 'Unit', unit: e.to }, ctx.playerFaction?.(e.owner))), String(e.gold)), {
         players: [e.owner],
       });
     case 'OrderFailed': {
@@ -1603,7 +1603,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       // A reason that starts with the unit is the whole sentence: "Your Settler at Brasslock could not found a city: …".
       const lead = /^(?:Settler|Unit) (\d+)(:?) (.*)$/s.exec(e.reason);
       const text = lead ? `${unit(Number(lead[1]))}${lead[2]} ${named(lead[3])}`
-        : e.player === ctx.me ? `Order failed: ${named(e.reason)}` : `${who(ctx, e.player)}: order failed: ${named(e.reason)}`;
+        : e.player === ctx.me ? translate("Order failed: {0}", String(named(e.reason))) : translate("{0}: order failed: {1}", String(who(ctx, e.player)), String(named(e.reason)));
       return line('orders', text, {
         players: [e.player],
         weight: mine(e.player) ? 1 : 0,
@@ -1611,7 +1611,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       });
     }
     case 'PlayerEliminated':
-      return line('victory', e.player === ctx.me ? 'You have been eliminated' : `${who(ctx, e.player)} has been eliminated`, {
+      return line('victory', e.player === ctx.me ? translate("You have been eliminated") : translate("{0} has been eliminated", String(who(ctx, e.player))), {
         players: [e.player],
         weight: 2,
         tone: toneFor(e.player, false),
@@ -1620,7 +1620,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       // Public to everyone, so no player filter hides it: good for the team itself, bad for its rivals, neutral for its allies.
       const own = e.team === ctx.teamId, ally = !own && !!ctx.allied?.(e.team);
       const subject = own ? ((ctx.teamPlayers?.(e.team).length ?? 1) > 1 ? 'Your team' : 'You') : empire(e.team);
-      return line('victory', `${subject} reached ${e.target} VP and must hold it for ${turnsWord(e.turns_needed)} to win`, {
+      return line('victory', translate("{0} reached {1} VP and must hold it for {2} to win", String(subject), String(e.target), String(turnsWord(e.turns_needed))), {
         weight: 2, tone: own ? 'good' : ally ? 'neutral' : 'bad',
         details: [holdRule(e.target, e.turns_needed), 'The turn it was reached is the first turn held.'],
         reopenHold: { team: e.team, vp: e.vp, target: e.target, turnsNeeded: e.turns_needed },
@@ -1629,7 +1629,7 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
     case 'VictoryHoldBroken': {
       // Bad for the team and its allies, good for its rivals.
       const own = e.team === ctx.teamId, ally = !own && !!ctx.allied?.(e.team);
-      return line('victory', `${own ? 'Your' : possessiveOf(empire(e.team))} hold on ${e.target} VP was broken after ${e.turns_held} of ${HOLD_TURNS} turns`, {
+      return line('victory', translate("{0} hold on {1} VP was broken after {2} of {3} turns", String(own ? 'Your' : possessiveOf(empire(e.team))), String(e.target), String(e.turns_held), String(HOLD_TURNS)), {
         weight: 2, tone: own || ally ? 'bad' : 'good',
         details: [`VP fell to ${e.vp}, below the ${e.target} needed, so the count is back to zero.`],
       });
@@ -1639,25 +1639,25 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
         weight: 2, tone: ctx.teamId === undefined ? 'neutral' : e.team === ctx.teamId ? 'good' : 'bad',
       });
     case 'GameDrawn':
-      return line('victory', `The game ends in a draw: ${e.reason}`, { weight: 2, tone: 'neutral' });
+      return line('victory', translate("The game ends in a draw: {0}", String(e.reason)), { weight: 2, tone: 'neutral' });
     case 'BarbarianCampSpawned':
-      return line('combat', `A barbarian camp appeared ${at(ctx, e.at)}`, { at: e.at });
+      return line('combat', translate("A barbarian camp appeared {0}", String(at(ctx, e.at))), { at: e.at });
     case 'BarbarianCampDiscovered':
-      return line('discoveries', `Barbarian camp sighted ${at(ctx, e.at)}`, {
+      return line('discoveries', translate("Barbarian camp sighted {0}", String(at(ctx, e.at))), {
         at: e.at,
         players: ctx.team,
         weight: 1,
         details: [`Destroy its guard, then move a military unit onto the camp for ${CAMP_CLEAR_GOLD} Gold. ${ctx.playerFaction?.(ctx.me) === 'Celts' ? "Barbarians don't attack you." : 'Its scouts bring raiders to cities they find.'}`],
       });
     case 'BarbarianScoutSpotted':
-      return line('combat', `A barbarian scout spotted ${ctx.cityName(e.city)} and is heading home. Kill it before it reaches its camp, or raiders will follow.`, {
+      return line('combat', translate("A barbarian scout spotted {0} and is heading home. Kill it before it reaches its camp, or raiders will follow.", String(ctx.cityName(e.city))), {
         at: e.at,
         players: [e.owner],
         weight: 2,
         tone: toneFor(e.owner, false),
       });
     case 'BarbarianRaidLaunched':
-      return line('combat', `Barbarian raiders are gathering to raid ${ctx.cityName(e.city)} from a camp to the ${e.direction}`, {
+      return line('combat', translate("Barbarian raiders are gathering to raid {0} from a camp to the {1}", String(ctx.cityName(e.city)), String(e.direction)), {
         at: ctx.cityPos(e.city),
         players: [e.owner],
         weight: 2,
@@ -1666,12 +1666,12 @@ function formatEventLine(e: Event, ctx: ReportContext): ReportLine {
       });
     case 'BarbarianCampCleared':
       if (e.unit === null) {
-        return line('combat', `${possessive(ctx, e.by)} borders dispersed a barbarian camp ${at(ctx, e.at)}`, {
+        return line('combat', translate("{0} borders dispersed a barbarian camp {1}", String(possessive(ctx, e.by)), String(at(ctx, e.at))), {
           at: e.at, players: [e.by], weight: 1, tone: toneFor(e.by),
         });
       }
       const gains = `+${e.gold} Gold` + (e.gold === 0 ? ' (no Gold for a camp your own rite raised)' : '');
-      return line('combat', `${unitLabel(ctx, e.unit, e.by)} cleared a barbarian camp ${at(ctx, e.at)}: ${gains}`, {
+      return line('combat', translate("{0} cleared a barbarian camp {1}: {2}", String(unitLabel(ctx, e.unit, e.by)), String(at(ctx, e.at)), String(gains)), {
         at: e.at,
         players: [e.by],
         weight: 2,
@@ -1710,14 +1710,14 @@ function cityProductionFailure(reason: string): { city: string; text: string } |
   const stopped = /^(.+?) can no longer produce (.+?): (.+?)(?:; its (\d+) Production stays banked)?$/s.exec(reason);
   if (stopped) {
     const [, city, item, why, banked] = stopped;
-    return { city, text: `${city} can no longer build ${item}: ${plainBlocker(why)}. ${banked ? `Its ${banked} Production stays banked for the ${item}. ` : ''}Choose a new build.` };
+    return { city, text: translate("{0} can no longer build {1}: {2}. {3}Choose a new build.", String(city), String(item), String(plainBlocker(why)), String(banked ? `Its ${banked} Production stays banked for the ${item}. ` : '')) };
   }
   const skipped = /^(.+?) skipped queued (.+?): (.+?)(; kept in queue)?$/s.exec(reason);
   if (skipped) {
     const [, city, item, why, kept] = skipped;
     return { city, text: kept
       ? `${city}'s queued ${item} is waiting: ${plainBlocker(why).replace(/; move a blocking unit first$/, '')}. It stays in the queue and starts by itself once it can.`
-      : `${city} dropped ${item} from its plan: ${plainBlocker(why)}.` };
+      : translate("{0} dropped {1} from its plan: {2}.", String(city), String(item), String(plainBlocker(why))) };
   }
   return null;
 }
@@ -1824,9 +1824,9 @@ export function settlerSiteLines(before: PlayerView | null, after: PlayerView, c
     if (!why) return [];
     const settler = `${unitLabel(ctx, u.id, u.owner, u.kind)} ${at(ctx, u.pos)}`;
     return [hexEq(u.pos, dest)
-      ? line('orders', `${settler} stopped at its destination, but no city can be founded there now: ${why}`, {
+      ? line('orders', translate("{0} stopped at its destination, but no city can be founded there now: {1}", String(settler), String(why)), {
         at: dest, players: [u.owner], weight: 2, tone: 'bad', details: ['Pick another site: the Settle lens shows the best spots.'] })
-      : line('orders', `${settler} is heading for a site where no city can be founded now: ${why}`, {
+      : line('orders', translate("{0} is heading for a site where no city can be founded now: {1}", String(settler), String(why)), {
         at: dest, players: [u.owner], weight: 2, tone: 'bad', details: ['It keeps moving there until you give it a new destination. The Settle lens shows the best spots.'] })];
   });
 }
@@ -1835,7 +1835,7 @@ export function settlerSiteLines(before: PlayerView | null, after: PlayerView, c
 export function releasedGarrisonLines(before: PlayerView | null, after: PlayerView, ctx: ReportContext): ReportLine[] {
   return releasedGarrison(before, after).flatMap(({ unit, city }) => {
     const u = after.units.find((x) => x.id === unit)!;
-    return [line('orders', `${unitLabel(ctx, u.id, u.owner, u.kind)}: ${city} is secure. Needs orders.`, {
+    return [line('orders', translate("{0}: {1} is secure. Needs orders.", String(unitLabel(ctx, u.id, u.owner, u.kind)), String(city)), {
       at: u.pos, players: [u.owner], weight: 1, tone: 'good', icon: 'fortify' })];
   });
 }

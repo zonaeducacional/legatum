@@ -47,7 +47,7 @@ export function JoinScreen() {
         <p className="setup-lede">{translate("Every player plays on their own computer. Pick an open seat to command that empire. Turn")}{' '}
           {net.status.turn}{translate(" is being planned.")}</p>
         {net.locked && <JoinCodeField />}
-        {error && <div className="toast bad inline" role="alert">{error}</div>}
+        {error && <div className="toast bad inline" role="alert">{translate(error)}</div>}
         <div className="join-seats">
           {seats.map((s, i) => {
             const info = FACTION_INFO[s.faction];

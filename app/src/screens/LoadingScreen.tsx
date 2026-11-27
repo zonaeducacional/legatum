@@ -1,3 +1,4 @@
+import { translate } from '../locale';
 // Full-screen loading plate, shown while the engine loads, a map generates or a save opens:
 // the wordmark at 320 px, a progress rule under it, the house star, the task, and a one-line tip.
 // The work behind it reports no progress, so the rule is a slow indeterminate sweep.
@@ -34,7 +35,7 @@ export function LoadingScreen({ task, leaving }: { task: string; leaving?: boole
           <i />
         </div>
         <Star size={14} className="loading-star" />
-        <p className="loading-task">{task.replace(/…$/, '')}</p>
+        <p className="loading-task">{translate(task).replace(/…$/, '')}</p>
         <p className="loading-tip">{tip}</p>
       </div>
     </div>

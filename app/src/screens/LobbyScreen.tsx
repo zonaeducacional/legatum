@@ -163,7 +163,7 @@ export function LobbyScreen() {
         ))}
       </div>
       <button className="btn big primary lobby-go" disabled={blockers.length > 0 || !!busy} onClick={start}>
-        {busy ? busy : mode === 'host' && !room ? translate("Host the game") : translate("Start game")}
+        {busy ? translate(busy) : mode === 'host' && !room ? translate("Host the game") : translate("Start game")}
         <span className="btn-sub">
           {activeCount(lobby)}{translate(" empires · ")}{mapSizeLabel(lobby.mapSize).toLowerCase()}{translate(" map")}</span>
       </button>
@@ -247,10 +247,10 @@ export function LobbyFrame({ title, subtitle, onBack, backDisabled = false, erro
         {subtitle && <p className="setup-lede lobby-role">{subtitle}</p>}
         {error === HOST_AWAY ? (
           <div className="toast bad inline host-away" role="status">
-            <div>{error}</div>
+            <div>{translate(error)}</div>
             <div className="host-away-wait"><span className="spinner" />{translate(" Waiting for the host to come back…")}</div>
           </div>
-        ) : error && <div className="toast bad inline" role="alert">{error}</div>}
+        ) : error && <div className="toast bad inline" role="alert">{translate(error)}</div>}
         {children}
       </div>
       {dock && (

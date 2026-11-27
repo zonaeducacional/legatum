@@ -29,9 +29,9 @@ export function chipCounts(lines: ReportLine[]): { text: string; tone: Tone }[] 
   const c = toneCounts(lines);
   if (!c.bad && !c.good) return [{ text: String(c.neutral), tone: 'neutral' }];
   return [
-    ...(c.bad ? [{ text: `${c.bad} bad`, tone: 'bad' as const }] : []),
-    ...(c.good ? [{ text: `${c.good} good`, tone: 'good' as const }] : []),
-    ...(c.neutral ? [{ text: `${c.neutral} other`, tone: 'neutral' as const }] : []),
+    ...(c.bad ? [{ text: translate("{0} bad", String(c.bad)), tone: 'bad' as const }] : []),
+    ...(c.good ? [{ text: translate("{0} good", String(c.good)), tone: 'good' as const }] : []),
+    ...(c.neutral ? [{ text: translate("{0} other", String(c.neutral)), tone: 'neutral' as const }] : []),
   ];
 }
 
@@ -74,8 +74,8 @@ export function CoachLine() {
   const showWhy = useGame((s) => s.showWhy);
   const question = waiting ?? recent?.question;
   if (!question) return null;
-  const status = waiting ? 'Waiting for your answer.' : recent!.outcome === 'skipped' ? 'You skipped it.' : 'You answered it.';
-  const action = waiting ? 'Answer' : recent!.outcome === 'skipped' ? 'Answer now' : null;
+  const status = waiting ? translate("Waiting for your answer.") : recent!.outcome === 'skipped' ? translate("You skipped it.") : translate("You answered it.");
+  const action = waiting ? translate("Answer") : recent!.outcome === 'skipped' ? translate("Answer now") : null;
   return (
     <div className="report-group report-coach" data-category="coach" data-testid="report-coach">
       <div className="report-cat"><span className="why-mark" aria-hidden="true">?</span><span>{translate("Coach question")}</span></div>

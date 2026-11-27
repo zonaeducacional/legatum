@@ -75,7 +75,7 @@ export function TitleScreen() {
  * flow above the buttons so nothing overlaps it, in plain body text. */
 function TitleNotice({ error }: { error: string | null }) {
   if (!error) return null;
-  return <p className="title-notice" role="alert">{error}</p>;
+  return <p className="title-notice" role="alert">{translate(error)}</p>;
 }
 
 /** The human players' peoples, e.g. "Rome & Egypt": what a game is called on the menu. Names are a fallback for
