@@ -1,3 +1,4 @@
+import { translate } from "./locale";
 // The game lobby (staging room) as plain data: seats, presets and game settings, and the
 // GameSetup they produce. The Lobby screen renders this; the preference boundary is below.
 import { FACTIONS } from './data';
@@ -142,7 +143,7 @@ export function mapDimensions(size: MapSize): { width: number; height: number } 
 }
 
 export function mapSizeLabel(size: MapSize): string {
-  return typeof size === 'string' ? size : `Custom ${size.width}×${size.height}`;
+  return typeof size === 'string' ? translate(size) : translate("Custom {0}×{1}", String(size.width), String(size.height));
 }
 
 function defaultName(kind: SlotKind, index: number): string {
@@ -377,7 +378,7 @@ export function problems(l: Lobby): string[] {
   if (teams(l).length < 2) p.push('Everyone is on one team: put at least one empire on another team.');
   if (active.some((s) => humanKind(s.kind) && !s.name.trim())) p.push('Every human seat needs a name.');
   if (!/^\d{1,20}$/.test(l.seed) || BigInt(l.seed) >= 2n ** 64n) p.push('The map seed must be a whole number.');
-  return p;
+  return p.map((message) => translate(message));
 }
 
 /** Advice that doesn't block starting. */
@@ -387,7 +388,8 @@ export function notes(l: Lobby): string[] {
   if (sizeFits(l.mapSize, n)) return [];
   const s = MAP_SIZES[l.mapSize];
   const rec = s.min === s.max ? `${s.min}` : `${s.min}-${s.max}`;
-  return [`${l.mapSize} maps suit ${rec} empires; you have ${n}. ${recommendedSize(n)} is recommended.`];
+  return [translate('{0} maps suit {1} empires; you have {2}. {3} is recommended.',
+    translate(l.mapSize), rec, String(n), translate(recommendedSize(n)))];
 }
 
 export function buildSetup(l: Lobby): GameSetup {

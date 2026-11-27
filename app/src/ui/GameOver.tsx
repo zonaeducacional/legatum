@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { canResolveToEnd, isEliminated, useGame } from '../store';
 import { buildTracks, type TeamTrack } from '../vp';
@@ -99,7 +100,7 @@ export function GameOver() {
   const hero: PlayerPublic[] = defeated || !winner ? (mine?.members ?? []).slice(0, 3) : winner.members.slice(0, 3);
   const heroTitle = hero.map((m) => FACTION_INFO[m.faction].name).join(' & ');
   const ribbon = defeated ? 'Fallen' : winner ? (won ? heroTitle : `Victor: ${heroTitle}`) : 'No victor';
-  const title = defeated ? 'Defeat' : won ? 'Victory' : draw ? 'Draw' : 'Defeat';
+  const title = defeated ? translate("Defeat") : won ? translate("Victory") : draw ? translate("Draw") : translate("Defeat");
   const reason = defeated ? null : winner ? winReason(winner, tracks, HOLD_TURNS, gameWon) : 'No team prevailed.';
   const tone: RevealTone = defeated ? 'fallen' : won ? 'victory' : draw ? 'draw' : 'lost';
   // A loss says where you finished and by how much, so a close defeat reads as a story.
@@ -140,16 +141,16 @@ export function GameOver() {
         <GameReveal key={revealKey} tracks={tracks} winner={winner ?? null} hero={hero} titleId={titleId} title={title} ribbon={ribbon}
           reason={reason} finish={finish} kicker={kicker} tone={tone} settled={settled} onSettle={() => setSettled(true)}
           actions={defeated ? [
-            { label: 'Watch the rest of the game', primary: true, onClick: dismiss },
-            ...(canResolveToEnd(view, net) ? [{ label: 'Resolve to the end', onClick: resolveToEnd, disabled: disconnected }] : []),
-            { label: 'Return to title', onClick: toTitle },
+            { label: translate("Watch the rest of the game"), primary: true, onClick: dismiss },
+            ...(canResolveToEnd(view, net) ? [{ label: translate("Resolve to the end"), onClick: resolveToEnd, disabled: disconnected }] : []),
+            { label: translate("Return to title"), onClick: toTitle },
           ] : pg ? [
-            { label: 'See the game report', primary: true, onClick: openReport },
-            { label: 'Keep looking at the map', onClick: dismiss },
-            { label: 'Return to title', onClick: toTitle },
+            { label: translate("See the game report"), primary: true, onClick: openReport },
+            { label: translate("Keep looking at the map"), onClick: dismiss },
+            { label: translate("Return to title"), onClick: toTitle },
           ] : [
-            { label: 'View the map', primary: true, onClick: dismiss },
-            { label: 'Back to title', onClick: toTitle },
+            { label: translate("View the map"), primary: true, onClick: dismiss },
+            { label: translate("Back to title"), onClick: toTitle },
           ]} />
       )}
     </dialog>

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The staged reveal at the end of a game (legatum-ui "The end of a game is an event"): over the hero's era
 // painting, the winner's leader rises in an engraved frame, the embossed crest is pressed onto it like a seal,
 // the ribbon unfurls, "Victory" or "Defeat" engraves in, the reason follows, and the final standings count up.
@@ -119,14 +120,14 @@ export function GameReveal({
           <h1 id={titleId} className="gr-title">{title}</h1>
           {fallen ? (
             <div className="gr-reason">
-              <p>Your empire has fallen</p>
-              <p>No cities or settlers remain.</p>
+              <p>{translate("Your empire has fallen")}</p>
+              <p>{translate("No cities or settlers remain.")}</p>
             </div>
           ) : (
             <p className="gr-reason">{reason && <Amounts text={reason} />}{finish && <span className="gr-finish"> {finish}</span>}</p>
           )}
           <StarDivider className="gr-rule" />
-          <div className="go-table gr-table" role="list" aria-label="Final standings">
+          <div className="go-table gr-table" role="list" aria-label={translate("Final standings")}>
             {tracks.map((t, i) => (
               <div key={t.team} role="listitem" style={{ animationDelay: `${COUNT_START_MS - 260 + i * 70}ms` }}
                 className={`go-row gr-row ${t.isMine ? 'mine' : ''} ${t === winner ? 'win' : ''} ${t.alive ? '' : 'out'}`}>
@@ -138,14 +139,14 @@ export function GameReveal({
                   </span>
                   {/* Same name as the victory race: the player's own row says You. */}
                   <span className="go-name">
-                    {t.isMine ? (t.members.length > 1 ? `Your team (${t.label})` : 'You') : t.label}
+                    {t.isMine ? (t.members.length > 1 ? translate("Your team ({0})", String(t.label)) : translate("You")) : t.label}
                     {t === winner && <Star size={9} className="go-win-star" />}
-                    {!t.alive && <small>Eliminated</small>}
+                    {!t.alive && <small>{translate("Eliminated")}</small>}
                   </span>
                 </span>
                 <span className="go-meter" aria-hidden="true"><i style={{ width: `${Math.round(t.progress * count * 100)}%` }} /></span>
                 {/* The settled number is the accessible one; the count-up is decoration. */}
-                <b aria-label={`${t.vp} of ${t.target} VP`}><span aria-hidden="true">{Math.round(t.vp * count)}/{t.target}</span></b>
+                <b aria-label={translate("{0} of {1} VP", String(t.vp), String(t.target))}><span aria-hidden="true">{Math.round(t.vp * count)}/{t.target}</span></b>
               </div>
             ))}
           </div>
@@ -156,7 +157,7 @@ export function GameReveal({
                 disabled={a.disabled} onClick={a.onClick}>{a.label}</button>
             ))}
           </div>
-          {!still && <div className="gr-skip" aria-hidden="true">Click to skip</div>}
+          {!still && <div className="gr-skip" aria-hidden="true">{translate("Click to skip")}</div>}
         </div>
       </div>
     </div>

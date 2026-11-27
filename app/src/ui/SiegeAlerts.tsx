@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useGame } from '../store';
 import type { CityAlarm } from '../siege';
 import { feel } from '../feel';
@@ -39,7 +40,7 @@ function SiegeCard({ a }: { a: CityAlarm }) {
   const unit = walled ? 'Walls' : 'health';
   const fill = Math.max(0, Math.min(100, (now / max) * 100));
   const before = !walled && a.hit ? Math.max(0, Math.min(100, (a.hit.before / a.maxHp) * 100)) : fill;
-  const title = a.kind === 'approach' ? `Army closing on ${a.name}` : `${a.name} is under attack`;
+  const title = a.kind === 'approach' ? translate("Army closing on {0}", String(a.name)) : translate("{0} is under attack", String(a.name));
   const approachingWhen = a.kind === 'approach'
     ? (a.forecast.text.includes('next turn') ? '1 turn away' : '2 turns away')
     : null;
@@ -69,7 +70,7 @@ function SiegeCard({ a }: { a: CityAlarm }) {
       <div className="siege-foot">
         <span className="siege-who">{whoLine(a)}</span>
         <span className="siege-compact-who">{a.kind === 'attack' ? a.from : whoLine(a)}</span>
-        <button className="btn siege-go" onClick={go} aria-label={`Go to ${a.name}`}><span className="siege-go-full">Go to city</span><span className="siege-go-short">Go</span></button>
+        <button className="btn siege-go" onClick={go} aria-label={translate("Go to {0}", String(a.name))}><span className="siege-go-full">{translate("Go to city")}</span><span className="siege-go-short">{translate("Go")}</span></button>
       </div>
       {a.kind === 'attack' && <p className="siege-compact-facts">
         <b>{now}/{max} {unit}</b>{lost && <> · {lost}</>} · {compactForecast}
@@ -90,11 +91,11 @@ export function SiegeAlerts() {
   const full = alarms.slice(0, FULL_CARDS), rest = alarms.slice(FULL_CARDS);
   const attacked = alarms.filter((a) => a.kind === 'attack').length;
   return (
-    <div className="siege-alerts" role="region" aria-label={attacked ? 'Cities under attack' : 'Armies approaching'} data-testid="siege-alerts">
+    <div className="siege-alerts" role="region" aria-label={attacked ? translate("Cities under attack") : translate("Armies approaching")} data-testid="siege-alerts">
       {full.map((a) => <SiegeCard key={`${a.kind}-${a.cityId}`} a={a} />)}
       {rest.length > 0 && <div className="siege-rest">
         {rest.map((a) => <button key={`${a.kind}-${a.cityId}`} className="link" onClick={() => select({ kind: 'city', id: a.cityId }, true)}>
-          {a.kind === 'attack' ? `${a.name} is under attack` : `Army closing on ${a.name}`} · {a.forecast.text}
+          {a.kind === 'attack' ? translate("{0} is under attack", String(a.name)) : translate("Army closing on {0}", String(a.name))} · {a.forecast.text}
         </button>)}
       </div>}
     </div>

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import type { Faction } from '../types';
 import { itemArtUrl, slugUrl, unlockEntryArt } from '../unlockArt';
 import { resourceArtUrl } from '../icons';
@@ -60,7 +61,7 @@ function LedgerArt({ entry, faction }: { entry: TechCardUnlock; faction: Faction
 export function BenefitLedger({ entries, faction }: { entries: TechCardUnlock[]; faction: Faction }) {
   const items = entries.filter((entry) => entry.kind !== 'Effect');
   const soleItem = items.length === 1 && entries.every((entry) => entry === items[0] || entry.icon.startsWith('resource-'));
-  return <ul className="era-unlocks benefit-ledger" data-benefits={entries.length} data-hero={soleItem ? 'true' : undefined} aria-label="Everything this technology unlocks">
+  return <ul className="era-unlocks benefit-ledger" data-benefits={entries.length} data-hero={soleItem ? 'true' : undefined} aria-label={translate("Everything this technology unlocks")}>
     {entries.map((entry, index) => <UnlockItem key={`${entry.kind}-${entry.label}-${index}`} entry={entry} faction={faction}
       className={`era-unlock ${entry.kind.toLowerCase()}${entry.locked ? ' locked' : ''}${entry.notes.length ? ' has-notes' : ''}${entry.upgrades.length ? ' upgrade-rule' : ''}`}>
       <span className="ledger-heading">{heading(entry)}</span>
@@ -72,7 +73,7 @@ export function BenefitLedger({ entries, faction }: { entries: TechCardUnlock[];
           {entry.strength && <span>{[entry.strength, ...entry.notes].join(' · ')}</span>}
         </span>}
       </span>
-      {entry.upgradeFrom && <span className="ledger-upgrade" title={`upgrades from ${entry.upgradeFrom}`}>From {entry.upgradeFrom}</span>}
+      {entry.upgradeFrom && <span className="ledger-upgrade" title={translate("upgrades from {0}", String(entry.upgradeFrom))}>{translate("From ")}{entry.upgradeFrom}</span>}
     </UnlockItem>)}
   </ul>;
 }

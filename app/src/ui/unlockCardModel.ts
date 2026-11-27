@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // What an unlock's hovercard says, as plain data (so it is testable without a DOM): units with the class
 // triangle and a comparison with the unit they replace, buildings with what they give and why you want them,
 // effects with a real icon (an upgrade shows both miniatures). Numbers come from the rules data and the view's
@@ -130,17 +131,17 @@ function unitHover(entry: TechCardUnlock, unit: UnitKind, faction: Faction): Uni
   const stats: HoverStat[] = [];
   // A shooter that also charges (the Keshig) shows its melee strength as well as its bow.
   const bow = ranged && attacksInMelee(unit);
-  if (bow) stats.push({ id: 'strength', label: 'Melee strength', value: now.strength, from: undefined, delta: null });
+  if (bow) stats.push({ id: 'strength', label: translate("Melee strength"), value: now.strength, from: undefined, delta: null });
   if (now.military && (ranged || now.strength)) {
     const value = ranged ? now.ranged : now.strength;
     const from = sameBasis ? (ranged ? prev!.ranged : prev!.strength) : undefined;
-    stats.push({ id: ranged ? 'ranged' : 'strength', label: ranged ? 'Ranged strength' : 'Strength', value, from, delta: from === undefined ? null : deltaPercent(value, from) });
+    stats.push({ id: ranged ? 'ranged' : 'strength', label: ranged ? translate("Ranged strength") : translate("Strength"), value, from, delta: from === undefined ? null : deltaPercent(value, from) });
   }
-  if (ranged && now.range) stats.push({ id: 'range', label: 'Range', value: now.range, from: prev?.range ? prev.range : undefined, delta: null });
+  if (ranged && now.range) stats.push({ id: 'range', label: translate("Range"), value: now.range, from: prev?.range ? prev.range : undefined, delta: null });
   if (now.military || now.moves) {
     const from = prev?.moves;
     const moves = u?.unit_moves ?? now.moves;
-    stats.push({ id: 'moves', label: 'Moves', value: moves, from, delta: from === undefined || from === moves ? null : { text: `${moves > from ? '+' : '−'}${Math.abs(moves - from)}`, tone: moves > from ? 'good' : 'bad' } });
+    stats.push({ id: 'moves', label: translate("Moves"), value: moves, from, delta: from === undefined || from === moves ? null : { text: `${moves > from ? '+' : '−'}${Math.abs(moves - from)}`, tone: moves > from ? 'good' : 'bad' } });
   }
   const triangle = cls === 'Melee' || cls === 'Ranged' || cls === 'Mounted';
   return {

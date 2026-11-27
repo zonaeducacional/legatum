@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useRef, useState } from 'react';
 import { listedRoomName } from '../net/roomName';
 import { BUILD_ID, buildUrl, newestUrl } from '../platform/versions';
@@ -39,21 +40,21 @@ export function InviteCard({ room, code }: { room: string; code: string | null }
         <div id="invite-name" className="invite-name">{listedRoomName(room)}</div>
       </div>
       <div className="invite-how">
-        <p>Friends can find your game by name in Join Game. Or send them the invite link.</p>
-        {code && <p className="invite-row">Private code <b className="invite-code">{code}</b></p>}
+        <p>{translate("Friends can find your game by name in Join Game. Or send them the invite link.")}</p>
+        {code && <p className="invite-row">{translate("Private code ")}<b className="invite-code">{code}</b></p>}
       </div>
       <div className="invite-act">
         <button className="btn invite-copy" onClick={copyLink}>
-          {copy === 'copied' ? 'Link copied' : 'Copy invite link'}
+          {copy === 'copied' ? translate("Link copied") : translate("Copy invite link")}
         </button>
         {copy === 'failed' ? (
           <label className="invite-fallback">
-            <span>Copy this link:</span>
+            <span>{translate("Copy this link:")}</span>
             <input ref={shown} className="lobby-input" readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
           </label>
         ) : (
           <p className="invite-status" role="status">
-            {copy === 'copied' ? (code ? 'Send it with the private code.' : 'Send it to your friends.') : ''}
+            {copy === 'copied' ? (code ? translate("Send it with the private code.") : translate("Send it to your friends.")) : ''}
           </p>
         )}
       </div>

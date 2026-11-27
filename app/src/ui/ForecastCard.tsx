@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { ownerName as ownerNameOf } from '../barbarians';
 import type { BattleForecast, CityAssaultForecast, Faction, Hex, Order, PlayerView, UnitKind, UnitView } from '../types';
 import { attacksInMelee, itemName, RULES } from '../data';
@@ -96,17 +97,17 @@ export function forecastHeadline(p: {
   if (p.loss >= 40 && p.loss >= p.win) {
     // An average HP left would read as surviving beside a likely loss: the loss line gives only what the target takes.
     const lossDetail = p.youLose > p.theyLose ? `${target[0].toUpperCase()}${target.slice(1)} loses only about ${p.theyLose} health.` : detail;
-    const title = p.loss >= 100 ? `Your ${p.unitLabel} will be destroyed` : p.loss >= 60 ? `Your ${p.unitLabel} will likely be destroyed` : `Your ${p.unitLabel} could be destroyed`;
+    const title = p.loss >= 100 ? translate("Your {0} will be destroyed", String(p.unitLabel)) : p.loss >= 60 ? translate("Your {0} will likely be destroyed", String(p.unitLabel)) : translate("Your {0} could be destroyed", String(p.unitLabel));
     return { kind: 'loss', tone: 'bad', tradeTone, detail: lossDetail, title };
   }
-  if (p.win >= 100) return { kind: 'win', tone: 'good', tradeTone, detail, title: `You will ${action}` };
-  if (p.win >= 60) return { kind: 'win', tone: 'good', tradeTone, detail, title: `You will likely ${action}` };
-  if (p.win >= 40) return { kind: 'win', tone: 'good', tradeTone, detail, title: `Good chance to ${action}` };
-  if (p.win >= 20) return { kind: 'win', tone: 'even', tradeTone, detail, title: `Some chance to ${action}` };
-  if (p.win > 0) return { kind: 'win', tone: 'even', tradeTone, detail, title: `Small chance to ${action}` };
+  if (p.win >= 100) return { kind: 'win', tone: 'good', tradeTone, detail, title: translate("You will {0}", String(action)) };
+  if (p.win >= 60) return { kind: 'win', tone: 'good', tradeTone, detail, title: translate("You will likely {0}", String(action)) };
+  if (p.win >= 40) return { kind: 'win', tone: 'good', tradeTone, detail, title: translate("Good chance to {0}", String(action)) };
+  if (p.win >= 20) return { kind: 'win', tone: 'even', tradeTone, detail, title: translate("Some chance to {0}", String(action)) };
+  if (p.win > 0) return { kind: 'win', tone: 'even', tradeTone, detail, title: translate("Small chance to {0}", String(action)) };
   const title = p.cityName && /capture|0 health/.test(p.winLabel)
-    ? `${p.cityName} holds this turn`
-    : p.loss > 0 ? 'Both units will likely survive' : 'Both units survive';
+    ? translate("{0} holds this turn", String(p.cityName))
+    : p.loss > 0 ? translate("Both units will likely survive") : translate("Both units survive");
   return { kind: 'survive', tone: 'even', tradeTone, detail, title };
 }
 
@@ -225,7 +226,7 @@ function AssaultBlock({ m, view }: { m: ReturnType<typeof forecastModel>; view: 
       {t.rows.map((r) => (
         <div key={r.key} className={`forecast-assault-row ${r.key}`} data-testid={`forecast-assault-${r.key}`}>
           <span className="forecast-assault-name">{r.label}</span>
-          <span className="forecast-assault-hp"><span className="fside-hp-word">Health</span> {r.hp} → <b>{r.after}</b>{r.note ? <em className={r.key === 'city' ? 'carry' : undefined} data-testid={r.key === 'city' ? 'forecast-assault-carried' : undefined}> {r.note}</em> : null}</span>
+          <span className="forecast-assault-hp"><span className="fside-hp-word">{translate("Health")}</span> {r.hp} → <b>{r.after}</b>{r.note ? <em className={r.key === 'city' ? 'carry' : undefined} data-testid={r.key === 'city' ? 'forecast-assault-carried' : undefined}> {r.note}</em> : null}</span>
         </div>
       ))}
       <div className={`forecast-assault-capture ${t.captureTone}`} data-testid="forecast-assault-capture">{t.capture}</div>
@@ -241,11 +242,9 @@ export function FortifyLine({ m }: { m: ReturnType<typeof forecastModel> }) {
   // With the chance already in the aftermath line (a 0% forecast), the note only points at it.
   const pointer = m.win === 0 && !!m.aftermath;
   return (
-    <div className="forecast-shield forecast-fortify" data-testid="forecast-fortify">
-      The odds assume the {m.defName} stays fortified (+{fortify.bonus} strength).
-      {fires && (pointer
-        ? ` Firing loses it: chance above.`
-        : ` If it fires first, it loses that bonus: then you have a ${fortify.win}% chance to destroy it.`)}
+    <div className="forecast-shield forecast-fortify" data-testid="forecast-fortify">{translate("The odds assume the ")}{m.defName}{translate(" stays fortified (+")}{fortify.bonus}{translate(" strength).")}{fires && (pointer
+        ? translate(" Firing loses it: chance above.")
+        : translate(" If it fires first, it loses that bonus: then you have a {0}% chance to destroy it.", String(fortify.win)))}
     </div>
   );
 }
@@ -262,10 +261,10 @@ function OddsRow({ m }: { m: ReturnType<typeof forecastModel> }) {
   return (
     <div className="forecast-odds">
       <div>
-        <b className="good">{m.win}%</b> chance to {winAction(m.winLabel, m.defName, m.city?.name ?? null)}
+        <b className="good">{m.win}%</b>{translate(" chance to ")}{winAction(m.winLabel, m.defName, m.city?.name ?? null)}
       </div>
       <div>
-        <b className={m.loss > 0 ? 'bad' : ''}>{m.loss}%</b> chance to lose your {m.unitLabel}
+        <b className={m.loss > 0 ? 'bad' : ''}>{m.loss}%</b>{translate(" chance to lose your ")}{m.unitLabel}
       </div>
     </div>
   );
@@ -309,18 +308,18 @@ export function ForecastCard({
   return (
     <div className="forecast" ref={placed.ref} style={placed.style} data-verdict={m.verdict}>
       <div className={`forecast-head ${m.tone}`}>
-        <span className="forecast-kind">{ranged ? 'Ranged strike' : 'Attack'}</span>
+        <span className="forecast-kind">{ranged ? translate("Ranged strike") : translate("Attack")}</span>
         <div className="forecast-verdict" data-testid="forecast-headline">{m.headline.title}</div>
         <div className={`forecast-outcome ${m.headline.tradeTone}`} data-testid="forecast-outcome">{tradeMark(m.headline.tradeTone)}{m.headline.detail}</div>
       </div>
       {city && capturePointFor(view, city, unit.owner) && !ranged &&
         // The point a capture scores leads the card, in gilt under the header: it can decide the attack (8.9.23 review: it sat in the grey footnotes).
-        <div className="forecast-vp" data-testid="forecast-capital-vp"><VpSeal vp={1} className="inline" /><span>+1 VP while you hold {city.name}</span></div>}
+        <div className="forecast-vp" data-testid="forecast-capital-vp"><VpSeal vp={1} className="inline" /><span>{translate("+1 VP while you hold ")}{city.name}</span></div>}
       {city && !ranged && !(faction === 'Celts' && city.founder !== unit.owner) && goalCityCaptures(view, city.id, unit.owner).map(({ g, vp }) =>
         // A goal city's points go with a capture (Rome's Colonia, Egypt's tomb), the same gilt line as the capital's.
         <div key={g.kind} className="forecast-vp" data-testid={`forecast-goal-${g.kind}`}><RingMedallion icon={GOAL_CITY_ICON[g.kind]} tone="gilt" size={22} /><span>{goalCityCaptureLine(view, g, vp)}</span></div>)}
       {city && !ranged && attacksInMelee(unit.kind) && city.owner !== unit.owner && !(faction === 'Celts' && city.founder !== unit.owner) && captureUpkeepForecast(view) && <div className="forecast-risk" data-testid="capture-city-upkeep"><Amounts text={captureUpkeepForecast(view)!} /></div>}
-      {outriderEscapes && <div className="forecast-risk forecast-outrider" data-testid="forecast-outrider">If the {m.defName} moves this turn, it gets away.</div>}
+      {outriderEscapes && <div className="forecast-risk forecast-outrider" data-testid="forecast-outrider">{translate("If the ")}{m.defName}{translate(" moves this turn, it gets away.")}</div>}
       {m.aftermath?.severe && <AftermathLine m={m} />}
       {m.defUnit?.military && outclasses(m.defUnit.kind as UnitKind, defFaction, unit.kind as UnitKind, faction, f.defender_strength.total, f.attacker_strength.total) && (
         // A newer, stronger unit leads the card (user, 2026-10-11: he attacked a Phalangite with a Hoplite without noticing).
@@ -366,11 +365,10 @@ export function ForecastCard({
       {m.lockWarning && <div className="forecast-risk bad" role="alert" data-testid="forecast-occupation-lock">{m.lockWarning}</div>}
       {city && !m.assault && f.garrison && <div className="forecast-shield" data-testid="forecast-garrison">{garrisonHeadline(f, view, city.name, ranged)}</div>}
       {city && walls && <div className={`forecast-shield forecast-walls${walls.tone === 'good' ? ' good' : ''}`} data-testid="forecast-walls">{walls.text}</div>}
-      {city && city.hp > 0 && city.hp < city.max_hp && m.dealt > 0 && <div className="forecast-foot forecast-note" data-testid="forecast-city-heal">Damaging {city.name} stops its +{CITY_HEAL} health end-of-turn heal this turn.</div>}
+      {city && city.hp > 0 && city.hp < city.max_hp && m.dealt > 0 && <div className="forecast-foot forecast-note" data-testid="forecast-city-heal">{translate("Damaging ")}{city.name}{translate(" stops its +")}{CITY_HEAL}{translate(" health end-of-turn heal this turn.")}</div>}
       {m.counterText && <div className="forecast-foot forecast-counter" data-testid="forecast-counter-split">{m.counterText}</div>}
       {/* The city's shot changes the outcome, so it is a red risk row up top, never a footnote. */}
-      {fire && city && strike && <div className="forecast-risk bad forecast-city-fire" data-testid="forecast-city-fire" role="alert">
-        City fire: {city.name} {f.walls && f.walls.covered > 0 ? 'still ' : ''}fires first, about −{fire.fire} health to your {m.unitLabel}{strike.deadly ? ', and it could destroy it' : ''}. <span className="forecast-included">Included in your unit’s health loss above.</span>
+      {fire && city && strike && <div className="forecast-risk bad forecast-city-fire" data-testid="forecast-city-fire" role="alert">{translate("City fire: ")}{city.name} {f.walls && f.walls.covered > 0 ? translate("still ") : ''}{translate("fires first, about −")}{fire.fire}{translate(" health to your ")}{m.unitLabel}{strike.deadly ? translate(", and it could destroy it") : ''}. <span className="forecast-included">{translate("Included in your unit’s health loss above.")}</span>
       </div>}
       {routeWarning && <div className={isCalmRouteNote(routeWarning) ? 'forecast-shield route-note' : 'forecast-risk bad'} role={isCalmRouteNote(routeWarning) ? undefined : 'alert'} data-testid="route-warning">{routeWarning}</div>}
       {bowNote && <div className="forecast-shield forecast-bow-note" data-testid="forecast-shot-why">{bowNote}</div>}
@@ -378,26 +376,26 @@ export function ForecastCard({
       <OddsRow m={m} />
       <FortifyLine m={m} />
       <div className="forecast-bd">
-        <BreakdownTable b={f.attacker_strength} title="Your strength" />
-        <BreakdownTable b={f.defender_strength} title="Their strength" />
+        <BreakdownTable b={f.attacker_strength} title={translate("Your strength")} />
+        <BreakdownTable b={f.defender_strength} title={translate("Their strength")} />
       </div>
-      <div className="forecast-foot forecast-dealt">Damage shown is the average. Each hit can be a fifth more or less.</div>
-      {city && f.sack_gold !== undefined && <div className="forecast-foot" data-testid="forecast-sack">Sack: +{f.sack_gold} Gold ({RULES.celtsSackGoldPerPopulation} per population)</div>}
-      {fire && strike && <details className="forecast-foot forecast-strike"><summary>How city fire works</summary><span className="forecast-strike-math">It fires at the weakest unit in range. {strike.details}{ranged ? '' : ' Your attack then fights at the reduced health.'}</span></details>}
+      <div className="forecast-foot forecast-dealt">{translate("Damage shown is the average. Each hit can be a fifth more or less.")}</div>
+      {city && f.sack_gold !== undefined && <div className="forecast-foot" data-testid="forecast-sack">{translate("Sack: +")}{f.sack_gold}{translate(" Gold (")}{RULES.celtsSackGoldPerPopulation}{translate(" per population)")}</div>}
+      {fire && strike && <details className="forecast-foot forecast-strike"><summary>{translate("How city fire works")}</summary><span className="forecast-strike-math">{translate("It fires at the weakest unit in range. ")}{strike.details}{ranged ? '' : translate(" Your attack then fights at the reduced health.")}</span></details>}
       {strike && !fire && <div className="forecast-foot forecast-strike" data-testid="forecast-city-fire-elsewhere">
-        {m.elsewhereText ?? strike.text} <details><summary>How city fire works</summary><span className="forecast-strike-math">{strike.details}</span></details>
+        {m.elsewhereText ?? strike.text} <details><summary>{translate("How city fire works")}</summary><span className="forecast-strike-math">{strike.details}</span></details>
       </div>}
-      {city && !strike && m.quiet && <div className="forecast-foot" data-testid="forecast-no-city-fire">{city.name} cannot fire back: it has no standing Walls.</div>}
-      {spartaKill && <div className="forecast-foot forecast-note">A kill heals your surviving attackers +100 health, shared with Spartan units that damaged this target this turn.</div>}
-      {!ranged && <div className="forecast-foot forecast-note">Based on visible positions. Incoming units can change the defender and fight without terrain or fortify bonuses.</div>}
+      {city && !strike && m.quiet && <div className="forecast-foot" data-testid="forecast-no-city-fire">{city.name}{translate(" cannot fire back: it has no standing Walls.")}</div>}
+      {spartaKill && <div className="forecast-foot forecast-note">{translate("A kill heals your surviving attackers +100 health, shared with Spartan units that damaged this target this turn.")}</div>}
+      {!ranged && <div className="forecast-foot forecast-note">{translate("Based on visible positions. Incoming units can change the defender and fight without terrain or fortify bonuses.")}</div>}
       {/* With the whole-fight block the card already says whether the city is captured; the capture rules fold away (they scroll open when wanted). */}
       {city && !m.assault && <div className={`forecast-foot${ranged || !attacksInMelee(unit.kind) ? '' : ' forecast-note'}`}>{cityEntryWarning(unit, ranged)}</div>}
-      {city && m.assault && <details className="forecast-foot forecast-strike forecast-note" data-testid="forecast-capture-rules"><summary>How capture works</summary><span className="forecast-strike-math">{cityEntryWarning(unit, ranged)}</span></details>}
+      {city && m.assault && <details className="forecast-foot forecast-strike forecast-note" data-testid="forecast-capture-rules"><summary>{translate("How capture works")}</summary><span className="forecast-strike-math">{cityEntryWarning(unit, ranged)}</span></details>}
       {!ranged && <div className="forecast-foot forecast-pursuit forecast-note">
         {outriderEscapes
-          ? `If it rides away, your ${m.unitLabel} stops where it is and needs orders. If it stays, your ${m.unitLabel} attacks once.`
-          : `One attack this turn, then your ${m.unitLabel} stays where it fought and needs orders.`}
-        {!city && m.defUnit && !outriderEscapes ? ` It targets the ${m.defName}, not its tile: if the ${m.defName} moves this turn, your ${m.unitLabel} pursues it and attacks where it stops, if it can reach it.` : ''}
+          ? translate("If it rides away, your {0} stops where it is and needs orders. If it stays, your {1} attacks once.", String(m.unitLabel), String(m.unitLabel))
+          : translate("One attack this turn, then your {0} stays where it fought and needs orders.", String(m.unitLabel))}
+        {!city && m.defUnit && !outriderEscapes ? translate(" It targets the {0}, not its tile: if the {1} moves this turn, your {2} pursues it and attacks where it stops, if it can reach it.", String(m.defName), String(m.defName), String(m.unitLabel)) : ''}
       </div>}
     </div>
   );
@@ -415,16 +413,16 @@ export function ForecastSummary({ forecast: f, ranged, view, unit, target, assau
     <div className="forecast-summary" data-testid="forecast-summary" data-verdict={m.verdict}>
       <div className="forecast-summary-line">
         <b className={`forecast-summary-verdict ${m.tone}`}>{m.headline.title}</b>
-        <span>Your <RankMark level={unit.level ?? 0} faction={view.players.find((p) => p.id === unit.owner)?.faction} compact /> {m.unitLabel}: health <b>{f.attacker_hp} → {m.headline.kind === 'loss' ? 'lost' : m.hpAfter}</b></span>
-        <span><RankMark level={m.defUnit?.level ?? 0} faction={view.players.find((p) => p.id === m.defOwner)?.faction} compact />{m.defName}: health <b>{f.defender_hp} → {m.defAfter}</b></span>
+        <span>{translate("Your ")}<RankMark level={unit.level ?? 0} faction={view.players.find((p) => p.id === unit.owner)?.faction} compact /> {m.unitLabel}{translate(": health ")}<b>{f.attacker_hp} → {m.headline.kind === 'loss' ? translate("lost") : m.hpAfter}</b></span>
+        <span><RankMark level={m.defUnit?.level ?? 0} faction={view.players.find((p) => p.id === m.defOwner)?.faction} compact />{m.defName}{translate(": health ")}<b>{f.defender_hp} → {m.defAfter}</b></span>
       </div>
       <div className={`forecast-summary-line forecast-outcome ${m.headline.tradeTone}`}>{tradeMark(m.headline.tradeTone)}{m.headline.detail}</div>
       {(m.win > 0 || m.loss > 0) && <div className="forecast-summary-line muted">
-        <span><b className="good">{m.win}%</b> chance to {winAction(m.winLabel, m.defName, m.city?.name ?? null)}</span>
-        <span><b className={m.loss > 0 ? 'bad' : ''}>{m.loss}%</b> chance to lose your {m.unitLabel}</span>
+        <span><b className="good">{m.win}%</b>{translate(" chance to ")}{winAction(m.winLabel, m.defName, m.city?.name ?? null)}</span>
+        <span><b className={m.loss > 0 ? 'bad' : ''}>{m.loss}%</b>{translate(" chance to lose your ")}{m.unitLabel}</span>
       </div>}
       {m.aftermath && <div className={`forecast-summary-shield forecast-aftermath${m.aftermath.severe ? ' severe' : ''}`} data-testid="forecast-aftermath" data-risk={m.aftermath.risk}>{m.aftermath.line}</div>}
-      {m.fortify && <div className="forecast-summary-shield forecast-fortify" data-testid="forecast-fortify">The odds assume the {m.defName} stays fortified (+{m.fortify.bonus} strength).</div>}
+      {m.fortify && <div className="forecast-summary-shield forecast-fortify" data-testid="forecast-fortify">{translate("The odds assume the ")}{m.defName}{translate(" stays fortified (+")}{m.fortify.bonus}{translate(" strength).")}</div>}
       {m.city && m.assault && <div className={`forecast-summary-shield forecast-assault-capture ${assaultText(m, view)!.captureTone}`} data-testid="forecast-assault">{assaultText(m, view)!.capture}</div>}
       {m.city && !ranged && attacksInMelee(unit.kind) && m.city.owner !== unit.owner && !(view.players.find((p) => p.id === unit.owner)?.faction === 'Celts' && m.city.founder !== unit.owner) && captureUpkeepForecast(view) && <div className="forecast-summary-shield" data-testid="capture-city-upkeep"><Amounts text={captureUpkeepForecast(view)!} /></div>}
       {m.lockWarning && <div className="forecast-summary-shield" data-testid="forecast-occupation-lock">{m.lockWarning}</div>}
@@ -432,8 +430,8 @@ export function ForecastSummary({ forecast: f, ranged, view, unit, target, assau
       {/* The touch card has no room to spare: it names the walls only when Siege changes the fight; the numbers above already show the halving. */}
       {m.city && f.walls && f.walls.covered > 0 && <div className="forecast-summary-shield" data-testid="forecast-walls">{wallsLine(f, m.city.name, m.unitLabel, siegeTier(view.research.known))!.text}</div>}
       {m.counterText && <div className="forecast-summary-shield">{m.counterText}</div>}
-      {m.fire && m.city && <div className="forecast-summary-fire bad">City fire: {m.city.name} {f.walls && f.walls.covered > 0 ? 'still ' : ''}fires first, about −{m.fire.fire} health</div>}
-      {spartaKill && <div className="forecast-summary-line">A kill heals your surviving attackers +100 health, shared.</div>}
+      {m.fire && m.city && <div className="forecast-summary-fire bad">{translate("City fire: ")}{m.city.name} {f.walls && f.walls.covered > 0 ? translate("still ") : ''}{translate("fires first, about −")}{m.fire.fire}{translate(" health")}</div>}
+      {spartaKill && <div className="forecast-summary-line">{translate("A kill heals your surviving attackers +100 health, shared.")}</div>}
     </div>
   );
 }
@@ -482,7 +480,7 @@ function Side({
         <RankMark level={level ?? 0} faction={faction} compact />{name}
       </div>
       <div className="fside-owner">{owner}{era !== undefined && <> <EraTab era={era} /></>}</div>
-      <div className="fside-str">{right ? <><span className="fside-str-label">Strength</span>{strength}</> : <>{strength}<span className="fside-str-label">Strength</span></>}</div>
+      <div className="fside-str">{right ? <><span className="fside-str-label">{translate("Strength")}</span>{strength}</> : <>{strength}<span className="fside-str-label">{translate("Strength")}</span></>}</div>
       {walls && <>
         {/* The Walls take the hit first, so their stone bar and before → after come above health (UI review, PR 212). */}
         <div className="hpbar fside-walls-bar">
@@ -490,9 +488,9 @@ function Side({
           <div className="hp-lost" style={{ width: `${(walls.loss / walls.max) * 100}%` }} />
         </div>
         <div className="fside-hp" data-testid="forecast-defender-walls">
-          <span className="fside-hp-word">Walls</span> {walls.hp} → <b>{walls.hp - walls.loss}</b>
+          <span className="fside-hp-word">{translate("Walls")}</span> {walls.hp} → <b>{walls.hp - walls.loss}</b>
         </div>
-        {walls.loss > 0 && <div className="fside-lost fside-delta">−{walls.loss} Walls</div>}
+        {walls.loss > 0 && <div className="fside-lost fside-delta">−{walls.loss}{translate(" Walls")}</div>}
       </>}
       <div className="hpbar">
         <div className="hp-after" style={{ width: `${(lost ? 0 : after / max) * 100}%` }} />
@@ -501,10 +499,10 @@ function Side({
       </div>
       {/* Health in words, not colour alone (user, 2026-11-25: a new player read neither the bar colours nor "HP"). */}
       <div className="fside-hp" data-testid={right ? undefined : 'forecast-attacker-hp'} data-after={after}>
-        <span className="fside-hp-word">Health</span> {hp} → {lost ? <b className="fside-lost">lost</b> : <b>{after}</b>}
+        <span className="fside-hp-word">{translate("Health")}</span> {hp} → {lost ? <b className="fside-lost">{translate("lost")}</b> : <b>{after}</b>}
       </div>
-      {!lost && hp > after && <div className="fside-lost fside-delta">−{hp - after} health</div>}
-      {fire !== undefined && <div className="fside-split">−{fire} city fire{attack ? `, −${attack} attack` : ''}</div>}
+      {!lost && hp > after && <div className="fside-lost fside-delta">−{hp - after}{translate(" health")}</div>}
+      {fire !== undefined && <div className="fside-split">−{fire}{translate(" city fire")}{attack ? translate(", −{0} attack", String(attack)) : ''}</div>}
     </div>
   );
 }

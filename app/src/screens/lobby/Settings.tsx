@@ -1,3 +1,4 @@
+import { translate } from "../../locale";
 import { useEffect, useState } from 'react';
 import { offeredLevels, DIFFICULTY_INFO, MAP_SIZES, levelOf, mapSizeLabel, notes, setDifficulty, setMapSize, type AiLevel, type Lobby, type MapSizeId } from '../../lobby';
 import { randomSeed } from './randomSeed';
@@ -50,7 +51,7 @@ export function Settings({ lobby, onChange }: { lobby: Lobby; onChange?: (l: Lob
   useEffect(() => { if (seedNeedsFix) setAdvancedOpen(true); }, [seedNeedsFix]);
   const sizes: { id: MapSizeId | 'Custom'; label: string; sub?: string }[] = (Object.keys(MAP_SIZES) as MapSizeId[]).map((id) => {
     const s = MAP_SIZES[id];
-    return { id, label: id, sub: `${s.width}×${s.height} · ${s.min === s.max ? s.min : `${s.min}-${s.max}`} empires` };
+    return { id, label: translate(id), sub: translate('{0}×{1} · {2} empires', String(s.width), String(s.height), s.min === s.max ? String(s.min) : `${s.min}-${s.max}`) };
   });
   if (typeof lobby.mapSize !== 'string') sizes.push({ id: 'Custom', label: mapSizeLabel(lobby.mapSize) });
   const anyAi = lobby.slots.some((s) => s.kind === 'ai');
@@ -59,9 +60,9 @@ export function Settings({ lobby, onChange }: { lobby: Lobby; onChange?: (l: Lob
     <>
     <section className="lobby-card">
       <div className="lobby-card-head">
-        <h3>Game settings</h3>
+        <h3>{translate("Game settings")}</h3>
       </div>
-      <Segmented label="Map size" value={typeof lobby.mapSize === 'string' ? lobby.mapSize : 'Custom'} options={sizes}
+      <Segmented label={translate("Map size")} value={typeof lobby.mapSize === 'string' ? lobby.mapSize : 'Custom'} options={sizes}
         onChange={onChange && ((mapSize: MapSizeId | 'Custom') => { if (mapSize !== 'Custom') onChange(setMapSize(lobby, mapSize)); })} />
       {notes(lobby).map((n) => (
         <div key={n} className="lobby-note">
@@ -70,9 +71,9 @@ export function Settings({ lobby, onChange }: { lobby: Lobby; onChange?: (l: Lob
       ))}
       {anyAi && onChange && (
         <Segmented
-          label="AI level"
+          label={translate("AI level")}
           value={levelOf(lobby)}
-          options={offeredLevels().map((d) => ({ id: d, label: d, sub: LEVEL_SUB[d], tip: DIFFICULTY_INFO[d] }))}
+          options={offeredLevels().map((d) => ({ id: d, label: translate(d), sub: translate(LEVEL_SUB[d]), tip: translate(DIFFICULTY_INFO[d]) }))}
           onChange={(d) => onChange(setDifficulty(lobby, d))}
         />
       )}
@@ -83,16 +84,16 @@ export function Settings({ lobby, onChange }: { lobby: Lobby; onChange?: (l: Lob
         if (seedNeedsFix && !e.currentTarget.open) e.currentTarget.open = true;
         else setAdvancedOpen(e.currentTarget.open);
       }}>
-        <summary onClick={(e) => { if (seedNeedsFix) e.preventDefault(); }}>Advanced settings{lobby.training ? <span className="lobby-advanced-on"> · Coach questions on</span> : null}</summary>
+        <summary onClick={(e) => { if (seedNeedsFix) e.preventDefault(); }}>{translate("Advanced settings")}{lobby.training ? <span className="lobby-advanced-on">{translate(" · Coach questions on")}</span> : null}</summary>
         {change && lobby.mode !== 'host' && (
-          <Segmented label="Coach questions" value={lobby.training ? 'On' : 'Off'} options={[
-            { id: 'Off', label: 'Off', sub: 'Play normally' },
-            { id: 'On', label: 'On', sub: 'Asks why you differ from Hard' },
+          <Segmented label={translate("Coach questions")} value={lobby.training ? 'On' : 'Off'} options={[
+            { id: 'Off', label: translate("Off"), sub: translate("Play normally") },
+            { id: 'On', label: translate("On"), sub: translate("Asks why you differ from Hard") },
           ]} onChange={(value: 'On' | 'Off') => onChange?.(value === 'On' ? { ...setDifficulty(lobby, 'Hard'), training: true } : { ...lobby, training: false })} />
         )}
-        {change && lobby.mode !== 'host' && lobby.training && <div className="muted lobby-level-note" data-testid="training-note">The AI empires play Hard. In the background Hard also plays your seat; when you do something very different from it, a question asks why and you answer in a text box. Answers are saved on this computer.</div>}
+        {change && lobby.mode !== 'host' && lobby.training && <div className="muted lobby-level-note" data-testid="training-note">{translate("The AI empires play Hard. In the background Hard also plays your seat; when you do something very different from it, a question asks why and you answer in a text box. Answers are saved on this computer.")}</div>}
         <div className="lobby-field">
-          <div className="lbl">Map seed</div>
+          <div className="lbl">{translate("Map seed")}</div>
           <div className="seed">
             <input
               value={lobby.seed}
@@ -100,10 +101,10 @@ export function Settings({ lobby, onChange }: { lobby: Lobby; onChange?: (l: Lob
               onChange={(e) => change?.({ seed: e.target.value.trim() })}
               className={seedOk ? '' : 'bad'}
               spellCheck={false}
-              aria-label="Map seed"
+              aria-label={translate("Map seed")}
             />
             {change && (
-              <button className="icon-btn" onClick={() => change({ seed: randomSeed() })} title="New random map" aria-label="New random map">
+              <button className="icon-btn" onClick={() => change({ seed: randomSeed() })} title={translate("New random map")} aria-label={translate("New random map")}>
                 ⟳
               </button>
             )}

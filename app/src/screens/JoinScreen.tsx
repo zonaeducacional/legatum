@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect } from 'react';
 import { useGame } from '../store';
 import { keptSeat, rememberSeat, rememberedSeat, serverBase } from '../remote';
@@ -39,16 +40,12 @@ export function JoinScreen() {
       <HexBackdrop />
       <div className="setup-inner join">
         <div className="setup-top">
-          <button className="btn quiet" onClick={exitToTitle}>
-            ← Back
-          </button>
-          <h2>Choose your seat</h2>
+          <button className="btn quiet" onClick={exitToTitle}>{translate("← Back")}</button>
+          <h2>{translate("Choose your seat")}</h2>
           <div />
         </div>
-        <p className="setup-lede">
-          Every player plays on their own computer. Pick an open seat to command that empire. Turn{' '}
-          {net.status.turn} is being planned.
-        </p>
+        <p className="setup-lede">{translate("Every player plays on their own computer. Pick an open seat to command that empire. Turn")}{' '}
+          {net.status.turn}{translate(" is being planned.")}</p>
         {net.locked && <JoinCodeField />}
         {error && <div className="toast bad inline" role="alert">{error}</div>}
         <div className="join-seats">
@@ -73,15 +70,14 @@ export function JoinScreen() {
                     <div className="faction-motto">{info.name} · {info.motto}</div>
                   </div>
                 </div>
-                <div className="join-rule">
-                  Strength: {FACTION_SHEETS[s.faction].pairs[0].strength}
-                  {FACTION_SHEETS[s.faction].pairs[0].price ? ` Price: ${FACTION_SHEETS[s.faction].pairs[0].price}` : ''} Goal: {info.goal}
+                <div className="join-rule">{translate("Strength: ")}{FACTION_SHEETS[s.faction].pairs[0].strength}
+                  {FACTION_SHEETS[s.faction].pairs[0].price ? translate(" Price: {0}", String(FACTION_SHEETS[s.faction].pairs[0].price)) : ''}{translate(" Goal: ")}{info.goal}
                 </div>
                 <div className="join-status">
                   <span className={`conn-dot ${s.connected ? 'on' : ''}`} />
-                  {host ? 'Host' : s.connected ? 'In use: someone is playing this seat right now' : reserved ? 'Reserved' : wasMine ? 'Your seat' : 'Open'}
+                  {host ? translate("Host") : s.connected ? translate("In use: someone is playing this seat right now") : reserved ? translate("Reserved") : wasMine ? translate("Your seat") : translate("Open")}
                 </div>
-                {!host && <div className="join-cta">{reserved ? 'Ask the host to open this seat' : s.connected ? 'Take over' : `Rejoin as ${s.name}`}</div>}
+                {!host && <div className="join-cta">{reserved ? translate("Ask the host to open this seat") : s.connected ? translate("Take over") : translate("Rejoin as {0}", String(s.name))}</div>}
               </button>
             );
           })}

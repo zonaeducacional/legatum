@@ -1,3 +1,4 @@
+import { translate } from './locale';
 import { treatyNoun } from './deals';
 import { RESOURCE_INFO, fixClause, idleCountText, idleEntries, withThe } from './resources';
 import { WONDER_INFO, wonderBonusSentence } from './wonders';
@@ -412,8 +413,8 @@ export function cityFireStatus(view: PlayerView, city: CityView): { fires: boole
   const faction = view.players.find((p) => p.id === city.owner)?.faction;
   const wall = faction === 'Switzerland' ? 'Alpine Redoubt' : 'Walls';
   // Core `data::never_walls`: a Mongol city never has Walls, so the status names the rule, not a fix.
-  if (!city.walls) return { fires: false, text: faction === 'Mongols' ? "Can't fire: Mongols never build Walls" : `No ${wall}: can't fire` };
-  if (!cityCanFire(city.walls, city.hp)) return { fires: false, text: "0 health: can't fire" };
+  if (!city.walls) return { fires: false, text: faction === 'Mongols' ? translate("Can't fire: Mongols never build Walls") : translate("No {0}: can't fire", wall) };
+  if (!cityCanFire(city.walls, city.hp)) return { fires: false, text: translate("0 health: can't fire") };
   return { fires: true, text: `${wall}: fires at units within 2 tiles` };
 }
 

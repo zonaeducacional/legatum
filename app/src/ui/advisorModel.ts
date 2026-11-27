@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 /** The advisor explains one decision from a Hard plan made from this seat's own view. */
 import { create } from 'zustand';
 import { advisorOrders } from '../automation';
@@ -156,12 +157,12 @@ const selected = (ctx: AdvisorContext, kind: string, id: number) => ctx.selectio
 function citySuggestion(ctx: AdvisorContext, city: CityView, order?: Extract<Order, { type: 'SetProduction' | 'SetProductionQueue' }>): Suggestion {
   const item = order?.type === 'SetProduction' ? order.item : order?.queue[0];
   const name = item && (item.kind === 'Building' && item.building === 'UpgradeWalls' ? wallsUpgradeName(city.walls_level ?? Number(city.walls), itemName({ kind: 'Building', building: 'Walls' }, factionOf(ctx.view)), wallsRepairing(city, ctx.view.players.find((p) => p.id === city.owner)?.era ?? 1)) : itemName(item, factionOf(ctx.view)));
-  return { id: `city:${city.id}`, title: name ? `Build ${name} in ${city.name}` : `Choose a build in ${city.name}`,
-    why: order ? advisorWhy(order, ctx.view, city) : `${city.name} needs a build to use its Production.`,
+  return { id: `city:${city.id}`, title: name ? translate("Build {0} in {1}", String(name), String(city.name)) : translate("Choose a build in {0}", String(city.name)),
+    why: order ? advisorWhy(order, ctx.view, city) : translate("{0} needs a build to use its Production.", String(city.name)),
     current: selected(ctx, 'city', city.id) ? 1 : 0,
     steps: [
       { instruction: `${ctx.touch ? 'Tap' : 'Click'} ${city.name}.`, target: tile(city.pos) },
-      { instruction: name ? `${ctx.touch ? 'Tap' : 'Click'} Build on ${name}.` : 'Choose a unit or building to build.', target: item ? control('build', itemKey(item)) : null },
+      { instruction: name ? translate("{0} Build on {1}.", String(ctx.touch ? 'Tap' : 'Click'), String(name)) : translate("Choose a unit or building to build."), target: item ? control('build', itemKey(item)) : null },
     ] };
 }
 function researchSuggestion(ctx: AdvisorContext, order?: Extract<Order, { type: 'SetResearch' | 'SetResearchQueue' }>): Suggestion {
@@ -172,39 +173,39 @@ function researchSuggestion(ctx: AdvisorContext, order?: Extract<Order, { type: 
   const matched = techs.findIndex((tech, i) => queue[i] !== tech);
   const done = matched < 0 ? techs.length : matched;
   const names = techs.map((tech) => TECH_NAME[tech]);
-  const title = names.length > 1 ? `Queue research: ${names.join(', then ')}` : names.length ? `Research ${names[0]}` : 'Choose research';
+  const title = names.length > 1 ? translate("Queue research: {0}", String(names.join(', then '))) : names.length ? translate("Research {0}", String(names[0])) : translate("Choose research");
   const steps: AdvisorStep[] = [
-    { instruction: `${ctx.touch ? 'Tap' : 'Click'} Research at the top.`, key: ctx.touch ? undefined : 'T', target: control('research') },
-    { instruction: names[0] ? `${ctx.touch ? 'Tap' : 'Click'} ${names[0]}.` : 'Choose a technology.', target: techs[0] ? control('tech', techs[0]) : null },
+    { instruction: translate("{0} Research at the top.", String(ctx.touch ? 'Tap' : 'Click')), key: ctx.touch ? undefined : 'T', target: control('research') },
+    { instruction: names[0] ? `${ctx.touch ? 'Tap' : 'Click'} ${names[0]}.` : translate("Choose a technology."), target: techs[0] ? control('tech', techs[0]) : null },
     ...techs.slice(1).map((tech): AdvisorStep => ({ instruction: ctx.touch
-      ? `Tap This era, then + Queue on ${TECH_NAME[tech]}.`
-      : `Shift-click ${TECH_NAME[tech]} in the tree, or click + Queue.`, target: control('queueTech', tech) })),
+      ? translate("Tap This era, then + Queue on {0}.", String(TECH_NAME[tech]))
+      : translate("Shift-click {0} in the tree, or click + Queue.", String(TECH_NAME[tech])), target: control('queueTech', tech) })),
   ];
   return { id: 'research', title, why: order && techs.length ? researchWhy({ type: 'SetResearch', tech: techs[0] }, ctx.view) : RESEARCH_FALLBACK,
     current: ctx.techOpen ? 1 + done : 0, steps };
 }
 function unitSuggestion(ctx: AdvisorContext, unit: UnitView, order?: Order): Suggestion | null {
-  const name = unitName(ctx.view, unit), first: AdvisorStep = { instruction: `${ctx.touch ? 'Tap' : 'Click'} your ${name}.`, target: tile(unit.pos) };
+  const name = unitName(ctx.view, unit), first: AdvisorStep = { instruction: translate("{0} your {1}.", String(ctx.touch ? 'Tap' : 'Click'), String(name)), target: tile(unit.pos) };
   const current = selected(ctx, 'unit', unit.id) ? 1 : 0;
-  const base = { id: `unit:${unit.id}`, current, steps: [first], why: order ? advisorWhy(order, ctx.view, undefined, unit, ctx.forecast) : 'Each unit needs an order this turn.' };
-  if (!order) return { ...base, title: `Give your ${name} an order`, steps: [first, { instruction: `${ctx.touch ? 'Tap' : 'Click'} Fortify, or move it, or press Space to skip.`, target: control('fortify') }] };
+  const base = { id: `unit:${unit.id}`, current, steps: [first], why: order ? advisorWhy(order, ctx.view, undefined, unit, ctx.forecast) : translate("Each unit needs an order this turn.") };
+  if (!order) return { ...base, title: translate("Give your {0} an order", String(name)), steps: [first, { instruction: translate("{0} Fortify, or move it, or press Space to skip.", String(ctx.touch ? 'Tap' : 'Click')), target: control('fortify') }] };
   if (order.type === 'MoveUnit' || order.type === 'MoveUnitPath' || order.type === 'RangedAttack') {
     const at = order.type === 'RangedAttack' ? order.target : order.to;
     const enemy = ctx.view.units.find((u) => hexEq(u.pos, at) && otherSide(ctx.view, u.owner));
     const targetCity = ctx.view.cities.find((c) => hexEq(c.pos, at) && otherSide(ctx.view, c.owner));
     const targetName = targetCity?.name ?? (enemy ? unitName(ctx.view, enemy) : 'marked tile');
     const ranged = order.type === 'RangedAttack';
-    if (ranged) return { ...base, title: `Attack with your ${name}`, current: !selected(ctx, 'unit', unit.id) ? 0 : ctx.mode === 'ranged' ? 2 : 1,
+    if (ranged) return { ...base, title: translate("Attack with your {0}", String(name)), current: !selected(ctx, 'unit', unit.id) ? 0 : ctx.mode === 'ranged' ? 2 : 1,
       steps: [first, { instruction: `${ctx.touch ? 'Tap' : 'Click'} Ranged Attack.`, key: ctx.touch ? undefined : 'R', target: control('ranged') },
-        { instruction: `${ctx.touch ? 'Tap' : 'Click'} the ${targetName}.`, target: tile(at) }] };
-    return { ...base, title: `${ranged || enemy || targetCity ? 'Attack' : 'Move'} with your ${name}`,
-      steps: [first, { instruction: ctx.touch ? `Tap the ${targetName}, then tap it again.` : `Right-click the ${targetName}. On a trackpad, click with two fingers.`, target: tile(at) }] };
+        { instruction: translate("{0} the {1}.", String(ctx.touch ? 'Tap' : 'Click'), String(targetName)), target: tile(at) }] };
+    return { ...base, title: translate("{0} with your {1}", String(ranged || enemy || targetCity ? 'Attack' : 'Move'), String(name)),
+      steps: [first, { instruction: ctx.touch ? translate("Tap the {0}, then tap it again.", String(targetName)) : translate("Right-click the {0}. On a trackpad, click with two fingers.", String(targetName)), target: tile(at) }] };
   }
   const actions: Partial<Record<Order['type'], { title: string; instruction: string; key?: string; target: AdvisorTarget }>> = {
-    SleepUnit: { title: `Fortify your ${name}`, instruction: unit.military && unit.kind !== 'Scout' ? `${ctx.touch ? 'Tap' : 'Click'} Fortify.` : `${ctx.touch ? 'Tap' : 'Click'} Wait.`, key: 'F', target: control('fortify') },
-    SkipUnit: { title: `Skip your ${name}`, instruction: 'Press Space to skip this turn.', key: 'Space', target: control('skip') },
-    FoundCity: { title: 'Found a new city', instruction: `${ctx.touch ? 'Tap' : 'Click'} Found City.`, key: 'B', target: control('found') },
-    SetAutomation: order.type === 'SetAutomation' && order.automation === 'Explore' ? { title: `Explore with your ${name}`, instruction: `${ctx.touch ? 'Tap' : 'Click'} Auto-explore.`, key: 'E', target: control('explore') } : undefined,
+    SleepUnit: { title: translate("Fortify your {0}", String(name)), instruction: unit.military && unit.kind !== 'Scout' ? `${ctx.touch ? 'Tap' : 'Click'} Fortify.` : translate("{0} Wait.", String(ctx.touch ? 'Tap' : 'Click')), key: 'F', target: control('fortify') },
+    SkipUnit: { title: translate("Skip your {0}", String(name)), instruction: translate("Press Space to skip this turn."), key: 'Space', target: control('skip') },
+    FoundCity: { title: translate("Found a new city"), instruction: translate("{0} Found City.", String(ctx.touch ? 'Tap' : 'Click')), key: 'B', target: control('found') },
+    SetAutomation: order.type === 'SetAutomation' && order.automation === 'Explore' ? { title: translate("Explore with your {0}", String(name)), instruction: translate("{0} Auto-explore.", String(ctx.touch ? 'Tap' : 'Click')), key: 'E', target: control('explore') } : undefined,
   };
   const action = actions[order.type];
   return action ? { ...base, title: action.title, steps: [first, { instruction: action.instruction, key: ctx.touch ? undefined : action.key, target: action.target }] } : null;
@@ -214,16 +215,16 @@ function unitSuggestion(ctx: AdvisorContext, unit: UnitView, order?: Order): Sug
 export function howToWin(v: PlayerView): Suggestion {
   const mine = v.standings.find((s) => s.team === v.team);
   const target = mine?.target ?? 10, team = (mine?.members.length ?? 1) > 1 ? ' with your team' : '';
-  return { id: 'howToWin', title: 'How to win', current: 0, acknowledge: true,
-    why: `Get ${target} victory points (VP)${team} and keep them for ${HOLD_TURNS} turns. If nobody does by turn ${effectiveTurnLimit(v.turn_limit)}, the most VP then wins.`,
-    steps: [{ instruction: 'Score VP with Age cards, rival capitals, world wonders and your faction goal. The Victory race shows the score.', target: control('race') }] };
+  return { id: 'howToWin', title: translate("How to win"), current: 0, acknowledge: true,
+    why: translate("Get {0} victory points (VP){1} and keep them for {2} turns. If nobody does by turn {3}, the most VP then wins.", String(target), String(team), String(HOLD_TURNS), String(effectiveTurnLimit(v.turn_limit))),
+    steps: [{ instruction: translate("Score VP with Age cards, rival capitals, world wonders and your faction goal. The Victory race shows the score."), target: control('race') }] };
 }
 
 export function advisorSuggestion(ctx: AdvisorContext, seen: readonly string[], skipped: readonly string[], practice: Practice = {}, tips: TipLog = {}, locks: LockLog = {}): Suggestion | null {
   const v = ctx.view;
   if (v.finished || v.players.find((p) => p.id === v.me)?.alive === false) return null;
-  if (v.turn === 1 && !seen.includes('welcome')) return { id: 'welcome', title: 'Your advisor will guide you', why: "I'll suggest what to do each turn and show you where to click.", steps: [], current: 0, acknowledge: true };
-  if (v.turn > 1 && seen.includes('welcome') && !seen.includes('report')) return { id: 'report', title: 'Read the Turn report', why: 'The Turn report lists battles, discoveries and failed orders.', steps: [{ instruction: 'Press L to open it.', key: ctx.touch ? undefined : 'L', target: null }], current: 0, acknowledge: true };
+  if (v.turn === 1 && !seen.includes('welcome')) return { id: 'welcome', title: translate("Your advisor will guide you"), why: translate("I'll suggest what to do each turn and show you where to click."), steps: [], current: 0, acknowledge: true };
+  if (v.turn > 1 && seen.includes('welcome') && !seen.includes('report')) return { id: 'report', title: translate("Read the Turn report"), why: translate("The Turn report lists battles, discoveries and failed orders."), steps: [{ instruction: translate("Press L to open it."), key: ctx.touch ? undefined : 'L', target: null }], current: 0, acknowledge: true };
   // How to win, early: before the first score check, so a new player knows what VP are for.
   if (v.turn >= 3 && seen.includes('report') && !seen.includes('howToWin')) return howToWin(v);
   const plan = ctx.plan === undefined ? advisorOrders(v) : ctx.plan;
@@ -235,11 +236,11 @@ export function advisorSuggestion(ctx: AdvisorContext, seen: readonly string[], 
   if (!seen.includes('researchQueue') && !skipped.includes('researchQueue') &&
       nextTech &&
       ((ctx.techOpen && queue.length === 1) || (ctx.researchQueueDrained && queue.length === 0))) {
-    return { id: 'researchQueue', title: 'Queue your research', acknowledge: true, current: ctx.techOpen ? 1 : 0,
-      why: queue.length ? 'Queue more technologies to keep researching after the current one.' : 'Choose a technology to resume research.',
-      steps: [{ instruction: `${ctx.touch ? 'Tap' : 'Click'} Research at the top.`, target: control('research') },
-        { instruction: ctx.touch ? `Tap This era, then + Queue on ${TECH_NAME[nextTech]}.`
-          : `Shift-click ${TECH_NAME[nextTech]} in the tree, or click + Queue on ${TECH_NAME[nextTech]}.`, target: control('queueTech', nextTech) }] };
+    return { id: 'researchQueue', title: translate("Queue your research"), acknowledge: true, current: ctx.techOpen ? 1 : 0,
+      why: queue.length ? translate("Queue more technologies to keep researching after the current one.") : translate("Choose a technology to resume research."),
+      steps: [{ instruction: translate("{0} Research at the top.", String(ctx.touch ? 'Tap' : 'Click')), target: control('research') },
+        { instruction: ctx.touch ? translate("Tap This era, then + Queue on {0}.", String(TECH_NAME[nextTech]))
+          : translate("Shift-click {0} in the tree, or click + Queue on {1}.", String(TECH_NAME[nextTech]), String(TECH_NAME[nextTech])), target: control('queueTech', nextTech) }] };
   }
   const pendingQueue = pendingResearchQueue(orders);
   if (pendingQueue?.length && choice?.type === 'SetResearchQueue' && !skipped.includes('research')) {
@@ -251,7 +252,7 @@ export function advisorSuggestion(ctx: AdvisorContext, seen: readonly string[], 
   const chosen = pendingResearchQueue(orders);
   if (ctx.techOpen && chosen?.length && !skipped.includes('closeResearch') && !learned(practice, 'closeResearch')) {
     const tech = TECH_NAME[chosen[0]];
-    return { id: 'closeResearch', title: 'Close Research', why: tech ? `${tech} is chosen. Your other decisions are on the map.` : 'Your research is chosen. Your other decisions are on the map.',
+    return { id: 'closeResearch', title: translate("Close Research"), why: tech ? translate("{0} is chosen. Your other decisions are on the map.", String(tech)) : translate("Your research is chosen. Your other decisions are on the map."),
       steps: [{ instruction: `${ctx.touch ? 'Tap' : 'Click'} Close.`, key: ctx.touch ? undefined : 'Esc', target: control('closeResearch') }], current: 0 };
   }
   const handled = (kind: string) => kind === 'city' || kind === 'unit' || kind === 'research';
@@ -259,15 +260,15 @@ export function advisorSuggestion(ctx: AdvisorContext, seen: readonly string[], 
   const firstUnanswered = decisions.findIndex((d, i) => !handled(d.kind) && (firstHandled < 0 || i < firstHandled) && !skipped.includes(`answer:${d.kind}:${'id' in d ? d.id : ''}`));
   if (firstUnanswered >= 0) {
     const d = decisions[firstUnanswered], id = `answer:${d.kind}:${'id' in d ? d.id : ''}`;
-    return { id, title: 'Answer this first', why: d.label, current: 0,
+    return { id, title: translate("Answer this first"), why: d.label, current: 0,
       steps: [{ instruction: `${ctx.touch ? 'Tap' : 'Click'} ${ctx.turnLabel ?? d.label}.`, target: control('turn') }] };
   }
   const garrison = ownUnits(v).find((u) => u.occupation_lock != null);
   if (garrison && !seen.includes('garrisonLock') && !ctx.techOpen && !ctx.selection) {
     const city = occupiedCityName(v, garrison), people = ownerName(v, garrison.occupation_lock!);
-    return { id: 'garrisonLock', title: `Your ${unitName(v, garrison)} holds ${city}`,
-      why: `Your military units in ${city} stay as its garrison until Peace with ${people} or their elimination. ${city} builds nothing until then.`,
-      steps: [{ instruction: `Make Peace with ${people} in Diplomacy to free your garrison.`, target: control('diplomacy') }],
+    return { id: 'garrisonLock', title: translate("Your {0} holds {1}", String(unitName(v, garrison)), String(city)),
+      why: translate("Your military units in {0} stay as its garrison until Peace with {1} or their elimination. {2} builds nothing until then.", String(city), String(people), String(city)),
+      steps: [{ instruction: translate("Make Peace with {0} in Diplomacy to free your garrison.", String(people)), target: control('diplomacy') }],
       current: 0, acknowledge: true };
   }
   // Situational advice comes before the routine decisions, but never interrupts a unit or panel already in hand.
@@ -301,7 +302,7 @@ export function advisorSuggestion(ctx: AdvisorContext, seen: readonly string[], 
   }
   if (decisions.length || learned(practice, 'endTurn')) return null;
   const solo = ctx.humans <= 1 && !ctx.remote; // Matches the turn button's label (SeatBar).
-  return { id: 'endTurn', title: solo ? 'End the turn' : 'Ready for the turn', why: 'Your orders are set. Every empire’s orders happen together.',
+  return { id: 'endTurn', title: solo ? translate("End the turn") : translate("Ready for the turn"), why: translate("Your orders are set. Every empire’s orders happen together."),
     steps: [{ instruction: `${ctx.touch ? 'Tap' : 'Click'} ${solo ? 'End turn' : 'Ready'}.`, key: ctx.touch ? undefined : 'Return', target: control('turn', 'end') }], current: 0 };
 }
 

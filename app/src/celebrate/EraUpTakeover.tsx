@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { feel, useCombatFx } from '../feel';
 import { Icon } from '../ui/bits';
@@ -79,9 +80,9 @@ export function EraUpTakeover({ moment, dismiss }: { moment: Moment; dismiss(): 
   const to = card.cities.to, from = card.cities.from;
   const urlOf = (era: number) => { const stem = cityStem(era, tier); return stem ? cityUrl(stem, 128) : null; };
   const toUrl = urlOf(to.era), fromUrl = from ? urlOf(from.era) : null;
-  return <div key={moment.id} className={`era-takeover ${reduced ? 'reduced' : ''} ${playing ? 'filming' : ''}`} data-settling={settling || undefined} role="dialog" aria-modal="true" aria-label={`The ${card.eraName} era begins`}
+  return <div key={moment.id} className={`era-takeover ${reduced ? 'reduced' : ''} ${playing ? 'filming' : ''}`} data-settling={settling || undefined} role="dialog" aria-modal="true" aria-label={translate("The {0} era begins", String(card.eraName))}
     data-testid="era-takeover" data-era={card.era} data-primary={card.primary} data-tier={moment.tier}>
-    {playing && <EraCinematic src={film!} era={card.era} title={`The ${card.eraName} Era`} done={endFilm} />}
+    {playing && <EraCinematic src={film!} era={card.era} title={translate("The {0} Era", String(card.eraName))} done={endFilm} />}
     <div className="et-art" aria-hidden="true">
       {art && <img src={art.small} srcSet={`${art.small} 1280w, ${art.large} 1920w`} sizes="100vw" alt="" draggable={false} />}
     </div>
@@ -92,38 +93,38 @@ export function EraUpTakeover({ moment, dismiss }: { moment: Moment; dismiss(): 
     </div>
     <header className="et-head">
       <div className="et-seal" aria-hidden="true"><span className="et-rays" /><span className="et-numeral">{card.numeral}</span></div>
-      {card.first && <div className="et-kicker">You are the first empire into this era</div>}
-      <h2 className="et-title">The {card.eraName} Era</h2>
+      {card.first && <div className="et-kicker">{translate("You are the first empire into this era")}</div>}
+      <h2 className="et-title">{translate("The ")}{card.eraName} Era</h2>
       <div className="et-rule" aria-hidden="true"><svg width="12" height="12" viewBox="-5.5 -5.5 11 11"><path d="M0 -5L.95 -.95L5 0L.95 .95L0 5L-.95 .95L-5 0L-.95 -.95Z" fill="currentColor" /></svg></div>
     </header>
-    <section className="et-changes" aria-label="What changes">
+    <section className="et-changes" aria-label={translate("What changes")}>
       <div className="et-col et-new" data-testid="era-up-new">
-        <h3>New this era</h3>
+        <h3>{translate("New this era")}</h3>
         {shown.length > 0 && <ul>
           {shown.map((b) => <li key={b.key} className={b.kind.toLowerCase()}>{bringArt(b) ? <img className="et-piece" src={bringArt(b)!} alt="" width={40} height={40} draggable={false} /> : <span className="et-ico"><Icon name={b.icon} size={22} /></span>}<span>{b.name}</span></li>)}
-          {more > 0 && <li className="et-more">+{more} more</li>}
+          {more > 0 && <li className="et-more">+{more}{translate(" more")}</li>}
         </ul>}
-        {shown.length < 3 && <p className="et-techlist">{shown.length === 0 ? 'Nothing new to build yet. ' : ''}Technologies of this era: {card.techs.map((t) => t.name).join(', ')}.</p>}
+        {shown.length < 3 && <p className="et-techlist">{shown.length === 0 ? translate("Nothing new to build yet. ") : ''}{translate("Technologies of this era: ")}{card.techs.map((t) => t.name).join(', ')}.</p>}
       </div>
       <div className="et-col et-board" data-testid="era-up-board">
-        <h3>Your cities</h3>
+        <h3>{translate("Your cities")}</h3>
         <div className="et-sprites">
           {from && fromUrl && <figure><img src={fromUrl} alt="" draggable={false} /><figcaption>{from.name}</figcaption></figure>}
           {from && fromUrl && <span className="et-arrow" aria-hidden="true">→</span>}
           {toUrl && <figure className="now"><img src={toUrl} alt="" draggable={false} /><figcaption>{to.name}</figcaption></figure>}
         </div>
-        <p>Every city of yours is rebuilt in the new style.</p>
+        <p>{translate("Every city of yours is rebuilt in the new style.")}</p>
       </div>
     </section>
     <footer className="et-foot">
       <p className="et-rule-line">{remaining > 0
-        ? <>Only this era’s technologies can be researched until you finish all {card.techs.length}: <b>{remaining} to go</b>.</>
-        : 'Every technology of this era is already known.'}
-        {card.primary === 'research' && <span data-testid="era-up-choose" className="sr-only"> No research is set.</span>}</p>
+        ? <>{translate("Only this era’s technologies can be researched until you finish all ")}{card.techs.length}: <b>{remaining}{translate(" to go")}</b>.</>
+        : translate("Every technology of this era is already known.")}
+        {card.primary === 'research' && <span data-testid="era-up-choose" className="sr-only">{translate(" No research is set.")}</span>}</p>
       <div className="et-buttons">
-        {card.primary === 'research' && <button className="btn quiet" onClick={() => { feel.select(); dismiss(); }}>Later <span className="kbd">Esc</span></button>}
+        {card.primary === 'research' && <button className="btn quiet" onClick={() => { feel.select(); dismiss(); }}>{translate("Later ")}<span className="kbd">Esc</span></button>}
         <button ref={primary} className="btn primary" data-primary-action onClick={() => { feel.select(); dismiss(); activateEraUp(card); }}>
-          {card.primary === 'research' ? 'Choose research' : 'Continue'} <span className="kbd">Return</span></button>
+          {card.primary === 'research' ? translate("Choose research") : translate("Continue")} <span className="kbd">{translate("Return")}</span></button>
       </div>
     </footer>
   </div>;
@@ -154,6 +155,6 @@ function EraCinematic({ src, era, title, done }: { src: string; era: number; tit
   }, [done, era]);
   return <div className="et-cine" data-testid="era-cinematic" onClick={done}>
     <video ref={video} src={src} playsInline preload="auto" onEnded={done} onError={done} aria-label={title} />
-    <button className="btn quiet et-skip" onClick={(e) => { e.stopPropagation(); done(); }}>Skip <span className="kbd">Esc</span></button>
+    <button className="btn quiet et-skip" onClick={(e) => { e.stopPropagation(); done(); }}>{translate("Skip ")}<span className="kbd">Esc</span></button>
   </div>;
 }

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import type { ReactNode } from 'react';
 import { Icon } from './bits';
 import type { DiplomaticAction, PlayerView } from '../types';
@@ -62,9 +63,9 @@ export function CostChip({ spends, when, lead, id, children }: { spends: Spend[]
 export function GainChip({ amount, when }: { amount: number; when?: string }) {
   if (amount <= 0) return null;
   return <span className="cost-lead-chip gain-chip" data-gain-chip>
-    <span className="cost-amount" aria-hidden="true">+{amount}<Icon name="yield-gold" size={12} color="currentColor" fallback={<span className="cost-unit"> Gold</span>} /></span>
+    <span className="cost-amount" aria-hidden="true">+{amount}<Icon name="yield-gold" size={12} color="currentColor" fallback={<span className="cost-unit">{translate(" Gold")}</span>} /></span>
     {when && <span className="cost-when" aria-hidden="true">&nbsp;{when}</span>}
-    <span className="sr-only">Gets {amount} Gold{when ? ` ${when}` : ''}</span>
+    <span className="sr-only">{translate("Gets ")}{amount}{translate(" Gold")}{when ? ` ${when}` : ''}</span>
   </span>;
 }
 
@@ -72,7 +73,7 @@ export function GainChip({ amount, when }: { amount: number; when?: string }) {
 export function ForYouLine({ tone, children }: { tone: 'cost' | 'gain' | 'note'; children: ReactNode }) {
   return <li className={`for-you-line ${tone}`}>
     <span className="for-you-mark" aria-hidden="true">{tone === 'cost' ? '−' : tone === 'gain' ? '+' : '·'}</span>
-    {tone !== 'note' && <span className="sr-only">{tone === 'cost' ? 'Cost: ' : 'Gain: '}</span>}
+    {tone !== 'note' && <span className="sr-only">{tone === 'cost' ? translate("Cost: ") : translate("Gain: ")}</span>}
     <span>{children}</span>
   </li>;
 }

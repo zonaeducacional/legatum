@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect } from 'react';
 import { useGame } from '../store';
 import { HexBackdrop } from './HexBackdrop';
@@ -23,13 +24,11 @@ export function OnlineLobbyScreen() {
       <HexBackdrop />
       <div className="setup-inner join">
         <div className="setup-top">
-          <button className="btn quiet" onClick={() => goto('title')}>
-            ← Back
-          </button>
-          <h2>Hosted games</h2>
+          <button className="btn quiet" onClick={() => goto('title')}>{translate("← Back")}</button>
+          <h2>{translate("Hosted games")}</h2>
           <div />
         </div>
-        <p className="setup-lede">Pick a game to join. The list updates by itself.</p>
+        <p className="setup-lede">{translate("Pick a game to join. The list updates by itself.")}</p>
         <OpenGamesList />
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Crest } from '../brand/ornaments';
 import { FACTION_INFO, factionName } from '../data';
@@ -200,26 +201,26 @@ export function AlarmScreen() {
       <div className="alarm-actions">
         {/* Ink for a routine step; red only when the button itself is hostile (Declare war). */}
         <button ref={primary} className={`btn primary alarm-primary${canDeclare ? ' hostile' : ''}`} onClick={toArms}>
-          {primaryLabel}{!touch && <Kbd>Return</Kbd>}
+          {primaryLabel}{!touch && <Kbd>{translate("Return")}</Kbd>}
         </button>
-        {nearCity && !hidden && <button className="btn alarm-diplomacy" onClick={() => close(nearCity.pos)}>Show on map</button>}
-        {top.kind === 'warByYou' && <button className="btn alarm-diplomacy" onClick={() => close(alarmFocus(view, [top]))}>Show on map</button>}
+        {nearCity && !hidden && <button className="btn alarm-diplomacy" onClick={() => close(nearCity.pos)}>{translate("Show on map")}</button>}
+        {top.kind === 'warByYou' && <button className="btn alarm-diplomacy" onClick={() => close(alarmFocus(view, [top]))}>{translate("Show on map")}</button>}
         {diplomacyTeam !== null && <button className="btn alarm-diplomacy" onClick={() => {
           close();
           useGame.getState().set({ diplomacyOpen: true, diplomacyTeam, reportOpen: false });
-        }}>Open diplomacy</button>}
+        }}>{translate("Open diplomacy")}</button>}
       </div>
       <div className="alarm-body">
         {isNear ? <NearDetail alarm={top} view={view} />
           : isHold
           ? lead.map((a) => <HoldDetail key={a.team} alarm={a} view={view} named={lead.length > 1} />)
           : lead.map((a) => <AlarmDetail key={`${a.kind}:${a.team}`} alarm={a} view={view} named={lead.length > 1} onShow={close} />)}
-        {rest.length > 0 && <section className="alarm-also" aria-label="Also this turn">
-          <h2>Coming next · {rest.length} moment{rest.length === 1 ? '' : 's'}</h2>
+        {rest.length > 0 && <section className="alarm-also" aria-label={translate("Also this turn")}>
+          <h2>{translate("Coming next · ")}{rest.length}{translate(" moment")}{rest.length === 1 ? '' : 's'}</h2>
           <ul>{rest.map((a) => <li key={`${a.kind}:${a.team}:${a.events[0]}`} className={`alarm-fact ${a.line.tone}`}>
             <Mark tone={a.line.tone} />{a.line.text}
-            {a.kind === 'victoryHold' || a.kind === 'victoryNear' ? <button className="link alarm-show" onClick={seeRace}>See the race</button>
-              : (a.city?.pos ?? a.line.at) && <button className="link alarm-show" onClick={() => close(a.city?.pos ?? a.line.at)}>Show on map</button>}
+            {a.kind === 'victoryHold' || a.kind === 'victoryNear' ? <button className="link alarm-show" onClick={seeRace}>{translate("See the race")}</button>
+              : (a.city?.pos ?? a.line.at) && <button className="link alarm-show" onClick={() => close(a.city?.pos ?? a.line.at)}>{translate("Show on map")}</button>}
           </li>)}</ul>
         </section>}
       </div>
@@ -228,7 +229,7 @@ export function AlarmScreen() {
 }
 
 function Mark({ tone }: { tone: 'good' | 'bad' | 'neutral' }) {
-  return <span className="alarm-mark" aria-label={tone === 'bad' ? 'Bad for you' : tone === 'good' ? 'Good for you' : undefined} role={tone === 'neutral' ? undefined : 'img'}>
+  return <span className="alarm-mark" aria-label={tone === 'bad' ? translate("Bad for you") : tone === 'good' ? translate("Good for you") : undefined} role={tone === 'neutral' ? undefined : 'img'}>
     <ToneIcon tone={tone} size={11} />
   </span>;
 }
@@ -265,20 +266,20 @@ function AlarmDetail({ alarm: a, view, named, onShow }: { alarm: Alarm; view: Pl
     {named && <h2 className="alarm-block-head" style={{ ['--pc' as string]: playerColor(empireMembers(view, a.team)[0]?.id) }}>{name(a.team)}</h2>}
     <div className={`alarm-cols${showForces ? '' : ' single'}`}>
       <div>
-        <h3>What it means now</h3>
+        <h3>{translate("What it means now")}</h3>
         <ul className="alarm-facts">{facts.map((f, i) => <li key={i} className={`alarm-fact ${f.tone}${f.strong ? ' strong' : ''}`}><Mark tone={f.tone} /><span className="alarm-fact-text"><Amounts text={f.text} /></span></li>)}</ul>
       </div>
       {showForces && <div>
-        <h3>Where they are</h3>
+        <h3>{translate("Where they are")}</h3>
         <dl className="alarm-where">
-          {a.city && <><dt>Your lost city</dt><dd><span>{a.city.name}</span>
-            <button className="link alarm-show" onClick={() => onShow(a.city!.pos)}>Show on map</button></dd></>}
-          <dt>Forces in sight</dt>
-          <dd>{threat.summary ? <span><b>{threat.summary}</b>{threat.nearest && <small>{threat.nearest.text}</small>}</span> : <span>None in sight</span>}
-            {threat.nearest && <button className="link alarm-show" onClick={() => onShow(threat.nearest!.at)}>Show on map</button>}</dd>
-          <dt>Nearest city</dt>
-          <dd>{threat.city ? <span>{threat.city.text}</span> : <span>Not found yet</span>}
-            {threat.city && <button className="link alarm-show" onClick={() => onShow(threat.city!.at)}>Show on map</button>}</dd>
+          {a.city && <><dt>{translate("Your lost city")}</dt><dd><span>{a.city.name}</span>
+            <button className="link alarm-show" onClick={() => onShow(a.city!.pos)}>{translate("Show on map")}</button></dd></>}
+          <dt>{translate("Forces in sight")}</dt>
+          <dd>{threat.summary ? <span><b>{threat.summary}</b>{threat.nearest && <small>{threat.nearest.text}</small>}</span> : <span>{translate("None in sight")}</span>}
+            {threat.nearest && <button className="link alarm-show" onClick={() => onShow(threat.nearest!.at)}>{translate("Show on map")}</button>}</dd>
+          <dt>{translate("Nearest city")}</dt>
+          <dd>{threat.city ? <span>{threat.city.text}</span> : <span>{translate("Not found yet")}</span>}
+            {threat.city && <button className="link alarm-show" onClick={() => onShow(threat.city!.at)}>{translate("Show on map")}</button>}</dd>
         </dl>
       </div>}
     </div>

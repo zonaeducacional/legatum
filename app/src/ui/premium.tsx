@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The premium building blocks, extracted from the faction sheet (the reference for the whole game's
 // visual bar): an engraved leader portrait frame, round portrait roundels, icon medallion rows
 // with a rising or falling arrow, the unique-piece card, the star divider and the parchment grain
@@ -163,10 +164,10 @@ function pieceStats(item: ProductionItem, faction: Faction): PieceStat[] {
     const u = unitStatsFor(faction, item.unit);
     const stats: PieceStat[] = [
       { id: 'cost', ...costStat(faction, u.cost) },
-      { id: 'moves', icon: 'mark-move', value: String(u.moves), label: u.moves === 1 ? 'move' : 'moves' },
-      { id: 'strength', icon: 'unit-spearman', value: String(u.strength), label: 'strength' },
+      { id: 'moves', icon: 'mark-move', value: String(u.moves), label: u.moves === 1 ? translate("move") : translate("moves") },
+      { id: 'strength', icon: 'unit-spearman', value: String(u.strength), label: translate("strength") },
     ];
-    if (u.ranged) stats.push({ id: 'ranged', icon: 'unit-archer', value: String(u.ranged), label: `ranged · range ${u.range}` });
+    if (u.ranged) stats.push({ id: 'ranged', icon: 'unit-archer', value: String(u.ranged), label: translate("ranged · range {0}", String(u.range)) });
     return stats;
   }
   if (item.kind !== 'Building') return [];
@@ -176,7 +177,7 @@ function pieceStats(item: ProductionItem, faction: Faction): PieceStat[] {
     const n = (b.yields as Partial<Yields>)[k];
     if (n) stats.push({ id: k, yieldKey: k, value: n > 0 ? `+${n}` : `−${Math.abs(n)}`, label: k[0].toUpperCase() + k.slice(1) });
   }
-  if (b.cityStrength) stats.push({ id: 'cityStrength', icon: 'fortify', value: `+${b.cityStrength}`, label: 'city strength' });
+  if (b.cityStrength) stats.push({ id: 'cityStrength', icon: 'fortify', value: `+${b.cityStrength}`, label: translate("city strength") });
   return stats;
 }
 
@@ -215,14 +216,11 @@ export function PieceCard({
           <span className="pc-replaces">
             {replacedIcon ? (
               <>
-                <span className="pc-struck"><Icon name={replacedIcon} size={14} /></span>
-                replaces {replaces}
+                <span className="pc-struck"><Icon name={replacedIcon} size={14} /></span>{translate("replaces ")}{replaces}
               </>
             ) : (
               <>
-                <FactionSeal faction={faction} size={14} color="var(--accent)" />
-                only {factionName} can build it
-              </>
+                <FactionSeal faction={faction} size={14} color="var(--accent)" />{translate("only ")}{factionName}{translate(" can build it")}</>
             )}
           </span>
         </div>

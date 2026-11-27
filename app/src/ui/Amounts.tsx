@@ -1,3 +1,4 @@
+import { translate } from '../locale';
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import type { Yields } from '../types';
 import { iconUrl, resourceArtUrl } from '../icons';
@@ -13,14 +14,15 @@ import './Amounts.css';
  * `tight`: a punctuation mark follows the icon ("+3 [icon]; upgrades"), so the icon's own side space does not read as a stray space before it.
  */
 export function Amount({ sign = '', n, unit, tight = false }: { sign?: '' | '+' | '−'; n: number | string; unit: AmountUnit; tight?: boolean }) {
+  const label = translate(unit);
   const named = RESOURCE_UNITS.includes(unit);
   const url = named ? resourceArtUrl(unit, 32) : iconUrl(AMOUNT_ICON[unit]);
-  if (!url) return <>{sign}{n} {unit}</>;
+  if (!url) return <>{sign}{n} {label}</>;
   const yieldKey = AMOUNT_YIELD[unit];
   // A strategic resource is named beside its icon ("1 [icon] Iron"): their paintings are small and read alike.
   const style = { WebkitMaskImage: `url("${url}")`, maskImage: `url("${url}")`, backgroundColor: yieldKey ? YIELD_COLORS[yieldKey] : 'currentColor' } as CSSProperties;
-  return <span className={`amt amt-${unit.toLowerCase()}${tight && !named ? ' amt-tight' : ''}`} title={unit} data-amount={unit}>
-    <span className="amt-n">{sign}{n}</span>{named ? <img className="amt-icon" src={url} alt="" aria-hidden="true" /> : <span className="amt-icon" aria-hidden="true" style={style} />}{named ? <span className="amt-word"> {unit}</span> : <span className="sr-only"> {unit}</span>}
+  return <span className={`amt amt-${unit.toLowerCase()}${tight && !named ? ' amt-tight' : ''}`} title={label} data-amount={unit}>
+    <span className="amt-n">{sign}{n}</span>{named ? <img className="amt-icon" src={url} alt="" aria-hidden="true" /> : <span className="amt-icon" aria-hidden="true" style={style} />}{named ? <span className="amt-word"> {label}</span> : <span className="sr-only"> {label}</span>}
   </span>;
 }
 

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The ringed medallion used by the premium pass beyond the faction sheet: a round icon in a tone
 // ring (good, bad, neutral ink, gilt for a won title, a dashed hollow one for what is still open),
 // with an optional arrow sign or a pinned badge (a holder's crest, a check). It builds on the
@@ -59,7 +60,7 @@ export function TreatyEmblem({ kind, size = 40 }: { kind: TreatyKind; size?: num
   const label = open ? 'Open Borders' : kind;
   const arrow = Math.max(8, Math.round(size * 0.56));
   return (
-    <span className={`te ${kind.toLowerCase()}${bad ? ' bad' : ''}${size < 22 ? ' sm' : ''}`} style={{ '--te': `${size}px` } as CSSProperties} role="img" aria-label={`${label} emblem`}>
+    <span className={`te ${kind.toLowerCase()}${bad ? ' bad' : ''}${size < 22 ? ' sm' : ''}`} style={{ '--te': `${size}px` } as CSSProperties} role="img" aria-label={translate("{0} emblem", String(label))}>
       <span className="te-ring a" />
       {kind === 'Alliance' && <span className="te-ring b" />}
       {open

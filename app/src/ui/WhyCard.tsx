@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useGame } from '../store';
 import './why.css';
@@ -39,10 +40,8 @@ export function WhyCard() {
     if (reportOpen) return null;
     return (
       <button className="why-reopen" onClick={show} data-testid="why-reopen"
-        aria-label="Open the coach's question">
-        <span className="why-mark" aria-hidden="true">?</span>
-        Coach question
-        {text.trim() && <span className="why-reopen-draft"> · draft kept</span>}
+        aria-label={translate("Open the coach's question")}>
+        <span className="why-mark" aria-hidden="true">?</span>{translate("Coach question")}{text.trim() && <span className="why-reopen-draft">{translate(" · draft kept")}</span>}
       </button>
     );
   }
@@ -51,23 +50,23 @@ export function WhyCard() {
     else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); send(); }
   };
   return (
-    <aside className="why-card" role="dialog" aria-modal="false" aria-label="A question from the coach" data-testid="why-card" onKeyDown={onKey}>
-      <div className="why-kicker">Coach · Hard asks</div>
+    <aside className="why-card" role="dialog" aria-modal="false" aria-label={translate("A question from the coach")} data-testid="why-card" onKeyDown={onKey}>
+      <div className="why-kicker">{translate("Coach · Hard asks")}</div>
       <p className="why-text" data-testid="why-text">{question.text}</p>
       <textarea
         ref={box}
         className="why-input"
         rows={3}
         value={text}
-        placeholder="Your reasons, in your own words"
-        aria-label="Your answer"
+        placeholder={translate("Your reasons, in your own words")}
+        aria-label={translate("Your answer")}
         data-testid="why-input"
         onChange={(e) => setText(e.target.value)}
       />
       <div className="why-actions">
-        <button className="btn quiet why-later" onClick={hide} data-testid="why-hide">Later <span className="kbd">Esc</span></button>
-        <button className="btn quiet" onClick={() => answer(null)} data-testid="why-skip">Skip</button>
-        <button className="btn primary" disabled={!text.trim()} onClick={send} data-testid="why-send">Send <span className="kbd">⌘ Return</span></button>
+        <button className="btn quiet why-later" onClick={hide} data-testid="why-hide">{translate("Later ")}<span className="kbd">Esc</span></button>
+        <button className="btn quiet" onClick={() => answer(null)} data-testid="why-skip">{translate("Skip")}</button>
+        <button className="btn primary" disabled={!text.trim()} onClick={send} data-testid="why-send">{translate("Send ")}<span className="kbd">{translate("⌘ Return")}</span></button>
       </div>
     </aside>
   );

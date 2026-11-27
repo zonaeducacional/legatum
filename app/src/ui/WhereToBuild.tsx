@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // "Where to build this" (user, 2026-10-17): the question "which of my cities builds this fastest?" answered where the
 // item is chosen, so nobody opens every city to compare. One line says the fastest city and its turns; a small list
 // shows every city with its turns (progress already made counted), why one can't build it yet, and Build here / Queue
@@ -22,13 +23,13 @@ function useWhereToBuild(item: ProductionItem): Where | null {
 function siteNote(s: BuildSite, cost: number): ReactNode {
   if (s.state === 'blocked' || s.state === 'elsewhere') return <span className="wtb-reason">{s.reason}</span>;
   const parts: ReactNode[] = [];
-  parts.push(s.turns === null ? <span key="t" className="wtb-turns none">No output</span> : <b key="t" className="wtb-turns">{turnsWord(s.turns)}</b>);
-  if (s.state === 'later') parts.push(<span key="s" className="wtb-sub">once researched</span>);
-  else if (s.state === 'building') parts.push(<span key="s" className="wtb-sub">{s.pending ? 'chosen, starts when the turn ends' : 'building it now'}</span>);
-  else if (s.state === 'queued') parts.push(<span key="s" className="wtb-sub">queued #{s.position}</span>);
-  else if (s.stored > 0) parts.push(<span key="s" className="wtb-sub">{s.stored}/{cost} already made</span>);
-  if (s.replaces) parts.push(<span key="r" className="wtb-sub" title={`${s.replaces} stops for now. Its progress stays banked in this city and resumes when you build it again.`}>pauses {s.replaces}, progress kept</span>);
-  else if (s.idle && s.state === 'ready') parts.push(<span key="i" className="wtb-sub">city is idle</span>);
+  parts.push(s.turns === null ? <span key="t" className="wtb-turns none">{translate("No output")}</span> : <b key="t" className="wtb-turns">{turnsWord(s.turns)}</b>);
+  if (s.state === 'later') parts.push(<span key="s" className="wtb-sub">{translate("once researched")}</span>);
+  else if (s.state === 'building') parts.push(<span key="s" className="wtb-sub">{s.pending ? translate("chosen, starts when the turn ends") : translate("building it now")}</span>);
+  else if (s.state === 'queued') parts.push(<span key="s" className="wtb-sub">{translate("queued #")}{s.position}</span>);
+  else if (s.stored > 0) parts.push(<span key="s" className="wtb-sub">{s.stored}/{cost}{translate(" already made")}</span>);
+  if (s.replaces) parts.push(<span key="r" className="wtb-sub" title={translate("{0} stops for now. Its progress stays banked in this city and resumes when you build it again.", String(s.replaces))}>{translate("pauses ")}{s.replaces}{translate(", progress kept")}</span>);
+  else if (s.idle && s.state === 'ready') parts.push(<span key="i" className="wtb-sub">{translate("city is idle")}</span>);
   return <>{parts.map((p, i) => <span key={i} className="wtb-bit">{p}</span>)}</>;
 }
 
@@ -67,24 +68,24 @@ export function WhereToBuild({ item, here, preview = false, onEdit, open, hideNo
         {/* Once the list is open and scrolled, its sticky head still says which item it is about. */}
         <span className="wtb-item">{name}</span>
         <span className="wtb-line" data-testid="where-line">{summary.text}</span>
-        <span className="wtb-toggle">Compare all {w.sites.length} cities</span>
+        <span className="wtb-toggle">{translate("Compare all ")}{w.sites.length}{translate(" cities")}</span>
       </summary>
-      <ul className="wtb-list" aria-label={`Where to build ${name}`}>
+      <ul className="wtb-list" aria-label={translate("Where to build {0}", String(name))}>
         {w.sites.map((s) => {
           const canAct = !preview && w.researched && !finished && (s.state === 'ready' || s.state === 'queued');
           return (
             <li key={s.cityId} className={`wtb-row ${s.state}`} data-testid="wtb-row" data-city={s.cityId} data-state={s.state}>
               <span className="wtb-who">
-                <button type="button" className="wtb-city" onClick={() => goTo(s)} title={`Go to ${s.name}`}>{s.name}</button>
+                <button type="button" className="wtb-city" onClick={() => goTo(s)} title={translate("Go to {0}", String(s.name))}>{s.name}</button>
                 
               </span>
-              <span className="wtb-what">{w.fastest && s.turns === w.fastest.turns && ['ready', 'building', 'queued', 'later'].includes(s.state) && <span className="wtb-tag">Fastest</span>}{siteNote(s, w.cost)}</span>
+              <span className="wtb-what">{w.fastest && s.turns === w.fastest.turns && ['ready', 'building', 'queued', 'later'].includes(s.state) && <span className="wtb-tag">{translate("Fastest")}</span>}{siteNote(s, w.cost)}</span>
               {canAct && <span className="wtb-actions">
                 {needsTile ? (
-                  <button type="button" className="wtb-act" aria-label={`Choose tile in ${s.name}: ${name}`} onClick={() => goTo(s)}>Choose tile in {s.name}</button>
+                  <button type="button" className="wtb-act" aria-label={translate("Choose tile in {0}: {1}", String(s.name), String(name))} onClick={() => goTo(s)}>{translate("Choose tile in ")}{s.name}</button>
                 ) : <>
-                  <button type="button" className="wtb-act" aria-label={`Build here in ${s.name}: ${name}`} onClick={(e) => edit(s, 'build', e.currentTarget)}>Build here</button>
-                  {s.state === 'ready' && <button type="button" className="wtb-act" aria-label={`Queue here in ${s.name}: ${name}`} onClick={(e) => edit(s, 'queue', e.currentTarget)}>Queue here</button>}
+                  <button type="button" className="wtb-act" aria-label={translate("Build here in {0}: {1}", String(s.name), String(name))} onClick={(e) => edit(s, 'build', e.currentTarget)}>{translate("Build here")}</button>
+                  {s.state === 'ready' && <button type="button" className="wtb-act" aria-label={translate("Queue here in {0}: {1}", String(s.name), String(name))} onClick={(e) => edit(s, 'queue', e.currentTarget)}>{translate("Queue here")}</button>}
                 </>}
               </span>}
             </li>
@@ -103,11 +104,11 @@ export function WhereToBuildLine({ item }: { item: ProductionItem }) {
   const shown = w.sites.slice(0, 4);
   return (
     <div className="uc-where" data-testid="uc-where">
-      <div className="uc-vs">Where to build it</div>
+      <div className="uc-vs">{translate("Where to build it")}</div>
       <p><b>{summary.text}</b></p>
       <ul>
-        {shown.map((s) => <li key={s.cityId}>{s.name}: {s.turns !== null ? turnsWord(s.turns) : s.reason ?? 'No output'}</li>)}
-        {w.sites.length > shown.length && <li>and {w.sites.length - shown.length} more</li>}
+        {shown.map((s) => <li key={s.cityId}>{s.name}: {s.turns !== null ? turnsWord(s.turns) : s.reason ?? translate("No output")}</li>)}
+        {w.sites.length > shown.length && <li>{translate("and ")}{w.sites.length - shown.length}{translate(" more")}</li>}
       </ul>
     </div>
   );

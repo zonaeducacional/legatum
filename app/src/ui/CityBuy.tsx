@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // Byzantium's Buy a city on a city's panel (core `buy_city`, rules 66). One block per city panel:
 // - Byzantium, on a rival's city: the price (every line is on its hover, pillar 5), the bid choices (Price, +50%, +100%,
 //   +200%) each with what stops it, one primary "Make an offer (N Gold)" that queues `Order::BuyCity` (Undo before the turn
@@ -84,7 +85,7 @@ export function CityBuy({ view, city }: { view: PlayerView; city: CityView }) {
   const chosen = pick ?? bids.find((b) => b.gold === queuedHere) ?? bids[0];
   const choice = buyChoice(view, city, orders, pick?.gold ?? queuedHere ?? chosen?.gold);
   if (choice && buy) {
-    if (choice.never) return <section className="city-buy" data-testid="city-buy"><p className="muted city-buy-never">Not for sale: {renameSeats(view, buy.blocker ?? `${city.name} is a capital`)}.</p></section>;
+    if (choice.never) return <section className="city-buy" data-testid="city-buy"><p className="muted city-buy-never">{translate("Not for sale: ")}{renameSeats(view, buy.blocker ?? `${city.name} is a capital`)}.</p></section>;
     const edit = useGame.getState().editOrders;
     const offerNow = () => edit((os) => withBuy(os, city.id, choice.gold === buy.price ? undefined : choice.gold));
     const undo = () => edit((os) => withoutBuy(os));
@@ -98,30 +99,30 @@ export function CityBuy({ view, city }: { view: PlayerView; city: CityView }) {
     // Nothing to choose: War, a short treasury or another offer running. Just the price, the reason and the disabled button.
     const stuck = !choice.queued && !!choice.reason && (closed || choice.free < buy.price || !!queuedOrder);
     return <section className="city-buy" data-testid="city-buy">
-      <Tip as="div" content={<BreakdownTable b={{ total: buy.price, parts: priceLines(buy.breakdown) }} title={`Price of ${city.name}`} unit="Gold" />}>
-        <div className="city-buy-title"><Icon name="yield-gold" size={16} /> Buy for <Amount n={choice.price} unit="Gold" /></div>
+      <Tip as="div" content={<BreakdownTable b={{ total: buy.price, parts: priceLines(buy.breakdown) }} title={translate("Price of {0}", String(city.name))} unit="Gold" />}>
+        <div className="city-buy-title"><Icon name="yield-gold" size={16} />{translate(" Buy for ")}<Amount n={choice.price} unit="Gold" /></div>
       </Tip>
       {stuck && <p className="city-buy-why" role="note" data-testid="buy-city-why">{choice.reason}.</p>}
-      {!stuck && bids.length > 1 && <div className="city-buy-bids" role="radiogroup" aria-label="Your offer" data-testid="buy-city-bids">
+      {!stuck && bids.length > 1 && <div className="city-buy-bids" role="radiogroup" aria-label={translate("Your offer")} data-testid="buy-city-bids">
         {bids.map((b) => {
           const on = b.gold === choice.gold;
           const short = b.gold > choice.free;
           return <button key={b.percent} type="button" role="radio" aria-checked={on} className={`city-buy-bid${on ? ' on' : ''}`}
             data-testid={`buy-city-bid-${b.percent}`} disabled={short && !on} onClick={() => choose(b.percent, b.gold)}>
             <span className="city-buy-bid-head"><span>{bidLabel(b.percent)}</span><Amount n={b.gold} unit="Gold" /></span>
-            <span className="city-buy-bid-stop">{short && !on ? `Needs ${b.gold} Gold` : stopLine(b)}</span>
+            <span className="city-buy-bid-stop">{short && !on ? translate("Needs {0} Gold", String(b.gold)) : stopLine(b)}</span>
           </button>;
         })}
       </div>}
       <div ref={button} className="foreign-city-buttons">
         <button className={`btn${choice.reason || choice.queued ? '' : ' primary'}`} data-testid="buy-city-offer"
           aria-pressed={choice.queued} disabled={!!choice.reason && !choice.queued} onClick={choice.queued ? undo : offerNow}>
-          {choice.queued ? <><Icon name="ui-check" size={13} className="ui-mark" label="Queued" /> {label}</> : label}
+          {choice.queued ? <><Icon name="ui-check" size={13} className="ui-mark" label={translate("Queued")} /> {label}</> : label}
         </button>
       </div>
-      {choice.queued && <p className="city-buy-queued" data-testid="buy-city-queued">Queued: your offer for {city.name} starts when the turn ends. <button className="link" onClick={undo}>Undo</button></p>}
+      {choice.queued && <p className="city-buy-queued" data-testid="buy-city-queued">{translate("Queued: your offer for ")}{city.name}{translate(" starts when the turn ends. ")}<button className="link" onClick={undo}>{translate("Undo")}</button></p>}
       {!stuck && choice.reason && !choice.queued && <p className="city-buy-why" role="note" data-testid="buy-city-why">{choice.reason}.</p>}
-      {!stuck && <p className="city-buy-rule">The owner gets all the Gold you offer, and {OFFER_TURNS} turns' warning. If they raise the price above your offer, it fails and you lose {FAIL_FEE_PERCENT}% of your offer.</p>}
+      {!stuck && <p className="city-buy-rule">{translate("The owner gets all the Gold you offer, and ")}{OFFER_TURNS}{translate(" turns' warning. If they raise the price above your offer, it fails and you lose ")}{FAIL_FEE_PERCENT}{translate("% of your offer.")}</p>}
     </section>;
   }
   // The owner's own city that a Byzantium could buy now: its price, and how to raise it.
@@ -129,10 +130,10 @@ export function CityBuy({ view, city }: { view: PlayerView; city: CityView }) {
   if (pub) {
     const buyer = empireOfPlayer(view, pub.buyer);
     return <section className="city-buy owner" data-testid="city-buy-owner">
-      <Tip as="div" content={<BreakdownTable b={{ total: pub.price, parts: priceLines(pub.breakdown) }} title={`${buyer}'s price for ${city.name}`} unit="Gold" />}>
-        <p className="city-buy-detail"><Icon name="yield-gold" size={14} /> <Amounts text={`${buyer} can buy this city for ${pub.price} Gold.`} /></p>
+      <Tip as="div" content={<BreakdownTable b={{ total: pub.price, parts: priceLines(pub.breakdown) }} title={translate("{0}'s price for {1}", String(buyer), String(city.name))} unit="Gold" />}>
+        <p className="city-buy-detail"><Icon name="yield-gold" size={14} /> <Amounts text={translate("{0} can buy this city for {1} Gold.", String(buyer), String(pub.price))} /></p>
       </Tip>
-      <p className="city-buy-options">Military units in or next to it and Walls raise the price.</p>
+      <p className="city-buy-options">{translate("Military units in or next to it and Walls raise the price.")}</p>
     </section>;
   }
   return null;
@@ -144,8 +145,8 @@ function SellerWar({ view, offer, orders }: { view: PlayerView; offer: CityOffer
   if (team === undefined || team === view.team || offer.price_now > offer.escrow) return null;
   const war = warDeclaration(view, team);
   const declared = orders.some((o) => o.type === 'DeclareWar' && o.against === team);
-  if (declared) return <p className="city-buy-queued muted" data-testid="city-offer-war-declared">War declared: the offer is called off.</p>;
+  if (declared) return <p className="city-buy-queued muted" data-testid="city-offer-war-declared">{translate("War declared: the offer is called off.")}</p>;
   if (!('action' in war)) return null;
   const city = view.cities.find((c) => c.id === offer.city);
-  return <div className="foreign-city-buttons"><button className="btn" data-testid="city-offer-declare-war" onClick={() => city && promptWar(team, null, city.pos)}>Declare War…</button></div>;
+  return <div className="foreign-city-buttons"><button className="btn" data-testid="city-offer-declare-war" onClick={() => city && promptWar(team, null, city.pos)}>{translate("Declare War…")}</button></div>;
 }

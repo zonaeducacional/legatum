@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The tech tree (Civ style) over the strict era gate: every era a column of its technologies, linked by
 // the real upgrade lines (each unit class's line and each building line), your era open to research,
 // later eras visible but locked. A later technology can be made the research goal (Player::research_goal):
@@ -165,23 +166,23 @@ export function TechTree({ view, faction, queue, schedule, goal, locked, open = 
   const touch = useCoarsePointer();
   const still = motionStill(useReducedMotion(), useCombatFx((st) => st.enabled));
   const keys = <>
-    <span className="tree-key-note">Lines show upgrades, not requirements.</span>
-    <span className="tree-key"><i className="ln melee" />Spear line</span>
-    <span className="tree-key"><i className="ln ranged" />Bow and gun line</span>
-    <span className="tree-key"><i className="ln mounted" />Horse and armour line</span>
-    <span className="tree-key"><i className="ln air" />Aircraft line</span>
-    <span className="tree-key"><i className="ln economy" />Building line</span>
+    <span className="tree-key-note">{translate("Lines show upgrades, not requirements.")}</span>
+    <span className="tree-key"><i className="ln melee" />{translate("Spear line")}</span>
+    <span className="tree-key"><i className="ln ranged" />{translate("Bow and gun line")}</span>
+    <span className="tree-key"><i className="ln mounted" />{translate("Horse and armour line")}</span>
+    <span className="tree-key"><i className="ln air" />{translate("Aircraft line")}</span>
+    <span className="tree-key"><i className="ln economy" />{translate("Building line")}</span>
   </>;
   return <div className={`tech-tree${compact ? ' compact' : ''}${tight ? ' tight' : ''}${still ? ' still' : ''}`} data-testid="tech-tree">
     <div className="tree-legend">
       <span className="tree-keys">{keys}</span>
-      <Tip className="tree-key-tip" content={<div className="tree-key-list">{keys}</div>}><span className="tree-key-button">Key</span></Tip>
+      <Tip className="tree-key-tip" content={<div className="tree-key-list">{keys}</div>}><span className="tree-key-button">{translate("Key")}</span></Tip>
       {goal && forecast ? <span className="tree-goal" data-testid="tree-goal">
-        <span className="tree-goal-text">Goal: <b>{TECH_NAME[goal]}</b>{forecast.before ? `, after ${forecast.before} more technolog${forecast.before === 1 ? 'y' : 'ies'}` : ''}. {forecast.arrival === null ? 'Needs Science.' : forecast.arrival > effectiveTurnLimit(view.turn_limit) ? 'The game ends before you get there at your current Science.' : <b>About turn {forecast.arrival}</b>}</span>
-        <button type="button" className="tree-goal-x" disabled={locked} onClick={() => onGoal(null)} aria-label={`Clear the goal ${TECH_NAME[goal]}`} title="Clear the goal"><Icon name="ui-cross" size={11} /></button>
+        <span className="tree-goal-text">{translate("Goal: ")}<b>{TECH_NAME[goal]}</b>{forecast.before ? translate(", after {0} more technolog{1}", String(forecast.before), String(forecast.before === 1 ? 'y' : 'ies')) : ''}. {forecast.arrival === null ? translate("Needs Science.") : forecast.arrival > effectiveTurnLimit(view.turn_limit) ? translate("The game ends before you get there at your current Science.") : <b>{translate("About turn ")}{forecast.arrival}</b>}</span>
+        <button type="button" className="tree-goal-x" disabled={locked} onClick={() => onGoal(null)} aria-label={translate("Clear the goal {0}", String(TECH_NAME[goal]))} title={translate("Clear the goal")}><Icon name="ui-cross" size={11} /></button>
       </span>
-        : <span className="tree-hint">{touch ? 'Tap a technology in your era to research it. Tap one in a later era to make it your goal.'
-          : 'Click a technology in your era to research it, Shift+click to queue it. Click one in a later era to make it your goal.'}</span>}
+        : <span className="tree-hint">{touch ? translate("Tap a technology in your era to research it. Tap one in a later era to make it your goal.")
+          : translate("Click a technology in your era to research it, Shift+click to queue it. Click one in a later era to make it your goal.")}</span>}
     </div>
     <div className={`tree-scroll${edge.left ? ' more-left' : ''}${edge.right ? ' more-right' : ''}`} ref={scroller} tabIndex={-1} onScroll={onScroll}
       onWheel={(e) => { const el = e.currentTarget; if (el.scrollHeight <= el.clientHeight && Math.abs(e.deltaY) > Math.abs(e.deltaX)) el.scrollLeft += e.deltaY; }}>
@@ -192,7 +193,7 @@ export function TechTree({ view, faction, queue, schedule, goal, locked, open = 
             <div className="tree-era-head">
               <span className="tree-era-numeral">{state === 'past' ? <Icon name="ui-check" size={12} /> : eraNumeral(era)}</span>
               <span className="tree-era-name">{eraName(era)}</span>
-              <span className="tree-era-state">{state === 'past' ? 'Done' : state === 'current' ? 'Your era' : `Opens after the ${eraName(era - 1)} era`}</span>
+              <span className="tree-era-state">{state === 'past' ? translate("Done") : state === 'current' ? translate("Your era") : translate("Opens after the {0} era", String(eraName(era - 1)))}</span>
             </div>
           </div>;
         })}
@@ -206,8 +207,8 @@ export function TechTree({ view, faction, queue, schedule, goal, locked, open = 
           onGoal={(x) => { setFresh(x ? 'path' : null); onGoal(x); }} onPeek={(rect) => setPeek(rect ? { t, rect } : null)} />)}
       </div>
     </div>
-    <button type="button" className="tree-edge left" aria-label="Earlier eras" tabIndex={edge.left ? 0 : -1} onClick={() => scroller.current?.scrollBy({ left: -(W + GAP), behavior: still ? 'auto' : 'smooth' })}><span className="tree-edge-box"><Icon name="ui-chevron-down" size={18} /></span></button>
-    <button type="button" className="tree-edge right" aria-label="Later eras" tabIndex={edge.right ? 0 : -1} onClick={() => scroller.current?.scrollBy({ left: W + GAP, behavior: still ? 'auto' : 'smooth' })}><span className="tree-edge-box"><Icon name="ui-chevron-down" size={18} /></span></button>
+    <button type="button" className="tree-edge left" aria-label={translate("Earlier eras")} tabIndex={edge.left ? 0 : -1} onClick={() => scroller.current?.scrollBy({ left: -(W + GAP), behavior: still ? 'auto' : 'smooth' })}><span className="tree-edge-box"><Icon name="ui-chevron-down" size={18} /></span></button>
+    <button type="button" className="tree-edge right" aria-label={translate("Later eras")} tabIndex={edge.right ? 0 : -1} onClick={() => scroller.current?.scrollBy({ left: W + GAP, behavior: still ? 'auto' : 'smooth' })}><span className="tree-edge-box"><Icon name="ui-chevron-down" size={18} /></span></button>
     {peek && <TreePeek t={peek.t} rect={peek.rect} view={view} faction={faction} />}
   </div>;
 }
@@ -249,16 +250,16 @@ function TreeNode({ t, view, faction, pos, w, h, compact, queueIndex, slot, goal
       <b className="tn-name">{TECH_NAME[t]}</b>
       {isKnown ? <span className="tn-mark"><Icon name="ui-check" size={12} /></span>
         : queueIndex > 0 ? <span className="tn-q">{queueIndex + 1}</span>
-        : goal ? <span className="tn-goal">Goal</span> : null}
+        : goal ? <span className="tn-goal">{translate("Goal")}</span> : null}
     </span>
     <span className="tn-art">
       {entries.slice(0, 3).map((e, i) => { const url = unlockArt(e, faction); return <span key={i} className="tn-thumb">{url ? <img src={url} alt="" width={34} height={34} decoding="async" draggable={false} /> : <Icon name={e.icon} size={compact ? 16 : 20} />}</span>; })}
       {entries.length > 3 && <span className="tn-more">+{entries.length - 3}</span>}
     </span>
-    <span className="tn-foot">{isKnown ? (skipped ? 'Not needed' : '')
-      : researching ? <><span className="tn-bar" role="progressbar" aria-label={`${TECH_NAME[t]} research progress`} aria-valuemin={0} aria-valuemax={cost} aria-valuenow={progress}><i style={{ width: `${cost ? progress * 100 / cost : 0}%` }} /></span>{turns === null ? 'Needs Science' : turnsText(turns)}</>
-      : current ? `${cost} Science · ${turns === null ? 'needs Science' : slot?.arrivalTurn ? `turn ${slot.arrivalTurn}` : turnsText(turns)}`
-      : `${cost} Science`}</span>
+    <span className="tn-foot">{isKnown ? (skipped ? translate("Not needed") : '')
+      : researching ? <><span className="tn-bar" role="progressbar" aria-label={translate("{0} research progress", String(TECH_NAME[t]))} aria-valuemin={0} aria-valuemax={cost} aria-valuenow={progress}><i style={{ width: `${cost ? progress * 100 / cost : 0}%` }} /></span>{turns === null ? translate("Needs Science") : turnsText(turns)}</>
+      : current ? translate("{0} Science · {1}", String(cost), String(turns === null ? 'needs Science' : slot?.arrivalTurn ? `turn ${slot.arrivalTurn}` : turnsText(turns)))
+      : translate("{0} Science", String(cost))}</span>
   </button>;
 }
 
@@ -273,7 +274,7 @@ function TreePeek({ t, rect, view, faction }: { t: TechId; rect: DOMRect; view: 
   const left = right ? rect.right + 12 : Math.max(8, rect.left - 12 - width);
   const top = Math.max(8, Math.min(rect.top, innerHeight - 8 - 300));
   return <div className="tree-peek" role="tooltip" style={{ left, top, width }}>
-    <div className="tree-peek-head"><b>{TECH_NAME[t]}</b>{option && <span>Era {eraNumeral(option.era)} · {eraName(option.era)} · {option.cost.total} Science</span>}</div>
-    {entries.length ? <BenefitLedger entries={entries} faction={faction} /> : <p className="muted">Nothing new for your people.</p>}
+    <div className="tree-peek-head"><b>{TECH_NAME[t]}</b>{option && <span>Era {eraNumeral(option.era)} · {eraName(option.era)} · {option.cost.total}{translate(" Science")}</span>}</div>
+    {entries.length ? <BenefitLedger entries={entries} faction={faction} /> : <p className="muted">{translate("Nothing new for your people.")}</p>}
   </div>;
 }

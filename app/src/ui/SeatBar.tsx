@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { GoalActionRow } from './GoalActions';
 import { SidebarFactionGoal, FactionGoalProgressLine } from './FactionGoalProgress';
 import { AUTOMATION_NO_CHOICE, automatedUnits } from '../automation';
@@ -43,7 +44,7 @@ class OrderListBoundary extends Component<{ children: ReactNode }, { failed: boo
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch(error: Error, _info: ErrorInfo) { console.warn('Could not display pending orders', error); }
   render() {
-    return this.state.failed ? <div className="muted" role="status">Some pending orders could not be displayed. You can still use the rest of the game.</div> : this.props.children;
+    return this.state.failed ? <div className="muted" role="status">{translate("Some pending orders could not be displayed. You can still use the rest of the game.")}</div> : this.props.children;
   }
 }
 
@@ -52,10 +53,10 @@ function PendingOrderList({ orders, errors, automated, view, busy, eliminated, e
   busy: string | null; eliminated: boolean; editOrders: ReturnType<typeof useGame.getState>['editOrders'];
 }) {
   return <>
-    {orders.length === 0 && automated.length === 0 && <div className="muted">No orders yet. Units with a destination keep moving on their own.</div>}
+    {orders.length === 0 && automated.length === 0 && <div className="muted">{translate("No orders yet. Units with a destination keep moving on their own.")}</div>}
     {automated.map((u) => <div key={`auto-${u.id}`} className="order-item">
-      <span>{u.kind}: auto-explore (automated · route chosen at End turn)</span>
-      <button className="x" disabled={!!busy || view.finished || eliminated} aria-label={`Stop auto-explore for ${u.kind} ${u.id}`}
+      <span>{u.kind}{translate(": auto-explore (automated · route chosen at End turn)")}</span>
+      <button className="x" disabled={!!busy || view.finished || eliminated} aria-label={translate("Stop auto-explore for {0} {1}", String(u.kind), String(u.id))}
         onClick={() => { editOrders((ord) => setUnitOrder(ord, { type: 'SetAutomation', unit: u.id, automation: null })); feel.select(); }}><Icon name="ui-cross" size={11} /></button>
     </div>)}
     {orders.map((o, i) => {
@@ -63,7 +64,7 @@ function PendingOrderList({ orders, errors, automated, view, busy, eliminated, e
       const description = describeOrder(o, view);
       return <div key={i} className={`order-item ${err ? 'bad' : ''}`}>
         <span><Amounts text={description} /></span>
-        <button className="x" disabled={view.finished || eliminated} onClick={() => editOrders((ord) => removeOrderAt(ord, i))} title="Cancel" aria-label={`Cancel ${description}`}>
+        <button className="x" disabled={view.finished || eliminated} onClick={() => editOrders((ord) => removeOrderAt(ord, i))} title={translate("Cancel")} aria-label={translate("Cancel {0}", String(description))}>
           <Icon name="ui-cross" size={11} />
         </button>
         {err && <div className="order-error">{err.message}</div>}
@@ -181,28 +182,28 @@ export function SeatBar({ phoneDetails = false, onOpenDetails, race }: { phoneDe
 
   let cta: { label: string; sub: string; onClick: () => void; kind: string; disabled?: boolean; act?: string };
   if (view.finished && view.history) {
-    cta = { label: 'Game over', sub: 'Game report', onClick: () => useGame.getState().openGameReport(), kind: 'todo' };
+    cta = { label: translate("Game over"), sub: translate("Game report"), onClick: () => useGame.getState().openGameReport(), kind: 'todo' };
   } else if (view.finished) {
-    cta = { label: 'Game finished', sub: 'View the final map', onClick: () => {}, kind: 'waiting', disabled: true };
+    cta = { label: translate("Game finished"), sub: translate("View the final map"), onClick: () => {}, kind: 'waiting', disabled: true };
   } else if (eliminated) {
     cta = observerCanAdvance ? {
-      label: ready[seat] ? 'Waiting for the next turn…' : 'End turn',
-      sub: 'Observe with no orders',
+      label: ready[seat] ? translate("Waiting for the next turn…") : translate("End turn"),
+      sub: translate("Observe with no orders"),
       onClick: readyAndPass,
       kind: 'ready',
       disabled: ready[seat] || resolvingToEnd,
     } : {
-      label: 'Observing',
-      sub: controller ? `${controller.name} controls the remaining turns`
-        : waitingOn.length ? `Waiting for ${waitingOn.join(', ')}` : 'The remaining players control the turns',
+      label: translate("Observing"),
+      sub: controller ? translate("{0} controls the remaining turns", String(controller.name))
+        : waitingOn.length ? translate("Waiting for {0}", String(waitingOn.join(', '))) : translate("The remaining players control the turns"),
       onClick: readyAndPass,
       kind: 'waiting',
       disabled: true,
     };
   } else if (ready[seat]) {
     cta = {
-      label: waitingOn.length === 0 ? 'Resolving…' : `Waiting for ${waitingOn.join(', ')}…`,
-      sub: 'Click to keep planning',
+      label: waitingOn.length === 0 ? translate("Resolving…") : translate("Waiting for {0}…", String(waitingOn.join(', '))),
+      sub: translate("Click to keep planning"),
       onClick: () => toggleReady(seat),
       kind: 'waiting',
     };
@@ -211,38 +212,38 @@ export function SeatBar({ phoneDetails = false, onOpenDetails, race }: { phoneDe
     const offer = view.diplomacy?.proposals.find((p) => p.id === next.id);
     const call = view.diplomacy?.calls?.find((c) => c.id === next.id);
     cta = call
-      ? { label: 'Answer call to arms', sub: `${teamName(view, call.ally)} · war on ${teamName(view, call.target)} · by T${call.respond_by}`, onClick: goToPending, kind: 'todo' }
-      : { label: 'Respond to offer', sub: offer ? `Reply by T${offer.respond_by}` : next.label, onClick: goToPending, kind: 'todo' };
+      ? { label: translate("Answer call to arms"), sub: translate("{0} · war on {1} · by T{2}", String(teamName(view, call.ally)), String(teamName(view, call.target)), String(call.respond_by)), onClick: goToPending, kind: 'todo' }
+      : { label: translate("Respond to offer"), sub: offer ? translate("Reply by T{0}", String(offer.respond_by)) : next.label, onClick: goToPending, kind: 'todo' };
   } else if (next?.kind === 'siege') {
     // A city an enemy can strike next turn outranks every routine decision (user, 2026-10-08).
     const alarm = alarms.find((a) => a.cityId === next.id);
-    cta = { label: 'City under attack', sub: alarm ? `${alarm.name} · ${alarm.forecast.short}` : next.label, onClick: goToPending, kind: 'todo' };
+    cta = { label: translate("City under attack"), sub: alarm ? `${alarm.name} · ${alarm.forecast.short}` : next.label, onClick: goToPending, kind: 'todo' };
   } else if (next?.kind === 'treasury') {
     const kind = view.economy.bankruptcy?.disband?.kind;
-    cta = { label: 'Treasury runs dry', sub: `Lose ${kind ? itemName({ kind: 'Unit', unit: kind }, view.players.find((p) => p.id === view.me)?.faction) : 'a unit'} next turn`, onClick: goToPending, kind: 'todo' };
+    cta = { label: translate("Treasury runs dry"), sub: translate("Lose {0} next turn", String(kind ? itemName({ kind: 'Unit', unit: kind }, view.players.find((p) => p.id === view.me)?.faction) : 'a unit')), onClick: goToPending, kind: 'todo' };
   } else if (next?.kind === 'goal') {
     cta = { label: next.title, sub: next.line, act: next.act, onClick: goToPending, kind: 'todo' };
   } else if (next?.kind === 'unit' || next?.kind === 'air') {
-    cta = { label: next.kind === 'unit' && next.issue ? 'Fix order' : needing.length === 1 ? '1 unit needs orders' : `${needing.length} units need orders`,
+    cta = { label: next.kind === 'unit' && next.issue ? translate("Fix order") : needing.length === 1 ? translate("1 unit needs orders") : translate("{0} units need orders", String(needing.length)),
       // The label already says to fix it; the sub says what is wrong, in one sentence.
-      sub: (next.kind === 'unit' ? next.fix ?? (next.healed ? `${itemName({ kind: 'Unit', unit: view.units.find((u) => u.id === next.id)?.kind ?? 'Spearman' }, view.players.find((p) => p.id === view.me)?.faction)}: healed to full, needs orders` : next.released ? `${itemName({ kind: 'Unit', unit: view.units.find((u) => u.id === next.id)?.kind ?? 'Spearman' }, view.players.find((p) => p.id === view.me)?.faction)}: ${next.released} is secure, needs orders` : undefined) : next.label) ?? 'Next decision', onClick: goToPending, kind: 'todo' };
+      sub: (next.kind === 'unit' ? next.fix ?? (next.healed ? `${itemName({ kind: 'Unit', unit: view.units.find((u) => u.id === next.id)?.kind ?? 'Spearman' }, view.players.find((p) => p.id === view.me)?.faction)}: healed to full, needs orders` : next.released ? `${itemName({ kind: 'Unit', unit: view.units.find((u) => u.id === next.id)?.kind ?? 'Spearman' }, view.players.find((p) => p.id === view.me)?.faction)}: ${next.released} is secure, needs orders` : undefined) : next.label) ?? translate("Next decision"), onClick: goToPending, kind: 'todo' };
   } else if (nextCity) {
     cta = {
-      label: 'Choose production',
+      label: translate("Choose production"),
       sub: automationNeedsChoice ? `${nextCity.name} · ${AUTOMATION_NO_CHOICE}`
         : next?.kind === 'city' && next.refused ? `${nextCity.name} · ${next.refused}`
-        : nextCity.detail?.wonder_lost ? `${nextCity.name} · ${BUILDING_NAME[nextCity.detail.wonder_lost.building]} lost to ${empireOfPlayer(view, nextCity.detail.wonder_lost.winner)}`
+        : nextCity.detail?.wonder_lost ? translate("{0} · {1} lost to {2}", String(nextCity.name), String(BUILDING_NAME[nextCity.detail.wonder_lost.building]), String(empireOfPlayer(view, nextCity.detail.wonder_lost.winner)))
         : `${nextCity.name}${idleProductionWarning(nextCity.detail) ? ` · ${nextCity.detail!.idle_production_waste} Production wasted next turn` : ''}`,
       onClick: goToPending,
       kind: 'todo',
     };
   } else if (next?.kind === 'freeTechs') {
-    cta = { label: next.label, sub: 'A rival shared its learning', onClick: goToPending, kind: 'todo' };
+    cta = { label: next.label, sub: translate("A rival shared its learning"), onClick: goToPending, kind: 'todo' };
   } else if (next?.kind === 'research') {
-    cta = { label: report?.events[seat]?.some((e) => e.type === 'ResearchQueueAdvanced' && e.player === view.me && e.next === null) ? 'Research queue finished: choose next' : 'Choose research', sub: 'Open technologies', onClick: goToPending, kind: 'todo' };
+    cta = { label: report?.events[seat]?.some((e) => e.type === 'ResearchQueueAdvanced' && e.player === view.me && e.next === null) ? translate("Research queue finished: choose next") : translate("Choose research"), sub: translate("Open technologies"), onClick: goToPending, kind: 'todo' };
   } else {
     const solo = !remote && humans.length === 1;
-    cta = { label: solo ? 'End turn' : 'Ready', sub: solo ? 'Resolve the turn' : 'End planning for this seat', onClick: readyAndPass, kind: 'ready' };
+    cta = { label: solo ? translate("End turn") : translate("Ready"), sub: solo ? translate("Resolve the turn") : translate("End planning for this seat"), onClick: readyAndPass, kind: 'ready' };
   }
 
   // Beside the race, a This Turn with nothing in it (no report link, order, seat or review) is only a heading over
@@ -250,7 +251,7 @@ export function SeatBar({ phoneDetails = false, onOpenDetails, race }: { phoneDe
   const quiet = !!race && !phoneDetails && !report && !remote && humans.length <= 1 && !bankruptcy && !wounded.length && orders[seat].length + automated.length === 0;
   const details = <div id="turn-details" className={`turn-details${quiet ? ' quiet' : ''}`}>
       {/* Once a turn has resolved, the subtitle line becomes the way back to its report. */}
-      <PanelHead title="This Turn" sub={report ? <LastTurnButton /> : race ? undefined : remote ? 'Every seat plans at once' : 'Plan, then end the turn'} />
+      <PanelHead title={translate("This Turn")} sub={report ? <LastTurnButton /> : race ? undefined : remote ? 'Every seat plans at once' : 'Plan, then end the turn'} />
       {/* Everything that grows (seats, cities, orders, reviews) scrolls in this body on desktop, so
           the turn's primary action below stays pinned in view (styles.css, "Seats, orders"). */}
       <div ref={body} className={`turn-body${bodyScrolls ? ' scrolls' : ''}`}>
@@ -258,16 +259,15 @@ export function SeatBar({ phoneDetails = false, onOpenDetails, race }: { phoneDe
       <SiegeAlerts />
       <OfferAlerts />
       {!race && <><GoalActionRow /><FactionGoalProgressLine view={view} /></>}
-      <details className="sidebar-turn-more" open={!race || hostCanOpenSeat || undefined}><summary hidden={!race}>Turn details · {counted(orders[seat].length + automated.length, 'order')}</summary>
+      <details className="sidebar-turn-more" open={!race || hostCanOpenSeat || undefined}><summary hidden={!race}>{translate("Turn details · ")}{counted(orders[seat].length + automated.length, 'order')}</summary>
       <AirWatch view={view} />
       {remote && net && <OnlineSeats />}
       <CityList view={view} />
       <div className="orders-box">
         <button className="orders-toggle" aria-expanded={showOrders} aria-controls="pending-orders" onClick={() => setShowOrders(!showOrders)}>
           {/* The same disclosure mark as Cities above: a lone accent chevron read as a red dot. */}
-          <span className={`orders-disclosure${showOrders ? ' open' : ''}`} aria-hidden="true">▶</span>
-          Pending orders <b>{orders[seat].length + automated.length}</b>
-          {myErrors.length > 0 && <span className="err-count">{myErrors.length} issue{myErrors.length > 1 ? 's' : ''}</span>}
+          <span className={`orders-disclosure${showOrders ? ' open' : ''}`} aria-hidden="true">▶</span>{translate("Pending orders ")}<b>{orders[seat].length + automated.length}</b>
+          {myErrors.length > 0 && <span className="err-count">{myErrors.length}{translate(" issue")}{myErrors.length > 1 ? 's' : ''}</span>}
         </button>
         <div id="pending-orders" className="orders-list" hidden={!showOrders}>
           <OrderListBoundary><PendingOrderList orders={orders[seat]} errors={errors[seat]} automated={automated} view={view}
@@ -276,7 +276,7 @@ export function SeatBar({ phoneDetails = false, onOpenDetails, race }: { phoneDe
       </div>
       {(bankruptcy || wounded.length > 0) && (
         <div className="turn-review">
-          <div className="lbl">Things to review</div>
+          <div className="lbl">{translate("Things to review")}</div>
           <ul>
             {bankruptcy && <li><Tip content={FORECAST_ASSUMPTIONS}><Amounts text={bankruptcy} /></Tip></li>}
             {wounded.map(({ unit, text }) => <li key={unit.id} className="wounded-warning">
@@ -290,7 +290,7 @@ export function SeatBar({ phoneDetails = false, onOpenDetails, race }: { phoneDe
   </div>;
   const observerControl = observerCanAdvance && (
     <button className="btn" onClick={resolvingToEnd ? stopResolving : resolveToEnd} disabled={!resolvingToEnd && (!!busy || disconnected)}>
-      {resolvingToEnd ? 'Stop' : 'Resolve to the end'}
+      {resolvingToEnd ? translate("Stop") : translate("Resolve to the end")}
     </button>
   );
   if (phone && phoneDetails) return <div className="phone-turn-details">{details}{observerControl}</div>;
@@ -300,16 +300,16 @@ export function SeatBar({ phoneDetails = false, onOpenDetails, race }: { phoneDe
   const stepBack = returnOwned || diplomacyOpen || (!!selection && (selection.kind === 'unit' ? view.units : selection.kind === 'air' ? view.aircraft ?? [] : view.cities)
     .some((x) => x.id === selection.id && x.owner === view.me));
   if (phone) return <div className="phone-turn-dock" data-overlay-slot="turn-dock" data-pending-decisions={decisions.length}>
-    <button className="btn" onClick={onOpenDetails} aria-controls="phone-sheet-content">This Turn</button>
+    <button className="btn" onClick={onOpenDetails} aria-controls="phone-sheet-content">{translate("This Turn")}</button>
     {/* While a decision is pending, Next names it, is the primary call to action, and goes where its
         label says (the CTA's decision, as on desktop), not to whatever follows the selection. */}
-    <button className={`btn${cta.kind === 'todo' && !stepBack ? ' primary' : ''}`} onClick={() => (cta.kind === 'todo' ? cta.onClick() : nextDecision())} aria-label={`Next decision: ${cta.label}`}
+    <button className={`btn${cta.kind === 'todo' && !stepBack ? ' primary' : ''}`} onClick={() => (cta.kind === 'todo' ? cta.onClick() : nextDecision())} data-next-decision aria-label={translate("Next decision: {0}", String(cta.label))}
       disabled={!!busy || view.finished || eliminated || disconnected}>
-      {cta.kind !== 'todo' ? 'Next' : `Next: ${next?.kind === 'diplomacy' ? 'Offer' : next?.kind === 'city' ? 'Build' : next?.kind === 'research' ? 'Research' : next?.kind === 'freeTechs' ? 'Technologies' : 'Unit'}`}
+      {cta.kind !== 'todo' ? translate("Next") : translate("Next: {0}", String(next?.kind === 'diplomacy' ? 'Offer' : next?.kind === 'city' ? 'Build' : next?.kind === 'research' ? 'Research' : next?.kind === 'freeTechs' ? 'Technologies' : 'Unit'))}
     </button>
     <button className={`btn${cta.kind === 'todo' || stepBack ? '' : ' primary'}`} onClick={readyAndPass}
       disabled={!!busy || view.finished || disconnected || (eliminated && !observerCanAdvance) || resolvingToEnd}>
-      {ready[seat] ? 'Keep planning' : !remote && humans.length === 1 ? 'End turn' : 'Ready'}
+      {ready[seat] ? translate("Keep planning") : !remote && humans.length === 1 ? translate("End turn") : translate("Ready")}
     </button>
     <EndTurnConfirmation onConfirm={confirmEndTurn} />
   </div>;
@@ -324,31 +324,30 @@ export function SeatBar({ phoneDetails = false, onOpenDetails, race }: { phoneDe
     || (selectedOwnUnit && cta.kind === 'todo' && unitCardLeads(decisions, selection));
   return (
     <div className="panel seatbar" data-overlay-slot="turn-dock">
-      <div ref={sidebarScroll} className="sidebar-scroll" tabIndex={0} aria-label="Race and turn details">{race && <SidebarFactionGoal view={view} />}{race}{details}
-        {empiresBelow > 0 && <button type="button" className="sidebar-more" data-testid="sidebar-more" onClick={() => sidebarScroll.current?.scrollBy({ top: sidebarScroll.current.clientHeight * 0.8, behavior: 'smooth' })}>+{empiresBelow} more {empiresBelow === 1 ? 'empire' : 'empires'}</button>}
+      <div ref={sidebarScroll} className="sidebar-scroll" tabIndex={0} aria-label={translate("Race and turn details")}>{race && <SidebarFactionGoal view={view} />}{race}{details}
+        {empiresBelow > 0 && <button type="button" className="sidebar-more" data-testid="sidebar-more" onClick={() => sidebarScroll.current?.scrollBy({ top: sidebarScroll.current.clientHeight * 0.8, behavior: 'smooth' })}>+{empiresBelow}{translate(" more ")}{empiresBelow === 1 ? translate("empire") : translate("empires")}</button>}
       </div>
       <EndTurnConfirmation onConfirm={confirmEndTurn} />
       <button className={`cta ${cta.kind}${next?.kind === 'diplomacy' && view.diplomacy?.calls?.some((c) => c.id === next.id) ? ' cta-call' : ''}${stepped ? ' stepped' : ''}${cta.label === 'Choose production' ? ` cta-production${automationNeedsChoice ? ' cta-long' : ''}` : cta.sub.length > 32 || next?.kind === 'siege' ? ' cta-long' : ''}`} onClick={cta.onClick} disabled={!!busy || (view.finished && cta.kind !== 'todo') || disconnected || cta.disabled}>
         <span className="cta-label">{cta.label}</span>
         <span className="cta-sub">
-          <span><Amounts text={cta.sub} /></span> {!cta.act && !touch && !returnOwned && ((cta.kind === 'todo' && !ready[seat]) || cta.kind === 'ready') && <Kbd>Return</Kbd>}
+          <span><Amounts text={cta.sub} /></span> {!cta.act && !touch && !returnOwned && ((cta.kind === 'todo' && !ready[seat]) || cta.kind === 'ready') && <Kbd>{translate("Return")}</Kbd>}
         </span>
-        {cta.act && <span className="cta-act">{cta.act} {!touch && !returnOwned && !ready[seat] && <Kbd>Return</Kbd>}</span>}
+        {cta.act && <span className="cta-act">{cta.act} {!touch && !returnOwned && !ready[seat] && <Kbd>{translate("Return")}</Kbd>}</span>}
       </button>
       {observerCanAdvance && (
         <button className="btn" onClick={resolvingToEnd ? stopResolving : resolveToEnd} disabled={!resolvingToEnd && (!!busy || disconnected)}>
-          {resolvingToEnd ? 'Stop' : 'Resolve to the end'}
+          {resolvingToEnd ? translate("Stop") : translate("Resolve to the end")}
         </button>
       )}
       {cta.kind === 'todo' && !ready[seat] && !view.finished && (
-        <button className="ready-anyway" onClick={readyAndPass} disabled={!!busy || disconnected}>
-          Ready anyway {!touch && <Kbd>Shift+Return</Kbd>}
+        <button className="ready-anyway" onClick={readyAndPass} disabled={!!busy || disconnected}>{translate("Ready anyway ")}{!touch && <Kbd>Shift+Return</Kbd>}
         </button>
       )}
       <div className="touch-turn-controls touch-only">
-        <button className="btn" onClick={() => nextDecision()} disabled={!!busy || view.finished || eliminated || disconnected}>Next decision</button>
+        <button className="btn" onClick={() => nextDecision()} disabled={!!busy || view.finished || eliminated || disconnected}>{translate("Next decision")}</button>
         <button className="btn primary" onClick={readyAndPass} disabled={!!busy || view.finished || disconnected || (eliminated && !observerCanAdvance) || resolvingToEnd}>
-          {ready[seat] ? 'Keep planning' : !remote && humans.length === 1 ? 'End turn' : 'Ready'}
+          {ready[seat] ? translate("Keep planning") : !remote && humans.length === 1 ? translate("End turn") : translate("Ready")}
         </button>
       </div>
     </div>
@@ -380,15 +379,15 @@ export function OnlineSeats() {
           <div key={seat} data-testid={`online-seat-${seat}`} className={`seat ${me ? 'on' : ''} ${isReady ? 'ready' : ''}`} style={{ ['--pc' as string]: playerInk(st?.player ?? seat) }}>
             {p && <CrestMedallion faction={p.faction} color={playerColor(st?.player ?? seat)} size={36} />}
             <span className="seat-name">
-              {me ? 'You' : st?.name ?? p?.name ?? 'Player'}
+              {me ? translate("You") : st?.name ?? p?.name ?? translate("Player")}
             </span>
             <span className="seat-meta">
               <span className={`conn-dot ${connected ? 'on' : ''}`} />
-              {connected ? (me ? st?.name ?? p?.name : 'online') : me ? (conn === 'reconnecting' ? 'reconnecting…' : 'offline') : st.reserved === false ? 'open' : 'not connected'}
+              {connected ? (me ? st?.name ?? p?.name : 'online') : me ? (conn === 'reconnecting' ? translate("reconnecting…") : 'offline') : st.reserved === false ? translate("open") : translate("not connected")}
               {' · '}
-              {count} order{count === 1 ? '' : 's'}
+              {count}{translate(" order")}{count === 1 ? '' : 's'}
             </span>
-            <span className={`seat-ready ${isReady ? 'on' : ''}${!me && !connected && p?.alive !== false ? ' away' : ''}`}>{p?.alive === false ? 'Observing' : !me && !connected ? 'Away' : isReady ? <><Icon name="ui-check" size={12} className="ui-mark" /> Ready</> : 'Planning'}</span>
+            <span className={`seat-ready ${isReady ? 'on' : ''}${!me && !connected && p?.alive !== false ? ' away' : ''}`}>{p?.alive === false ? translate("Observing") : !me && !connected ? translate("Away") : isReady ? <><Icon name="ui-check" size={12} className="ui-mark" />{translate(" Ready")}</> : translate("Planning")}</span>
             {net.status.is_local && !me && !connected && st.reserved !== false && (
               <OpenSeatButton name={st.name} disabled={conn !== 'open'} onOpen={() => releaseSeat(seat)} />
             )}

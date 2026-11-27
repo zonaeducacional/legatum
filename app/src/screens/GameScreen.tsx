@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { awayLine, awayPlayers } from '../awayPlayers';
 import { TrainingCard } from '../ui/Training';
 import { WhyCard } from '../ui/WhyCard';
@@ -48,7 +49,7 @@ export function GameErrorToast() {
   return (
     <div className={`toast game-error-toast ${error.startsWith('Save updated:') ? 'good' : 'bad'}`} role="alert">
       <span className="toast-message">{plainOrderError(error)}</span>
-      <button type="button" className="toast-close" aria-label="Dismiss" onClick={() => set({ error: null })}>×</button>
+      <button type="button" className="toast-close" aria-label={translate("Dismiss")} onClick={() => set({ error: null })}>×</button>
     </div>
   );
 }
@@ -103,10 +104,10 @@ export function GameScreen() {
       <TopBar />
       <MomentLane />
       <ObjectiveSheet />
-      <aside className="right-sidebar paper-grain" aria-label="Empire sidebar"><SeatBar race={<VpTrack />} /><Minimap /><PingControl /></aside>
+      <aside className="right-sidebar paper-grain" aria-label={translate("Empire sidebar")}><SeatBar race={<VpTrack />} /><Minimap /><PingControl /></aside>
       <div className="command-docks">
       <div className="left-dock" data-overlay-slot="selection-dock">
-        {selection && <button className="btn quiet selection-close touch-only" onClick={() => useGame.getState().select(null)}>Close selection</button>}
+        {selection && <button className="btn quiet selection-close touch-only" onClick={() => useGame.getState().select(null)}>{translate("Close selection")}</button>}
         {unit && <UnitPanel unit={unit} view={view} />}
         {plane && airCity && <AirWing city={airCity} view={view} planeId={plane.id} />}
         {city && <CityPanel city={city} view={view} />}
@@ -133,25 +134,17 @@ export function GameScreen() {
         <div className={`busy${training?.waiting ? ' training-wait' : ''}`}>
           <div className="busy-card" role="status">
             {training?.waiting ? <TrainingCard /> : <><div className="spinner" />{busy}</>}
-            {resolvingToEnd && <button className="btn" onClick={stopResolving}>Stop after this turn</button>}
+            {resolvingToEnd && <button className="btn" onClick={stopResolving}>{translate("Stop after this turn")}</button>}
           </div>
         </div>
       )}
       {credentialRejected ? (
-        <div className="conn-banner">
-          Your saved seat credential is no longer valid.
-          <ReclaimSeatButton />
-          <button className="btn quiet" onClick={() => useGame.getState().leaveOnline()}>Leave</button>
+        <div className="conn-banner">{translate("Your saved seat credential is no longer valid.")}<ReclaimSeatButton />
+          <button className="btn quiet" onClick={() => useGame.getState().leaveOnline()}>{translate("Leave")}</button>
         </div>
       ) : conn === 'taken' ? (
-        <div className="conn-banner">
-          This seat is now being played in another window.
-          <button className="btn" onClick={() => useGame.getState().rejoinOnline()}>
-            Rejoin here
-          </button>
-          <button className="btn quiet" onClick={() => useGame.getState().leaveOnline()}>
-            Leave
-          </button>
+        <div className="conn-banner">{translate("This seat is now being played in another window.")}<button className="btn" onClick={() => useGame.getState().rejoinOnline()}>{translate("Rejoin here")}</button>
+          <button className="btn quiet" onClick={() => useGame.getState().leaveOnline()}>{translate("Leave")}</button>
         </div>
       ) : conn === 'open' && away ? (
         <div className="conn-banner away-banner" role="status" data-testid="away-banner">
@@ -162,8 +155,7 @@ export function GameScreen() {
         conn !== 'open' &&
         conn !== 'closed' && (
           <div className="conn-banner">
-            <div className="spinner" /> Lost the connection to the host. Reconnecting… your orders are kept.
-          </div>
+            <div className="spinner" />{translate(" Lost the connection to the host. Reconnecting… your orders are kept.")}</div>
         )
       )}
       {conn !== 'taken' && <GameErrorToast />}

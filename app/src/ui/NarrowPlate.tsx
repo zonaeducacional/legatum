@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // A plate before the game on a phone-sized touch screen: Legatum is built for a laptop or desktop
 // (legatum-ui: phone is not a target). "Continue anyway" opens the game and is remembered, so the plate
 // shows once per browser. The phone layout code stays; this only says what to expect.
@@ -33,12 +34,10 @@ export function NarrowPlate({ onContinue }: { onContinue: () => void }) {
   return (
     <main className="crash-screen" data-testid="narrow-plate">
       <div className="crash-card" role="dialog" aria-modal="true" aria-labelledby="narrow-title">
-        <h1 id="narrow-title">Made for a bigger screen</h1>
-        <p className="crash-text">The map and panels are cramped on a phone. Open Legatum on a laptop or desktop for the full map.</p>
+        <h1 id="narrow-title">{translate("Made for a bigger screen")}</h1>
+        <p className="crash-text">{translate("The map and panels are cramped on a phone. Open Legatum on a laptop or desktop for the full map.")}</p>
         <div className="crash-actions">
-          <button ref={button} type="button" className="btn primary crash-reload" onClick={() => { remember(); onContinue(); }}>
-            Continue anyway
-          </button>
+          <button ref={button} type="button" className="btn primary crash-reload" onClick={() => { remember(); onContinue(); }}>{translate("Continue anyway")}</button>
         </div>
       </div>
     </main>

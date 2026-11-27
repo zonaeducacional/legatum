@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useId, useLayoutEffect, useRef } from 'react';
 import { useGame } from '../store';
 import { cancelWarPrompt, declareWarAndAttack, warDeclaration } from '../commands';
@@ -102,26 +103,26 @@ export function DeclareWarPrompt() {
       <Ribbon tone="red">{names.join(' & ')}</Ribbon>
     </div>
     <div className="war-prompt-main">
-    <h2 id={title} className="war-prompt-head"><EmpireMark view={view} team={prompt.team} size={30} /><span>Declare War on {team}?</span></h2>
-    <p id={description}>{attacking ? <>{standing}, so your {unitName} can't {ranged ? fires : 'attack'} their {targetName} yet.</>
-      : <>{standing}.{city ? ` Declaring War lets you attack ${city.name} and their other cities and units.` : ''}</>}</p>
+    <h2 id={title} className="war-prompt-head"><EmpireMark view={view} team={prompt.team} size={30} /><span>{translate("Declare War on ")}{team}?</span></h2>
+    <p id={description}>{attacking ? <>{standing}{translate(", so your ")}{unitName}{translate(" can't ")}{ranged ? fires : translate("attack")}{translate(" their ")}{targetName}{translate(" yet.")}</>
+      : <>{standing}.{city ? translate(" Declaring War lets you attack {0} and their other cities and units.", String(city.name)) : ''}</>}</p>
     {'action' in war ? (
-      <div className="war-prompt-for-you"><span className="war-prompt-label">For you</span><ul className="for-you-list">
+      <div className="war-prompt-for-you"><span className="war-prompt-label">{translate("For you")}</span><ul className="for-you-list">
         {!attacking
-          ? <ForYouLine tone="note">{war.action.effective_turn === view.turn ? 'War starts now: attacks you order this turn resolve this turn.' : 'War begins next turn.'}</ForYouLine>
+          ? <ForYouLine tone="note">{war.action.effective_turn === view.turn ? translate("War starts now: attacks you order this turn resolve this turn.") : translate("War begins next turn.")}</ForYouLine>
           : ranged
           ? war.action.effective_turn === view.turn
-            ? <ForYouLine tone="note">War starts now. Your {unitName} {plane ? 'strikes' : 'fires on'} their {targetName} this turn.</ForYouLine>
-            : <ForYouLine tone="note">War begins next turn. A ranged attack can't wait for it: order your {unitName} to {plane ? 'strike' : 'fire'} then.</ForYouLine>
+            ? <ForYouLine tone="note">{translate("War starts now. Your ")}{unitName} {plane ? translate("strikes") : translate("fires on")}{translate(" their ")}{targetName}{translate(" this turn.")}</ForYouLine>
+            : <ForYouLine tone="note">{translate("War begins next turn. A ranged attack can't wait for it: order your ")}{unitName}{translate(" to ")}{plane ? translate("strike") : translate("fire")}{translate(" then.")}</ForYouLine>
           : war.action.effective_turn === view.turn
-          ? <ForYouLine tone="note">War starts now. Your {unitName} attacks this turn.{pursuitText}</ForYouLine>
-          : <ForYouLine tone="note">War begins next turn; your {unitName} will attack then.{pursuitText}</ForYouLine>}
-        {war.action.cost > 0 && <ForYouLine tone="cost">Breaks your Alliance inside its protected window: <Amount n={war.action.cost} unit="Gold" />.</ForYouLine>}
-        {war.action.betrayal && <ForYouLine tone="cost">Betrayal: {team} won't ally with you for {allianceTerms().betrayalTurns} turns.</ForYouLine>}
-        {allied && <ForYouLine tone="note">The Alliance ends: no more shared sight or open borders.</ForYouLine>}
+          ? <ForYouLine tone="note">{translate("War starts now. Your ")}{unitName}{translate(" attacks this turn.")}{pursuitText}</ForYouLine>
+          : <ForYouLine tone="note">{translate("War begins next turn; your ")}{unitName}{translate(" will attack then.")}{pursuitText}</ForYouLine>}
+        {war.action.cost > 0 && <ForYouLine tone="cost">{translate("Breaks your Alliance inside its protected window: ")}<Amount n={war.action.cost} unit="Gold" />.</ForYouLine>}
+        {war.action.betrayal && <ForYouLine tone="cost">{translate("Betrayal: ")}{team}{translate(" won't ally with you for ")}{allianceTerms().betrayalTurns}{translate(" turns.")}</ForYouLine>}
+        {allied && <ForYouLine tone="note">{translate("The Alliance ends: no more shared sight or open borders.")}</ForYouLine>}
         {offersCalledOff.map((text) => <ForYouLine key={text} tone="note">{text}</ForYouLine>)}
         {warLines(war.action, view).map((l) => <ForYouLine key={l.text} tone={l.tone}>{l.text}</ForYouLine>)}
-        {!allied && war.action.cost === 0 && <ForYouLine tone="note">Costs no Gold.</ForYouLine>}
+        {!allied && war.action.cost === 0 && <ForYouLine tone="note">{translate("Costs no Gold.")}</ForYouLine>}
       </ul></div>
     ) : null}
     </div></div>
@@ -129,13 +130,13 @@ export function DeclareWarPrompt() {
       {'action' in war ? <>
         <button ref={first} className={`btn primary${spends.length ? ' spends' : ''}`} aria-label={confirmLabel} aria-describedby={spends.length ? chipId : undefined}
           onClick={() => declareWarAndAttack(prompt.unit, prompt.target, prompt.team, ranged, !!plane)}>
-          <span>{confirmLabel}{!touch && <> <Kbd>Return</Kbd></>}</span>
+          <span>{confirmLabel}{!touch && <> <Kbd>{translate("Return")}</Kbd></>}</span>
           <CostChip id={chipId} spends={spends} />
         </button>
-        <button className="btn" aria-label="Cancel" onClick={close}>Cancel{!touch && <> <Kbd>Esc</Kbd></>}</button>
+        <button className="btn" aria-label={translate("Cancel")} onClick={close}>{translate("Cancel")}{!touch && <> <Kbd>Esc</Kbd></>}</button>
       </> : <>
-        <div className="war-prompt-disabled"><button className="btn primary" disabled>Declare War</button><p className="muted">{war.blocked}</p></div>
-        <button ref={first} className="btn" onClick={close}>Keep the Peace</button>
+        <div className="war-prompt-disabled"><button className="btn primary" disabled>{translate("Declare War")}</button><p className="muted">{war.blocked}</p></div>
+        <button ref={first} className="btn" onClick={close}>{translate("Keep the Peace")}</button>
       </>}
     </div>
   </dialog>;

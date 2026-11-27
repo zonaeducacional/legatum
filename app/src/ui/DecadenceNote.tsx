@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { DECADENCE_FOOD_RULE, decadenceRules } from '../data';
 import { useGame } from '../store';
 
@@ -14,14 +15,14 @@ export const decadenceLinePercent = (label: string) => Number(/Decadence\s*[−-
  */
 export function DecadenceNote({ percent, lead }: { percent: number; lead: number }) {
   return <div className="bd-note decadence-note" data-testid="decadence-note">
-    <b>Decadence:</b> your Power is {lead}% above the average empire&rsquo;s, so your Production, Gold and Science are cut by {percent}% and your cities grow {percent}% slower. The rate is in proportion to your lead: the further ahead you are, the more your people grow complacent. {DECADENCE_FOOD_RULE}
+    <b>{translate("Decadence:")}</b>{translate(" your Power is ")}{lead}{translate("% above the average empire’s, so your Production, Gold and Science are cut by ")}{percent}{translate("% and your cities grow ")}{percent}{translate("% slower. The rate is in proportion to your lead: the further ahead you are, the more your people grow complacent. ")}{DECADENCE_FOOD_RULE}
   </div>;
 }
 
 /** Where Food is concerned: no line in the yield breakdown, so a one-line pointer to the growth bar while you have decadence. */
 export function FoodDecadencePointer() {
   const percent = useGame((s) => { const v = s.views?.[s.seat]; return v && decadenceRules(v.rule_experiments).decadenceSlope > 0 ? v.players.find((p) => p.id === v.me)?.decadence_percent ?? 0 : 0; });
-  return percent > 0 ? <div className="bd-note" data-testid="decadence-food-pointer">Decadence also slows growth: see the city&rsquo;s growth bar.</div> : null;
+  return percent > 0 ? <div className="bd-note" data-testid="decadence-food-pointer">{translate("Decadence also slows growth: see the city’s growth bar.")}</div> : null;
 }
 
 /** The note for the viewer's own empire, or nothing while it has no decadence. `fallback` is a rate read from a line label. */

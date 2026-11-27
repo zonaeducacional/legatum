@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import type { BattleForecast, CityAssaultForecast, CityDetail, CityView, Faction, Hex, Order, PlayerView, UnitKind, UnitView } from '../types';
 import { damage } from '../combat';
 import { attacksInMelee, isGreatWork, itemName, sameItem } from '../data';
@@ -175,7 +176,7 @@ export function assaultSummary(a: CityAssaultForecast, cityName: string, garriso
   const g = a.garrison;
   const rows: AssaultRow[] = [{ key: 'city', label: cityName, hp: a.city_hp, after: a.city_hp_after, ...(g?.carried && g.carried > 0 ? { note: `carries −${g.carried} to the garrison` } : {}) }];
   if (g) {
-    rows.push({ key: 'garrison', label: `${garrisonName ?? 'Garrison'} garrison`, hp: g.hp, after: g.hp_after, ...(g.destroyed_chance > 0 ? { note: g.destroyed_chance >= 100 ? 'destroyed' : `${g.destroyed_chance}% destroyed` } : {}) });
+    rows.push({ key: 'garrison', label: translate("{0} garrison", String(garrisonName ?? 'Garrison')), hp: g.hp, after: g.hp_after, ...(g.destroyed_chance > 0 ? { note: g.destroyed_chance >= 100 ? 'destroyed' : `${g.destroyed_chance}% destroyed` } : {}) });
   }
   const left = g && g.hp_after > 0
     ? `its ${garrisonName ?? 'garrison'} survives with about ${g.hp_after} health`
@@ -195,7 +196,7 @@ export function assaultSummary(a: CityAssaultForecast, cityName: string, garriso
     capture = `${cityName} is not captured this turn${left ? `: ${left}` : ''}.`;
     captureTone = 'bad';
   }
-  const title = a.attacks > 1 ? `The whole fight at ${cityName}: ${a.attacks} attacks this turn` : `The whole fight at ${cityName}`;
+  const title = a.attacks > 1 ? translate("The whole fight at {0}: {1} attacks this turn", String(cityName), String(a.attacks)) : translate("The whole fight at {0}", String(cityName));
   return { title, rows, capture, captureTone };
 }
 

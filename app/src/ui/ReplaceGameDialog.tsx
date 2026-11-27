@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useId, useLayoutEffect, useRef } from 'react';
 import './EndTurnConfirmation.css';
 import './ReplaceGameDialog.css';
@@ -20,12 +21,12 @@ export function ReplaceGameDialog({ saved, file = false, onStart, onCancel }: { 
   }, []);
   return <dialog ref={dialog} className="modal end-turn-confirmation replace-game" data-testid="replace-game" aria-labelledby={title} aria-describedby={description}
     onCancel={(e) => { e.preventDefault(); onCancel(); }}>
-    <h2 id={title}>Replace your saved game?</h2>
-    <p id={description}>You have a game in progress{saved.label ? `: ${saved.label}` : ''}, turn {saved.turn}. {file ? 'Loading this file replaces it.' : 'Starting a new game replaces it.'}</p>
-    <p>To keep it, choose Go back, then Continue, then Menu → Save to file.</p>
+    <h2 id={title}>{translate("Replace your saved game?")}</h2>
+    <p id={description}>{translate("You have a game in progress")}{saved.label ? `: ${saved.label}` : ''}{translate(", turn ")}{saved.turn}. {file ? translate("Loading this file replaces it.") : translate("Starting a new game replaces it.")}</p>
+    <p>{translate("To keep it, choose Go back, then Continue, then Menu → Save to file.")}</p>
     <div className="end-turn-actions">
-      <button className="btn primary" onClick={onStart}>{file ? 'Load the file' : 'Start new game'}</button>
-      <button ref={back} className="btn" onClick={onCancel}>Go back</button>
+      <button className="btn primary" onClick={onStart}>{file ? translate("Load the file") : translate("Start new game")}</button>
+      <button ref={back} className="btn" onClick={onCancel}>{translate("Go back")}</button>
     </div>
   </dialog>;
 }

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import type { PlayerView, TechUnlock } from '../types';
 import { factionItemName, INDIA_CAPITAL_RADIUS, INDIA_NETWORK_RADIUS, INDIA_NETWORK_PERCENT_PER_CITY, INDIA_YIELD_PERCENT_PER_HEX, greatWorkRules, itemDescription, isGreatWork, itemName } from '../data';
 import { firstBuildForecast } from '../research';
@@ -24,28 +25,27 @@ export function UnlockDetail({ view, unlock, turns }: { view: PlayerView; unlock
     && itemDescription(unlock.item, faction) !== itemDescription(unlock.item, undefined) ? itemDescription(unlock.item, faction) : null;
   return <div className="research-unlock">
     <p><strong>{unlock.name}</strong>{benefits.length > 0 && <> · <Amounts text={benefits.join(', ')} /></>}</p>
-    {unlock.locked_note ? <p className="research-locked" data-testid="research-locked">{unlock.locked_note}</p> : <p>{unlock.cost_breakdown ? <Tip content={<BreakdownTable b={unlock.cost_breakdown} title="Production cost" />}><span><Amount n={unlock.cost} unit="Production" /></span></Tip> : <Amount n={unlock.cost} unit="Production" />} · {unlock.buy_cost === null ? 'Cannot be bought' : <><Amount n={unlock.buy_cost} unit="Gold" /> to buy from zero progress</>}
-      {unlock.upgrade_cost !== null && <> · {unlock.upgrade_from ?? 'Unit'} upgrade: <Amount n={unlock.upgrade_cost} unit="Gold" /> in your territory</>}</p>}
+    {unlock.locked_note ? <p className="research-locked" data-testid="research-locked">{unlock.locked_note}</p> : <p>{unlock.cost_breakdown ? <Tip content={<BreakdownTable b={unlock.cost_breakdown} title={translate("Production cost")} />}><span><Amount n={unlock.cost} unit="Production" /></span></Tip> : <Amount n={unlock.cost} unit="Production" />} · {unlock.buy_cost === null ? translate("Cannot be bought") : <><Amount n={unlock.buy_cost} unit="Gold" />{translate(" to buy from zero progress")}</>}
+      {unlock.upgrade_cost !== null && <> · {unlock.upgrade_from ?? translate("Unit")}{translate(" upgrade: ")}<Amount n={unlock.upgrade_cost} unit="Gold" />{translate(" in your territory")}</>}</p>}
     {!unlock.locked_note && <WhereToBuild item={unlock.item} preview />}
     {factionNote && <p className="research-faction-note"><Amounts text={factionNote} /></p>}
-    {faction === 'India' && YIELD_KEYS.some((k) => unlock.yields[k]) && <p className="research-faction-note">India: each other Indian city within {INDIA_NETWORK_RADIUS} tiles adds {INDIA_NETWORK_PERCENT_PER_CITY}% Food and Production. Corruption cuts city yields by {INDIA_YIELD_PERCENT_PER_HEX}% per tile beyond {INDIA_CAPITAL_RADIUS} from the capital, up to 100%. The city forecasts below include both.</p>}
-    {unlock.predecessor && <p>Requires {itemName({ kind: 'Building', building: unlock.predecessor }, faction)}; it keeps that building's faction bonuses.</p>}
+    {faction === 'India' && YIELD_KEYS.some((k) => unlock.yields[k]) && <p className="research-faction-note">{translate("India: each other Indian city within ")}{INDIA_NETWORK_RADIUS}{translate(" tiles adds ")}{INDIA_NETWORK_PERCENT_PER_CITY}{translate("% Food and Production. Corruption cuts city yields by ")}{INDIA_YIELD_PERCENT_PER_HEX}{translate("% per tile beyond ")}{INDIA_CAPITAL_RADIUS}{translate(" from the capital, up to 100%. The city forecasts below include both.")}</p>}
+    {unlock.predecessor && <p>{translate("Requires ")}{itemName({ kind: 'Building', building: unlock.predecessor }, faction)}{translate("; it keeps that building's faction bonuses.")}</p>}
     {unlock.item.kind === 'Building' && isGreatWork(unlock.item.building) && <p><Amounts text={greatWorkRules(faction)} /></p>}
-    {!!unlock.min_population && <p>Requires population {unlock.min_population} when starting or buying. Completed upgrades survive population loss.</p>}
+    {!!unlock.min_population && <p>{translate("Requires population ")}{unlock.min_population}{translate(" when starting or buying. Completed upgrades survive population loss.")}</p>}
     {/* The headline forecast; its research + build split and assumptions are the breakdown (pillar 5). */}
     {!unlock.locked_note && <p className="research-first-build">{build && turns !== null
       ? <Tip content={<div className="bd">
-          <div className="bd-title">First {unlock.name} ≈ turn {view.turn + build.totalTurns - 1}</div>
-          <div className="bd-row"><span>Research</span><span>{turns} turn{turns === 1 ? '' : 's'}</span></div>
-          <div className="bd-row"><span>Build in {build.city}</span><span>{build.buildTurns} turn{build.buildTurns === 1 ? '' : 's'}</span></div>
-          <div className="bd-note">Starts right after research from zero Production, at today's output.</div>
-        </div>}><span><strong>First {unlock.name} ≈ turn {view.turn + build.totalTurns - 1}</strong> in {build.city}</span></Tip>
-      : <span className="muted">No city can build it yet (needs an eligible city with Production).</span>}</p>}
-    {!unlock.locked_note && unlock.cities && unlock.cities.length > 0 && <details><summary>City forecasts and requirements</summary><ul>{unlock.cities.map((c) => <li key={c.city}>
-      {view.cities.find((city) => city.id === c.city)?.name}: {c.blocker ?? `${c.build_turns ?? '—'} turns to build from zero Production`}
-      {!!unlock.min_population && (view.cities.find((city) => city.id === c.city)?.population ?? 0) < unlock.min_population && c.turns_to_eight_at_gate != null && <><br />Once the city reaches population {unlock.min_population} with every Food building and no Food stored, it takes {c.turns_to_eight_at_gate} more turns to reach population 8. The count leaves out the research and buildings still missing, and assumes the city claims no new tiles.</>}
-      {!c.blocker && unlock.item.kind === 'Building' && <><br />At today's population, after completion: {YIELD_KEYS.map((k) => <Tip key={k} content={<YieldSourceTable yields={c.yields_after} k={k} />}><span><Amount n={c.yields_after.total[k]} unit={YIELD_LABEL[k] as AmountUnit} /> · </span></Tip>)}<br />Food surplus: {c.food_surplus_after} after feeding the current population.
-        {unlock.yields.food > 0 && c.turns_to_eight_after !== undefined && <><br />With this building installed at today's population and stored Food: {(view.cities.find((city) => city.id === c.city)?.population ?? 0) < 6 && c.turns_to_six_after !== undefined && <>{c.turns_to_six_after === null ? 'population 6 needs more Food' : `${c.turns_to_six_after} turns to population 6`}; </>}{c.turns_to_eight_after == null ? 'population 8 needs more Food' : `${c.turns_to_eight_after} turns to population 8`}. Excludes research and construction time; holds territory fixed and uses balanced citizen priorities.</>}</>}
+          <div className="bd-title">{translate("First ")}{unlock.name}{translate(" ≈ turn ")}{view.turn + build.totalTurns - 1}</div>
+          <div className="bd-row"><span>{translate("Research")}</span><span>{turns}{translate(" turn")}{turns === 1 ? '' : 's'}</span></div>
+          <div className="bd-row"><span>{translate("Build in ")}{build.city}</span><span>{build.buildTurns}{translate(" turn")}{build.buildTurns === 1 ? '' : 's'}</span></div>
+          <div className="bd-note">{translate("Starts right after research from zero Production, at today's output.")}</div>
+        </div>}><span><strong>{translate("First ")}{unlock.name}{translate(" ≈ turn ")}{view.turn + build.totalTurns - 1}</strong>{translate(" in ")}{build.city}</span></Tip>
+      : <span className="muted">{translate("No city can build it yet (needs an eligible city with Production).")}</span>}</p>}
+    {!unlock.locked_note && unlock.cities && unlock.cities.length > 0 && <details><summary>{translate("City forecasts and requirements")}</summary><ul>{unlock.cities.map((c) => <li key={c.city}>
+      {view.cities.find((city) => city.id === c.city)?.name}: {c.blocker ?? translate("{0} turns to build from zero Production", String(c.build_turns ?? '—'))}
+      {!!unlock.min_population && (view.cities.find((city) => city.id === c.city)?.population ?? 0) < unlock.min_population && c.turns_to_eight_at_gate != null && <><br />{translate("Once the city reaches population ")}{unlock.min_population}{translate(" with every Food building and no Food stored, it takes ")}{c.turns_to_eight_at_gate}{translate(" more turns to reach population 8. The count leaves out the research and buildings still missing, and assumes the city claims no new tiles.")}</>}
+      {!c.blocker && unlock.item.kind === 'Building' && <><br />{translate("At today's population, after completion: ")}{YIELD_KEYS.map((k) => <Tip key={k} content={<YieldSourceTable yields={c.yields_after} k={k} />}><span><Amount n={c.yields_after.total[k]} unit={YIELD_LABEL[k] as AmountUnit} /> · </span></Tip>)}<br />{translate("Food surplus: ")}{c.food_surplus_after}{translate(" after feeding the current population.")}{unlock.yields.food > 0 && c.turns_to_eight_after !== undefined && <><br />{translate("With this building installed at today's population and stored Food: ")}{(view.cities.find((city) => city.id === c.city)?.population ?? 0) < 6 && c.turns_to_six_after !== undefined && <>{c.turns_to_six_after === null ? translate("population 6 needs more Food") : translate("{0} turns to population 6", String(c.turns_to_six_after))}; </>}{c.turns_to_eight_after == null ? translate("population 8 needs more Food") : translate("{0} turns to population 8", String(c.turns_to_eight_after))}{translate(". Excludes research and construction time; holds territory fixed and uses balanced citizen priorities.")}</>}</>}
     </li>)}</ul></details>}
   </div>;
 }

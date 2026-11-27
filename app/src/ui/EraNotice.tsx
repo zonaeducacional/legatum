@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useMemo, useState } from 'react';
 import { useGame } from '../store';
 import { empireOfPlayer } from '../empires';
@@ -44,7 +45,7 @@ export function EraNotice() {
   const more = notices.length - 1;
   return <div className={`toast era-notice${shown.first ? ' first' : ''}`} role="status" data-testid="era-notice" data-first={shown.first} onClick={() => setDismissed(shown.key)}>
     <span className="era-notice-numeral" aria-hidden="true">{eraNumeral(shown.era - 1)}</span>
-    <span className="era-notice-text"><b>{shown.text}</b>{more > 0 && <small> · {more} more in the turn report</small>}</span>
-    <button className="icon-btn" aria-label="Dismiss" onClick={(e) => { e.stopPropagation(); setDismissed(shown.key); }}><Icon name="ui-cross" size={12} /></button>
+    <span className="era-notice-text"><b>{shown.text}</b>{more > 0 && <small> · {more}{translate(" more in the turn report")}</small>}</span>
+    <button className="icon-btn" aria-label={translate("Dismiss")} onClick={(e) => { e.stopPropagation(); setDismissed(shown.key); }}><Icon name="ui-cross" size={12} /></button>
   </div>;
 }

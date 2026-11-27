@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { CrestMedallion } from '../brand/ornaments';
 import { useGame } from '../store';
 import { playerColor } from '../theme';
@@ -20,20 +21,20 @@ export function PingControl() {
   return (
     <div className="ping-row" data-testid="ping-control" data-incoming={theirs.length ? 'true' : undefined}>
       <button type="button" className={`btn ping-btn${mode ? ' on' : ''}`} aria-pressed={mode} data-testid="ping-button"
-        title="Mark a tile for your teammate: click Ping, then the map. Shortcut P; Esc cancels."
+        title={translate("Mark a tile for your teammate: click Ping, then the map. Shortcut P; Esc cancels.")}
         onClick={() => set(!mode)}>
-        {mode ? 'Cancel ping' : 'Ping'} <kbd className="kbd">{mode ? 'Esc' : 'P'}</kbd>
+        {mode ? translate("Cancel ping") : 'Ping'} <kbd className="kbd">{mode ? 'Esc' : 'P'}</kbd>
       </button>
-      {mode && <span className="ping-hint" data-testid="ping-hint" role="status">Click a tile to ping it</span>}
+      {mode && <span className="ping-hint" data-testid="ping-hint" role="status">{translate("Click a tile to ping it")}</span>}
       {theirs.map((p) => {
         const from = view.players.find((x) => x.id === p.from);
         const name = from?.name ?? 'Your teammate';
         return (
           <button key={p.from} type="button" className="btn ping-go" data-testid="ping-go"
-            title={`${name} pinged a tile. Go there.`}
+            title={translate("{0} pinged a tile. Go there.", String(name))}
             onClick={() => useGame.getState().jumpTo(p.hex)}>
             {from && <CrestMedallion faction={from.faction} color={playerColor(from.id)} size={18} />}
-            <span>{name} pinged · Go to ping</span>
+            <span>{name}{translate(" pinged · Go to ping")}</span>
           </button>
         );
       })}

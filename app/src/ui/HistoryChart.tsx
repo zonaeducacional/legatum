@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The post-game report's line chart: one line per empire over the game's turns, the eras as vellum bands, an
 // optional target rule, and (for the VP race) lanes of event marks beneath it. Hover or arrow keys pick a turn,
 // and the readout lists every empire's number on that turn: nothing on the chart is unlabelled.
@@ -21,8 +22,8 @@ export interface ChartLine {
 }
 
 const LANES: { kind: LaneKind; label: string }[] = [
-  { kind: 'war', label: 'Wars' },
-  { kind: 'capture', label: 'Captures' },
+  { kind: 'war', label: translate("Wars") },
+  { kind: 'capture', label: translate("Captures") },
 ];
 
 /** Round tick steps (1, 2, 5 x 10^k) for about `count` ticks up to `max`. */
@@ -182,7 +183,7 @@ export function HistoryChart({
         {target ? (
           <g className="hc-target">
             <line x1={pad.l} x2={pad.l + plotW} y1={y(target)} y2={y(target)} />
-            <text x={pad.l + 6} y={y(target) - 5}>Target {target} VP</text>
+            <text x={pad.l + 6} y={y(target) - 5}>{translate("Target ")}{target} VP</text>
           </g>
         ) : null}
         <g clipPath="url(#hc-plot)">
@@ -236,7 +237,7 @@ export function HistoryChart({
       </div>
       {turn !== null && readout.length > 0 && (
         <div className={`hc-readout ${x(turn) > width * 0.6 ? 'left' : ''}`} style={x(turn) > width * 0.6 ? { right: width - x(turn) + 10 } : { left: x(turn) + 10 }} role="status">
-          <div className="hc-readout-head">Turn {turn}</div>
+          <div className="hc-readout-head">{translate("Turn ")}{turn}</div>
           {readout.map(({ l, v }) => (
             <div key={l.empire.id} className={`hc-readout-row ${l.empire.mine ? 'mine' : ''}`}>
               <i style={{ background: l.empire.ink }} />

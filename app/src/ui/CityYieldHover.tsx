@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import type { CityYields } from '../types';
 import { YIELD_LABEL, type YieldKey } from './bits';
 import type { AmountUnit } from './amountParts';
@@ -27,12 +28,12 @@ export function CityYieldHover({ yields, k, eaten }: { yields: CityYields; k: Yi
           <span>{s.label}</span> <b><Quantity plus value={s.amount} unit={unit} /></b>
         </div>
       ))}
-      {ranked.length > shown.length && <div className="science-hover-row"><span>Other</span> <b><Quantity plus value={rest} unit={unit} /></b></div>}
-      {sources.length === 0 && <div className="science-hover-row"><span>No sources</span></div>}
+      {ranked.length > shown.length && <div className="science-hover-row"><span>{translate("Other")}</span> <b><Quantity plus value={rest} unit={unit} /></b></div>}
+      {sources.length === 0 && <div className="science-hover-row"><span>{translate("No sources")}</span></div>}
       {eaten !== undefined ? <>
-        <div className="science-hover-row"><span>Grown</span> <b><Quantity value={total} unit={unit} /></b></div>
-        <div className="science-hover-row"><span>Eaten by its population</span> <b><Quantity value={-eaten} unit={unit} /></b></div>
-        <div className="science-hover-row science-hover-total"><span>Left each turn</span> <b className={total - eaten < 0 ? 'neg' : undefined}><Quantity plus value={total - eaten} unit={unit} /></b></div>
+        <div className="science-hover-row"><span>{translate("Grown")}</span> <b><Quantity value={total} unit={unit} /></b></div>
+        <div className="science-hover-row"><span>{translate("Eaten by its population")}</span> <b><Quantity value={-eaten} unit={unit} /></b></div>
+        <div className="science-hover-row science-hover-total"><span>{translate("Left each turn")}</span> <b className={total - eaten < 0 ? 'neg' : undefined}><Quantity plus value={total - eaten} unit={unit} /></b></div>
       </> : <div className="science-hover-row science-hover-total"><span>Total</span> <b><Quantity plus value={total} unit={unit} /></b></div>}
     </div>
   );

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useRef } from 'react';
 import { FACTION_GOAL, FACTION_INFO, factionGoalTerms, factionGoalVp } from '../data';
 import { FACTION_SHEETS } from '../factionSheets';
@@ -70,7 +71,7 @@ export function PeopleIntro() {
   const goal = factionGoalVp(faction) > 0 ? FACTION_GOAL[faction] : null;
   const art = eraArt(0);
   const reduced = motionOff || !animationsOn;
-  return <div className={`era-takeover people-intro ${reduced ? 'reduced' : ''}`} role="dialog" aria-modal="true" aria-label={`You lead ${info.name}`}
+  return <div className={`era-takeover people-intro ${reduced ? 'reduced' : ''}`} role="dialog" aria-modal="true" aria-label={translate("You lead {0}", String(info.name))}
     data-game-overlay data-testid="people-intro" data-people={faction}>
     <div className="et-art" aria-hidden="true">
       {art && <img src={art.small} srcSet={`${art.small} 1280w, ${art.large} 1920w`} sizes="100vw" alt="" draggable={false} />}
@@ -79,31 +80,31 @@ export function PeopleIntro() {
     <header className="et-head pi-head">
       <PortraitFrame faction={faction} className="pi-portrait" crestSize={46} />
       <div className="pi-title">
-        <div className="et-kicker">You lead</div>
+        <div className="et-kicker">{translate("You lead")}</div>
         <h2 className="et-title">{info.name}</h2>
         <p className="pi-motto">“{info.motto}”</p>
         <p className="pi-lore">{sheet.lore}</p>
       </div>
     </header>
-    <section className="et-changes pi-cols" aria-label={`What sets ${info.name} apart`}>
+    <section className="et-changes pi-cols" aria-label={translate("What sets {0} apart", String(info.name))}>
       <div className="et-col" data-testid="people-intro-strengths">
-        <h3>Your strengths</h3>
+        <h3>{translate("Your strengths")}</h3>
         {rows.map((p, i) => p.strength && p.strengthIcon && <MedallionRow key={i} icon={p.strengthIcon} tone="good" sign="Strength">{p.strength}</MedallionRow>)}
       </div>
       {rows.some((p) => p.price) && <div className="et-col" data-testid="people-intro-prices">
-        <h3>What it costs you</h3>
+        <h3>{translate("What it costs you")}</h3>
         {rows.map((p, i) => p.price && p.priceIcon && <MedallionRow key={i} icon={p.priceIcon} tone="bad" sign="Price">{p.price}</MedallionRow>)}
       </div>}
       {goal && <div className="et-col pi-goal" data-testid="people-intro-goal">
-        <h3><Icon name={goal.icon} size={13} /> Your goal</h3>
+        <h3><Icon name={goal.icon} size={13} />{translate(" Your goal")}</h3>
         <div className="pi-goal-head"><b>{goal.name}</b><span><Amounts text={factionGoalTerms(faction)} /></span></div>
         <p><Amounts text={`${(goal.sheet ?? goal.detail)()}.`} /></p>
       </div>}
     </section>
     <footer className="et-foot pi-foot">
-      <button className="link pi-rules" onClick={() => useGuide.getState().show('factions')}>Full rules in How to Play</button>
+      <button className="link pi-rules" onClick={() => useGuide.getState().show('factions')}>{translate("Full rules in How to Play")}</button>
       <div className="et-buttons">
-        <button ref={primary} className="btn primary" data-primary-action onClick={begin}>Begin <span className="kbd">Return</span></button>
+        <button ref={primary} className="btn primary" data-primary-action onClick={begin}>{translate("Begin ")}<span className="kbd">{translate("Return")}</span></button>
       </div>
     </footer>
   </div>;

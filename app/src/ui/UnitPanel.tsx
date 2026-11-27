@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { isBarbarian, ownerName } from '../barbarians';
 import { atWar, barbariansSpareMe, canEnter } from '../diplomacy';
 import { useLayoutEffect } from 'react';
@@ -147,7 +148,7 @@ export function UnitPanel({ unit, view, peek = false }: { unit: UnitView; view: 
   const foundBlocked = canFound ? foundCityUnitBlocker(view, unit) : null;
   // Rome's Colonia Victrix: a level 3 melee veteran on a site that counts founds it, and the button says so.
   const coloniaHere = canFound && !foundBlocked && coloniaSiteHere(view, unit);
-  const foundLabel = coloniaHere ? COLONIA_FOUND_LABEL : 'Found City';
+  const foundLabel = coloniaHere ? COLONIA_FOUND_LABEL : translate('Found City');
   // Heal is offered to a damaged unit (or one already healing, to stop it); where nothing heals it says why, right under the row.
   const healBlocked = mine ? healBlocker(unit) : null;
   const healOffered = mine && (unit.hp < 100 || standing === 'Heal');
@@ -157,31 +158,31 @@ export function UnitPanel({ unit, view, peek = false }: { unit: UnitView; view: 
   // A Scout leads with it; any other land military unit has it beside Move, never as the primary.
   // A garrison held by the occupation lock is offered no movement orders, and exploring is one (its card leads with the lock).
   const exploreAction = canAutoExplore(unit.kind) && !locked && (
-    <Action label={exploring ? 'Stop auto-explore' : 'Auto-explore'} hotkey="E" primary={leads && unit.kind === 'Scout'} active={exploring}
+    <Action label={exploring ? translate("Stop auto-explore") : translate("Auto-explore")} hotkey="E" primary={leads && unit.kind === 'Scout'} active={exploring}
       onClick={toggleAutoExploreSelected}
-      tip="Explore reachable land and ruins using known terrain. Avoid known armies, retreat when hurt, and stop below 60 health or when threatened or blocked. Any manual order takes control; the map marks exploring units with A." />
+      tip={translate("Explore reachable land and ruins using known terrain. Avoid known armies, retreat when hurt, and stop below 60 health or when threatened or blocked. Any manual order takes control; the map marks exploring units with A.")} />
   );
 
   // The phone sheet reserves this row outside its scrolling details. Keep the same
   // command entry points (validation, advance and feedback) as the full panel.
-  if (peek) return <div className={`phone-primary-actions${mine && unit.kind === 'Scout' ? ' phone-scout-actions' : ''}`} aria-label={`${unit.kind} primary actions`}>
+  if (peek) return <div className={`phone-primary-actions${mine && unit.kind === 'Scout' ? ' phone-scout-actions' : ''}`} aria-label={translate("{0} primary actions", String(unit.kind))}>
     {mine ? <>
       {/* A Scout's primary action is exploring, as in the full panel; Wait stays one tap away. */}
       {unit.kind === 'Scout' && <button className="btn primary" data-primary-action disabled={view.finished} aria-pressed={exploring}
-        onClick={toggleAutoExploreSelected}>{exploring ? 'Stop auto-explore' : 'Auto-explore'}</button>}
+        onClick={toggleAutoExploreSelected}>{exploring ? translate("Stop auto-explore") : translate("Auto-explore")}</button>}
       <button className={`btn${unit.kind === 'Scout' ? '' : ' primary'}`} data-primary-action={unit.kind === 'Scout' ? undefined : true} disabled={view.finished || !!foundBlocked}
         aria-describedby={foundBlocked ? 'phone-found-blocked' : undefined}
         aria-pressed={canFound ? pending?.type === 'FoundCity' : standing === 'Sleep'}
         onClick={canFound ? foundCitySelected : sleepSelected}>
-        {canFound ? foundLabel : unit.military && unit.kind !== 'Scout' ? 'Fortify' : 'Wait'}
+        {canFound ? foundLabel : unit.military && unit.kind !== 'Scout' ? translate("Fortify") : translate("Wait")}
         {/* The peek row has no room for a sentence: the short reason, in the button; the full one is in the sheet. */}
         {foundBlocked && <small className="phone-action-why" id="phone-found-blocked">{foundBlocked.split(':')[0].replace(/\.$/, '')}</small>}
       </button>
       {unit.kind !== 'Scout' && canAutoExplore(unit.kind) && !locked && <button className="btn" disabled={view.finished} aria-pressed={exploring}
-        onClick={toggleAutoExploreSelected}>{exploring ? 'Stop auto-explore' : 'Auto-explore'}</button>}
+        onClick={toggleAutoExploreSelected}>{exploring ? translate("Stop auto-explore") : translate("Auto-explore")}</button>}
       {canFound && cityUpkeepForecast(view) && <small className="phone-action-why prod-upkeep paid"><Amounts text={cityUpkeepForecast(view)!} /></small>}
-      <button className="btn" disabled={view.finished} aria-pressed={pending?.type === 'SkipUnit'} onClick={skipSelected}>Skip this turn</button>
-    </> : <p className="hint">{teammate ? `Commanded by ${owner?.name}` : stats.blurb}</p>}
+      <button className="btn" disabled={view.finished} aria-pressed={pending?.type === 'SkipUnit'} onClick={skipSelected}>{translate("Skip this turn")}</button>
+    </> : <p className="hint">{teammate ? translate("Commanded by {0}", String(owner?.name)) : stats.blurb}</p>}
   </div>;
 
   return (
@@ -192,61 +193,61 @@ export function UnitPanel({ unit, view, peek = false }: { unit: UnitView; view: 
           <div className="up-kind" title={fromLabel}>{fromLabel}</div>
           <div className="up-owner">
             <PlayerBadge id={unit.owner} /> {ownerName(view, unit.owner)}
-            {teammate && <span className="muted"> · teammate</span>}
+            {teammate && <span className="muted">{translate(" · teammate")}</span>}
             {unitClass(unit.kind as UnitKind) && <> · <Tip content={<ClassTip kind={unit.kind as UnitKind} bow={bow} />} className="up-class">{CLASS_NAME[unitClass(unit.kind as UnitKind)!]}</Tip></>}
-            {unit.military && <> · <Tip content={`${eraName(unitEra(unit.kind as UnitKind))} era. Every military miniature wears this numeral on its base, so a newer unit of the same class reads apart on the map.`} className="up-era"><EraTab era={unitEra(unit.kind as UnitKind)} /></Tip></>}
+            {unit.military && <> · <Tip content={translate("{0} era. Every military miniature wears this numeral on its base, so a newer unit of the same class reads apart on the map.", String(eraName(unitEra(unit.kind as UnitKind))))} className="up-era"><EraTab era={unitEra(unit.kind as UnitKind)} /></Tip></>}
           </div>
-          {cityHere && <p className="up-city" data-testid="unit-open-city">In {cityHere.name}<span aria-hidden="true"> · </span><button className="link" onClick={() => { useGame.getState().select({ kind: 'city', id: cityHere.id }); feel.select(); }}>Open city</button></p>}
+          {cityHere && <p className="up-city" data-testid="unit-open-city">In {cityHere.name}<span aria-hidden="true"> · </span><button className="link" onClick={() => { useGame.getState().select({ kind: 'city', id: cityHere.id }); feel.select(); }}>{translate("Open city")}</button></p>}
           {unit.military && <PromotionLine unit={unit} faction={owner?.faction} />}
-          {mine && isColoniaFounder(view, unit.id) && <p className="up-colonia" data-testid="unit-colonia"><Icon name="goal-colonia" size={14} /> Can found your Colonia Victrix{coloniaHere ? ' here' : ''} (+{factionGoalVp('Rome')} VP){coloniaHere ? '' : coloniaSiteKnown(view) === false ? `. No site known yet: it must be within ${COLONIA_REACH} tiles of a rival's land.` : ': gilt rings on the Settle lens mark the sites'}</p>}
+          {mine && isColoniaFounder(view, unit.id) && <p className="up-colonia" data-testid="unit-colonia"><Icon name="goal-colonia" size={14} />{translate(" Can found your Colonia Victrix")}{coloniaHere ? translate(" here") : ''} (+{factionGoalVp('Rome')} VP){coloniaHere ? '' : coloniaSiteKnown(view) === false ? translate(". No site known yet: it must be within {0} tiles of a rival's land.", String(COLONIA_REACH)) : translate(": gilt rings on the Settle lens mark the sites")}</p>}
         </div>
-        {status && <div className={`up-status ${broken ? 'bad' : pending ? 'pending' : exploring || unit.goto || standing ? 'standing' : ''}`}><Amounts text={status} />{broken && ' · won’t resolve'}</div>}
+        {status && <div className={`up-status ${broken ? 'bad' : pending ? 'pending' : exploring || unit.goto || standing ? 'standing' : ''}`}><Amounts text={status} />{broken && translate(" · won’t resolve")}</div>}
         {locked && <p className="up-status-why up-lock" data-testid="occupation-lock"><Icon name="mark-lock" size={14} className="ui-mark" /> {occupationLead(view, unit)}</p>}
         {locked && <p className="up-status-why up-lock-note" data-testid="occupation-lock-note">{occupationNote(view, unit)}</p>}
         {broken && <p className="up-status-why" data-testid="unit-order-error">{why}</p>}
-        {unit.unsupplied && <p className="up-status-why up-unsupplied" data-testid="unit-unsupplied"><Icon name="ui-alert" size={12} className="ui-mark" /> Idle: you are short of {unit.unsupplied}. It fights {UNSUPPLIED_STRENGTH_PERCENT}% weaker until supply returns.</p>}
-        {onRoad && <p className="up-status-why road" data-testid="open-road-note"><Icon name="building-yamrelaystation" size={14} /> The open road: {ownerName(view, roadOwner!)}’s Yam Relay Station lets every empire cross their land at Peace. If the Hall changes hands this land closes behind you.</p>}
-        {unit.military && unit.fortify > 0 && <Tip className="up-resting" content="Resting military units gain +3 defence per full turn without moving or fighting, up to +6. Movement or combat clears it.">Resting defence +{unit.fortify}</Tip>}
+        {unit.unsupplied && <p className="up-status-why up-unsupplied" data-testid="unit-unsupplied"><Icon name="ui-alert" size={12} className="ui-mark" />{translate(" Idle: you are short of ")}{unit.unsupplied}{translate(". It fights ")}{UNSUPPLIED_STRENGTH_PERCENT}{translate("% weaker until supply returns.")}</p>}
+        {onRoad && <p className="up-status-why road" data-testid="open-road-note"><Icon name="building-yamrelaystation" size={14} />{translate(" The open road: ")}{ownerName(view, roadOwner!)}{translate("’s Yam Relay Station lets every empire cross their land at Peace. If the Hall changes hands this land closes behind you.")}</p>}
+        {unit.military && unit.fortify > 0 && <Tip className="up-resting" content={translate("Resting military units gain +3 defence per full turn without moving or fighting, up to +6. Movement or combat clears it.")}>{translate("Resting defence +")}{unit.fortify}</Tip>}
       </div>
-      <div className="unit-panel-body" ref={scroll} tabIndex={overflow ? 0 : undefined} role="region" aria-label="Unit details and actions">
+      <div className="unit-panel-body" ref={scroll} tabIndex={overflow ? 0 : undefined} role="region" aria-label={translate("Unit details and actions")}>
       <div className="up-stats">
-        <Tip content={ignoresWounds(owner?.faction, unit.kind) ? 'Health. Sparta infantry ignore wound strength penalties.' : 'Health. Strength drops by 1 per 10 health lost.'} className="up-stat">
-          <span className="lbl">Health</span>
+        <Tip content={ignoresWounds(owner?.faction, unit.kind) ? translate("Health. Sparta infantry ignore wound strength penalties.") : translate("Health. Strength drops by 1 per 10 health lost.")} className="up-stat">
+          <span className="lbl">{translate("Health")}</span>
           <Bar value={unit.hp} max={100} color={healthColor(unit.hp / 100)} className="hp-bar" />
           <b>{unit.hp}</b>
         </Tip>
-        <Tip content={`Movement points per turn. Forest and hills cost 2; a unit can always take one step at full moves.${onRoadTile ? ` This unit stands on a road: ${unit.max_moves} moves, ${roadBonusText(view)} on a road. A unit that starts its turn on a road gets the bonus.` : ''}`} className="up-stat">
-          <span className="lbl"><RingMedallion icon="mark-move" tone="neutral" size={22} />Moves</span>
+        <Tip content={translate("Movement points per turn. Forest and hills cost 2; a unit can always take one step at full moves.{0}", String(onRoadTile ? ` This unit stands on a road: ${unit.max_moves} moves, ${roadBonusText(view)} on a road. A unit that starts its turn on a road gets the bonus.` : ''))} className="up-stat">
+          <span className="lbl"><RingMedallion icon="mark-move" tone="neutral" size={22} />{translate("Moves")}</span>
           <b>
             {unit.moves_left}/{unit.max_moves}
-            {onRoadTile && unit.moves_left > unit.max_moves && <span className="muted"> {roadBonusText(view).replace(' (Railways)', '')} road</span>}
+            {onRoadTile && unit.moves_left > unit.max_moves && <span className="muted"> {roadBonusText(view).replace(' (Railways)', '')}{translate(" road")}</span>}
           </b>
         </Tip>
         {unit.military && (
           <>
-            <Tip content={`Melee strength (attack and defence): ${unit.strength} for the unit${level ? `, promotion level ${level} +${strengthBonus(unit.strength, level)}` : ''}.${idleLoss ? ` No ${unit.unsupplied} supply: it fights ${UNSUPPLIED_STRENGTH_PERCENT}% weaker (−${idleLoss}) until supply returns.` : ''}`} className="up-stat">
-              <span className="lbl"><RingMedallion icon="unit-spearman" tone="neutral" size={22} />Strength</span>
+            <Tip content={translate("Melee strength (attack and defence): {0} for the unit{1}.{2}", String(unit.strength), String(level ? `, promotion level ${level} +${strengthBonus(unit.strength, level)}` : ''), String(idleLoss ? ` No ${unit.unsupplied} supply: it fights ${UNSUPPLIED_STRENGTH_PERCENT}% weaker (−${idleLoss}) until supply returns.` : ''))} className="up-stat">
+              <span className="lbl"><RingMedallion icon="unit-spearman" tone="neutral" size={22} />{translate("Strength")}</span>
               <b className={idleLoss ? 'bad' : undefined} data-testid={idleLoss ? 'unit-strength-idle' : undefined}>{idleLoss ? fullStrength - idleLoss : fullStrength}</b>
             </Tip>
-            {idleLoss > 0 && <div className="up-strength-was muted" data-testid="unit-strength-was">was {fullStrength}: no {unit.unsupplied}</div>}
+            {idleLoss > 0 && <div className="up-strength-was muted" data-testid="unit-strength-was">{translate("was ")}{fullStrength}{translate(": no ")}{unit.unsupplied}</div>}
           </>
         )}
         {mine && unit.sight != null && (
-          <Tip content={`How far this unit sees: ${unit.sight} tiles. Hills give +1 sight and see over Forest and Hills. Mountains still block.`} className="up-stat">
-            <span className="lbl"><RingMedallion icon="effect-insight" tone="neutral" size={22} />Sight</span>
+          <Tip content={translate("How far this unit sees: {0} tiles. Hills give +1 sight and see over Forest and Hills. Mountains still block.", String(unit.sight))} className="up-stat">
+            <span className="lbl"><RingMedallion icon="effect-insight" tone="neutral" size={22} />{translate("Sight")}</span>
             <b>{unit.sight}</b>
           </Tip>
         )}
         {unit.ranged > 0 && (
-          <Tip content={`Ranged strength, range ${unit.range}. Base ${unit.ranged}${level ? `, promotion level ${level} +${strengthBonus(unit.ranged, level)}` : ''}. Ranged attacks take no retaliation.`} className="up-stat">
-            <span className="lbl"><RingMedallion icon="unit-archer" tone="neutral" size={22} />Ranged</span>
+          <Tip content={translate("Ranged strength, range {0}. Base {1}{2}. Ranged attacks take no retaliation.", String(unit.range), String(unit.ranged), String(level ? `, promotion level ${level} +${strengthBonus(unit.ranged, level)}` : ''))} className="up-stat">
+            <span className="lbl"><RingMedallion icon="unit-archer" tone="neutral" size={22} />{translate("Ranged")}</span>
             <b>
               {unit.ranged + strengthBonus(unit.ranged, level)} <span className="muted">r{unit.range}</span>
             </b>
           </Tip>
         )}
-        {strengthKey && <Tip className="up-strength-key" content={`Units this unit can attack this turn carry a chip on the map. A rising triangle shows how much stronger they are in that fight, a falling one how much weaker. ${barbarianStrengthKey ? "Barbarian chips use neutral ink because they don't attack the Celts. " : ''}It counts class, promotion and wounds, but not terrain or fortifying (the attack forecast has those).`}>
-          <span data-testid="strength-key">Map: <b className={onlyBarbarianStrength ? undefined : 'bad'}>▲</b> stronger · <b className={onlyBarbarianStrength ? undefined : 'good'}>▼</b> weaker{barbarianStrengthKey && ' · barbarians don\'t attack you'}</span>
+        {strengthKey && <Tip className="up-strength-key" content={translate("Units this unit can attack this turn carry a chip on the map. A rising triangle shows how much stronger they are in that fight, a falling one how much weaker. {0}It counts class, promotion and wounds, but not terrain or fortifying (the attack forecast has those).", String(barbarianStrengthKey ? "Barbarian chips use neutral ink because they don't attack the Celts. " : ''))}>
+          <span data-testid="strength-key">{translate("Map: ")}<b className={onlyBarbarianStrength ? undefined : 'bad'}>▲</b>{translate(" stronger · ")}<b className={onlyBarbarianStrength ? undefined : 'good'}>▼</b>{translate(" weaker")}{barbarianStrengthKey && translate(" · barbarians don't attack you")}</span>
         </Tip>}
       </div>
       {mine && !over && (
@@ -255,33 +256,33 @@ export function UnitPanel({ unit, view, peek = false }: { unit: UnitView; view: 
           {canFound && (
             <Action label={foundLabel} hotkey="B" primary={coloniaHere || (leads && roleAction)} active={pending?.type === 'FoundCity'} onClick={foundCitySelected}
               disabled={!!foundBlocked} reason={foundBlocked ?? undefined}
-              tip={coloniaHere ? `${COLONIA_SITE_LEAD} This veteran is used up.` : unit.kind === 'Settler' ? `Found a city here, on land you or nobody owns. Cities need ${minCityGap(owner?.faction ?? 'Athens')} tiles between them.` : `Found a city here and consume this level-${unit.level} veteran. Combat resolves first: if this unit is wounded or killed, the city does not appear, and a surviving unit stays. A Legionary starts the city at population 2.`} />
+              tip={coloniaHere ? translate("{0} This veteran is used up.", String(COLONIA_SITE_LEAD)) : unit.kind === 'Settler' ? translate("Found a city here, on land you or nobody owns. Cities need {0} tiles between them.", String(minCityGap(owner?.faction ?? 'Athens'))) : translate("Found a city here and consume this level-{0} veteran. Combat resolves first: if this unit is wounded or killed, the city does not appear, and a surviving unit stays. A Legionary starts the city at population 2.", String(unit.level))} />
           )}
           {canFound && cityUpkeepForecast(view) && <div className="prod-upkeep paid" data-testid="found-city-upkeep"><Amounts text={cityUpkeepForecast(view)!} /></div>}
-          {movePrimary && !locked && <Action label={mode === 'move' ? 'Cancel targeting' : unit.military && attacksInMelee(unit.kind) ? 'Move or attack' : 'Move'} primary={leads && !coloniaHere}
+          {movePrimary && !locked && <Action label={mode === 'move' ? translate("Cancel targeting") : unit.military && attacksInMelee(unit.kind) ? translate("Move or attack") : translate("Move")} primary={leads && !coloniaHere}
             onClick={toggleMoveSelected} active={mode === 'move'} hotkey={mode === 'move' ? 'Esc' : undefined} 
-            tip="Choose a tile on the map. Your route and combat forecast appear before you click. Esc cancels targeting. You can also right-click a destination, or drag from the unit to plot a path." />}
+            tip={translate("Choose a tile on the map. Your route and combat forecast appear before you click. Esc cancels targeting. You can also right-click a destination, or drag from the unit to plot a path.")} />}
           {unit.kind !== 'Scout' && exploreAction}
           {unit.ranged > 0 && (
-            <Action label="Ranged Attack" disabled={closed} reason={closed ? "Leave closed foreign territory before attacking" : undefined} hotkey="R" active={mode === 'ranged' || pending?.type === 'RangedAttack'} onClick={toggleRangedMode} tip={bow ? `Shoot a target ${unit.range === 1 ? 'next to' : `within ${unit.range} tiles of`} this ${fromLabel}, from where it stands: no return fire, and it never moves. A shot cannot take a city. Right-click the target instead to charge it. One order a turn.` : `Pick a target within ${unit.range} tiles. Only if the unit doesn't move this turn.`} />
+            <Action label={translate("Ranged Attack")} disabled={closed} reason={closed ? translate("Leave closed foreign territory before attacking") : undefined} hotkey="R" active={mode === 'ranged' || pending?.type === 'RangedAttack'} onClick={toggleRangedMode} tip={bow ? translate("Shoot a target {0} this {1}, from where it stands: no return fire, and it never moves. A shot cannot take a city. Right-click the target instead to charge it. One order a turn.", String(unit.range === 1 ? 'next to' : `within ${unit.range} tiles of`), String(fromLabel)) : translate("Pick a target within {0} tiles. Only if the unit doesn't move this turn.", String(unit.range))} />
           )}
           {unit.ranged > 0 && view.cities.some((c) => c.owner === view.me && c.pos.q === unit.pos.q && c.pos.r === unit.pos.r) && (
-            <Action label={standing === 'AutoFire' ? 'Stop auto-fire' : 'Auto-fire from city'} icon="mark-autofire" hotkey="V"
+            <Action label={standing === 'AutoFire' ? translate("Stop auto-fire") : translate("Auto-fire from city")} icon="mark-autofire" hotkey="V"
               active={standing === 'AutoFire' || pending?.type === 'SetAutoFire' && pending.enabled}
               onClick={toggleAutoFireSelected}
-              tip={`Hold this city and shoot the best enemy in range each turn.${barbariansSpareMe(view) ? ' It never shoots barbarians, because they don\'t attack you.' : ''} It never moves, declares War or spends Gold. Move the unit or turn this off to take control; a shot you order sets this turn’s target.`} />
+              tip={translate("Hold this city and shoot the best enemy in range each turn.{0} It never moves, declares War or spends Gold. Move the unit or turn this off to take control; a shot you order sets this turn’s target.", String(barbariansSpareMe(view) ? ' It never shoots barbarians, because they don\'t attack you.' : ''))} />
           )}
           {/* The idle orders sit right under the unit's own actions, above Improve, so a 600 px window shows them without scrolling. Fortify for military units, Wait for civilians, and Skip. */}
           <div className="unit-orders">
             <div className={`act-pair${healOffered ? ' has-heal' : ''}`}>
-              {!locked && <Action label={unit.military && unit.kind !== 'Scout' ? 'Fortify' : 'Wait'} icon={unit.military && unit.kind !== 'Scout' ? 'fortify' : 'mark-sleep'} hotkey="F" active={standing === 'Sleep'} onClick={sleepSelected}
-                tip={`Stay here${unit.military && unit.kind !== 'Scout' ? ', healing and fortifying' : ', healing and resting'}, until you give another order or an enemy military unit newly comes into sight within this unit's movement range. Enemies already that close when you choose this order do not wake it again.${closed ? ' No fortification or healing in closed foreign territory.' : ''}${unit.ranged > 0 ? ' A unit that is waiting does not fire.' : ''}`} />}
-              {healOffered && <Action label="Heal" icon="mark-heal" hotkey="H" active={standing === 'Heal'} onClick={healSelected} disabled={!!healBlocked && standing !== 'Heal'} describedBy={healBlocked ? healReasonId : undefined}
+              {!locked && <Action label={unit.military && unit.kind !== 'Scout' ? translate("Fortify") : translate("Wait")} icon={unit.military && unit.kind !== 'Scout' ? 'fortify' : 'mark-sleep'} hotkey="F" active={standing === 'Sleep'} onClick={sleepSelected}
+                tip={translate("Stay here{0}, until you give another order or an enemy military unit newly comes into sight within this unit's movement range. Enemies already that close when you choose this order do not wake it again.{1}{2}", String(unit.military && unit.kind !== 'Scout' ? ', healing and fortifying' : ', healing and resting'), String(closed ? ' No fortification or healing in closed foreign territory.' : ''), String(unit.ranged > 0 ? ' A unit that is waiting does not fire.' : ''))} />}
+              {healOffered && <Action label={translate("Heal")} icon="mark-heal" hotkey="H" active={standing === 'Heal'} onClick={healSelected} disabled={!!healBlocked && standing !== 'Heal'} describedBy={healBlocked ? healReasonId : undefined}
                 tip={<>
-                  <p>Rests until at full health, then asks for orders again. {healForecastText ?? 'It heals nothing where it stands.'}</p>
-                  <p>It fortifies as it rests and wakes early if an enemy military unit newly comes into sight within its movement range. Any new order replaces it.</p>
+                  <p>{translate("Rests until at full health, then asks for orders again. ")}{healForecastText ?? 'It heals nothing where it stands.'}</p>
+                  <p>{translate("It fortifies as it rests and wakes early if an enemy military unit newly comes into sight within its movement range. Any new order replaces it.")}</p>
                 </>} />}
-              {!locked && <Action label="Skip this turn" icon="mark-skip" hotkey="Space" active={pending?.type === 'SkipUnit'} onClick={skipSelected} tip="Do nothing this turn. Cancels Fortify, Wait or Heal, or a destination, and the unit asks for orders again next turn." />}
+              {!locked && <Action label={translate("Skip this turn")} icon="mark-skip" hotkey="Space" active={pending?.type === 'SkipUnit'} onClick={skipSelected} tip={translate("Do nothing this turn. Cancels Fortify, Wait or Heal, or a destination, and the unit asks for orders again next turn.")} />}
             </div>
             {healOffered && healBlocked && standing !== 'Heal' && <p className="act-reason" id={healReasonId} data-testid="heal-blocked">{healBlocked}</p>}
           </div>
@@ -289,8 +290,8 @@ export function UnitPanel({ unit, view, peek = false }: { unit: UnitView; view: 
           {veteran && <RetireAction unit={unit} view={view} retiring={retiring} blocker={veteran.blocker} />}
           <div className="unit-dismiss">
             {asking ? <HeirDisbandConfirm unit={unit} view={view} /> : locked ? null :
-            <Action label="Disband" onClick={disbandSelected} danger active={pending?.type === 'DisbandUnit'} tip={unit.kind === 'HeirToTheThrone' ? 'Remove the Heir permanently. You forfeit his 2 VP, and Byzantium can train a new one.' : 'Remove this unit permanently (saves upkeep).'} quiet />}
-            {pending && <Action label="Cancel order" hotkey="⌫" onClick={cancelSelected} quiet tip="Clear this unit's pending order." />}
+            <Action label={translate("Disband")} onClick={disbandSelected} danger active={pending?.type === 'DisbandUnit'} tip={unit.kind === 'HeirToTheThrone' ? translate("Remove the Heir permanently. You forfeit his 2 VP, and Byzantium can train a new one.") : translate("Remove this unit permanently (saves upkeep).")} quiet />}
+            {pending && <Action label={translate("Cancel order")} hotkey="⌫" onClick={cancelSelected} quiet tip={translate("Clear this unit's pending order.")} />}
           </div>
         </div>
       )}
@@ -299,20 +300,19 @@ export function UnitPanel({ unit, view, peek = false }: { unit: UnitView; view: 
         {unit.kind === 'HeirToTheThrone' && <HeirNote unit={unit} view={view} />}
         {(unit.siege || builtInSiege(unit.kind as UnitKind)) && <div className="hint" data-testid="siege-note">{siegeNote(view, unit)}</div>}
         {firesIndirect(unit.kind) && <div className="hint">{ARTILLERY_HEADLINE}</div>}
-        {closed && <p className="hint warn">Closed foreign territory: no attacks, healing or fortification. Every move must bring this unit closer to an exit.</p>}
-        {mine && !closed && unit.resting_heal && unit.hp < 100 && <Tip as="div" className="hint" content={<BreakdownTable b={unit.resting_heal} title="Resting healing" unit="health" />}>Rest here: heal up to {Math.min(unit.resting_heal.total, 100 - unit.hp)} health this turn if you neither move nor fight.</Tip>}
+        {closed && <p className="hint warn">{translate("Closed foreign territory: no attacks, healing or fortification. Every move must bring this unit closer to an exit.")}</p>}
+        {mine && !closed && unit.resting_heal && unit.hp < 100 && <Tip as="div" className="hint" content={<BreakdownTable b={unit.resting_heal} title={translate("Resting healing")} unit="health" />}>{translate("Rest here: heal up to ")}{Math.min(unit.resting_heal.total, 100 - unit.hp)}{translate(" health this turn if you neither move nor fight.")}</Tip>}
         {siegeCityBonus(unit.kind) > 0 && <div className="hint">{siegeCityHint(siegeCityBonus(unit.kind))}</div>}
-        {mode === 'ranged' && <div className="hint warn">Choose a target within range <span className="mouse-only">· Esc to cancel</span><button className="link touch-only" onClick={toggleRangedMode}>Cancel targeting</button></div>}
+        {mode === 'ranged' && <div className="hint warn">{translate("Choose a target within range ")}<span className="mouse-only">{translate("· Esc to cancel")}</span><button className="link touch-only" onClick={toggleRangedMode}>{translate("Cancel targeting")}</button></div>}
         {teammate && (
-          <div className="hint">
-            Commanded by {owner?.name}.{' '}
+          <div className="hint">{translate("Commanded by ")}{owner?.name}.{' '}
           </div>
         )}
         {!mine && !teammate && <div className="hint">{stats.blurb}</div>}
       </div>
 
       </div>
-      {overflow && <div className="unit-scroll-hint">Scroll for more unit actions and details ↕</div>}
+      {overflow && <div className="unit-scroll-hint">{translate("Scroll for more unit actions and details ↕")}</div>}
     </div>
   );
 }
@@ -326,14 +326,14 @@ function RetireAction({ unit, view, retiring, blocker }: { unit: UnitView; view:
   const goal = FACTION_GOAL.Sparta, vp = factionGoalVp('Sparta');
   const agoge = view.cities.find((c) => r.shrines.includes(c.id));
   const reason = blocker && (agoge
-    ? <>{blocker.split(':')[0]}. The map marks the cities where he can retire. <button className="link" onClick={() => jumpTo(agoge.pos)}>Show on map</button></>
+    ? <>{blocker.split(':')[0]}{translate(". The map marks the cities where he can retire. ")}<button className="link" onClick={() => jumpTo(agoge.pos)}>{translate("Show on map")}</button></>
     : 'Build an Agoge first: veterans retire in a city that has one.');
   return <Action label={goal.unitAction ?? 'Retire this veteran'} active={retiring} disabled={!!blocker && !retiring} reason={retiring ? undefined : reason ?? undefined}
     onClick={() => (retiring ? editOrders((o) => clearRetire(o, unit.id)) : set({ goalDialog: 'RetireVeteran', goalDialogUnit: unit.id }))}
-    summary={retiring ? 'Ordered: he leaves the army when the turn ends. Click to cancel.' : blocker ? undefined : `${r.retired + 1} of ${r.target} toward ${goal.name} (+${vp} VP when the last is retired).`}
+    summary={retiring ? translate("Ordered: he leaves the army when the turn ends. Click to cancel.") : blocker ? undefined : translate("{0} of {1} toward {2} (+{3} VP when the last is retired).", String(r.retired + 1), String(r.target), String(goal.name), String(vp))}
     tip={<>
-      <p>{goal.name}: retire {r.target} veterans (promotion level {r.level} or higher) in a city with an Agoge. Each leaves your army for good; the {vp} VP is kept once the last is retired.</p>
-      <p>{r.retired} of {r.target} retired so far.</p>
+      <p>{goal.name}{translate(": retire ")}{r.target}{translate(" veterans (promotion level ")}{r.level}{translate(" or higher) in a city with an Agoge. Each leaves your army for good; the ")}{vp}{translate(" VP is kept once the last is retired.")}</p>
+      <p>{r.retired}{translate(" of ")}{r.target}{translate(" retired so far.")}</p>
     </>} />;
 }
 
@@ -350,7 +350,7 @@ export function PromotionLine({ unit, faction, inline = false }: { unit: Pick<Un
   const topRank = isTopRank(faction, level);
   const name = topRank && faction === 'Sparta' ? 'Spartan Veteran' : topRank ? 'Veteran' : level ? `Level ${level} · +${level * STRENGTH_PERCENT}%` : 'Not promoted';
   const detail = topRank ? `Level ${level} · +${level * STRENGTH_PERCENT}%` : own ? next !== null ? `${unit.xp}/${next} XP` : `${unit.xp} XP · max level` : '';
-  const tip = <><p>{level ? `Promotion level ${level}: +${level * STRENGTH_PERCENT}% strength.` : 'Not promoted yet.'} {progress}</p><p>{rule}</p></>;
+  const tip = <><p>{level ? translate("Promotion level {0}: +{1}% strength.", String(level), String(level * STRENGTH_PERCENT)) : translate("Not promoted yet.")} {progress}</p><p>{rule}</p></>;
   if (inline) return <Tip as="span" className="up-rank-inline" content={tip}>{name}{detail && ` · ${detail}`}</Tip>;
   return (
     <Tip className={`up-rank${topRank ? ' elite' : ''}`} content={tip}>
@@ -367,11 +367,11 @@ export function PromotionLine({ unit, faction, inline = false }: { unit: Pick<Un
 function ClassTip({ kind, bow = false }: { kind: UnitKind; bow?: boolean }) {
   const class_ = unitClass(kind)!;
   // The triangle ends at the World War era (core `combat::TRIANGLE_END_ERA_TIER`): a Tank, Infantry or Combat Drone has no class bonus, so its tip says only that.
-  if (unitEraTier(kind) >= RULES.triangleEndsAtEraTier) return <p><b>{CLASS_NAME[class_]}.</b> No class bonuses from the World War era: it differs by strength, cost and moves.</p>;
+  if (unitEraTier(kind) >= RULES.triangleEndsAtEraTier) return <p><b>{CLASS_NAME[class_]}.</b>{translate(" No class bonuses from the World War era: it differs by strength, cost and moves.")}</p>;
   return <>
     <p><b>{CLASS_NAME[class_]}.</b> {CLASS_NOTE[class_]}</p>
-    {bow && <p>When it shoots it fights as a ranged unit: neither the melee line nor a mounted target gets a bonus against its arrows. When it charges it fights as mounted.</p>}
-    <p>The triangle: the melee line beats mounted, ranged beats the melee line, mounted beats ranged in a charge. Siege supports.</p>
+    {bow && <p>{translate("When it shoots it fights as a ranged unit: neither the melee line nor a mounted target gets a bonus against its arrows. When it charges it fights as mounted.")}</p>}
+    <p>{translate("The triangle: the melee line beats mounted, ranged beats the melee line, mounted beats ranged in a charge. Siege supports.")}</p>
   </>;
 }
 

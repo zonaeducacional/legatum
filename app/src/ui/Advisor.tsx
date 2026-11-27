@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useCelebration } from '../celebrate/MomentLane';
@@ -16,40 +17,45 @@ import './Advisor.css';
 /** Look up mounted controls afresh: a panel can open or move without changing the suggestion. */
 export function targetElement(target: Exclude<NonNullable<AdvisorTarget>, { kind: 'tile' }>): HTMLElement | null {
   const first = (...selectors: string[]) => selectors.map((s) => document.querySelector<HTMLElement>(s)).find((e) => e && e.getClientRects().length && !e.closest('[hidden]')) ?? null;
-  const action = (label: RegExp) => [...document.querySelectorAll<HTMLElement>('.unit-panel button, .phone-primary-actions button')]
-    .find((e) => label.test(e.getAttribute('aria-label') ?? e.textContent?.trim() ?? '') && e.getClientRects().length) ?? null;
+  const action = (label: RegExp, ...localized: string[]) => [...document.querySelectorAll<HTMLElement>('.unit-panel button, .phone-primary-actions button')]
+    .find((e) => {
+      const text = e.getAttribute('aria-label') ?? e.textContent?.trim() ?? '';
+      return (label.test(text) || localized.some((name) => text.startsWith(translate(name)))) && e.getClientRects().length;
+    }) ?? null;
   switch (target.name) {
     case 'research': return first('.topbar .research-chip');
     case 'turn': return target.value === 'end'
       ? first('.seatbar .cta', '.phone-turn-dock button:last-of-type')
-      : first('.seatbar .cta', '.phone-turn-dock button[aria-label^="Next decision"]');
+      : first('.seatbar .cta', '.phone-turn-dock button[data-next-decision]');
     // The rivals table, not the whole panel: the panel's centre can sit under the turn button.
     case 'race': return first('.game .panel.vp .rivals', '.phone-vp-strip');
     // Phones have no persistent Diplomacy control; the lesson stays readable without a ring.
     case 'diplomacy': return first('.game .panel.vp .rivals-foot button', '.game .panel.vp .rivals button.rv-row');
-    case 'found': return action(/^Found City/i);
-    case 'fortify': return action(/^(Fortify|Wait)/i);
-    case 'skip': return action(/^Skip/i);
-    case 'explore': return action(/^Auto-explore/i);
-    case 'ranged': return action(/^Ranged attack/i);
+    case 'found': return action(/^Found City/i, 'Found City');
+    case 'fortify': return action(/^(Fortify|Wait)/i, 'Fortify', 'Wait');
+    case 'skip': return action(/^Skip/i, 'Skip');
+    case 'explore': return action(/^Auto-explore/i, 'Auto-explore');
+    case 'ranged': return action(/^Ranged attack/i, 'Ranged Attack');
     case 'build': {
       const card = [...document.querySelectorAll<HTMLElement>('.city-panel .production-choice')].find((e) => e.dataset.item === target.value);
       // An older unit folded under "Also: ..." is reached by opening that list first.
       const folded = card?.closest<HTMLDetailsElement>('details.unit-line');
       return folded && !folded.open ? folded.querySelector<HTMLElement>('summary') : card?.querySelector<HTMLElement>('button.prod') ?? null;
     }
-    case 'buyTile': return [...document.querySelectorAll<HTMLElement>('.city-panel button')].find((e) => /^Buy a tile/.test(e.textContent?.trim() ?? '') && e.getClientRects().length) ?? null;
+    case 'buyTile': return first('.city-panel button.city-borders-button')
+      ?? [...document.querySelectorAll<HTMLElement>('.city-panel button')].find((button) =>
+        button.textContent?.trim().startsWith(translate('Buy a tile')) && button.getClientRects().length) ?? null;
     case 'buyCity': return first('[data-testid="buy-city-offer"]');
-    case 'closeResearch': return first('dialog.tech-modal[open] button[aria-label="Close research"]');
+    case 'closeResearch': return first('dialog.tech-modal[open] .research-head-actions > button');
     case 'researchQueue': return first('dialog.tech-modal[open] .research-queue');
     case 'queueTech': {
       const modal = document.querySelector<HTMLElement>('dialog.tech-modal[open]');
       const visible = (el: HTMLElement) => !!el.getClientRects().length && !el.closest('[hidden]');
       const card = [...(modal?.querySelectorAll<HTMLElement>('.era-card') ?? [])].find((el) => el.dataset.tech === target.value && visible(el));
-      const cardButton = card && [...card.querySelectorAll<HTMLElement>('button')].find((el) => el.dataset.testid === 'queue-add' || el.textContent?.trim().startsWith('+ Queue'));
+      const cardButton = card && [...card.querySelectorAll<HTMLElement>('button')].find((el) => el.dataset.testid === 'queue-add' || el.textContent?.trim().startsWith(translate('+ Queue')));
       if (cardButton) return cardButton;
       const node = [...(modal?.querySelectorAll<HTMLElement>('.tree-node') ?? [])].find((el) => el.dataset.tech === target.value && visible(el));
-      const nodeButton = node && [...node.querySelectorAll<HTMLElement>('button')].find((el) => el.textContent?.trim().startsWith('+ Queue'));
+      const nodeButton = node && [...node.querySelectorAll<HTMLElement>('button')].find((el) => el.textContent?.trim().startsWith(translate('+ Queue')));
       if (nodeButton) return nodeButton;
       if (node && window.matchMedia?.('(pointer: coarse)').matches) return first('dialog.tech-modal[open] [data-testid="research-view-era"]');
       return node ?? null;
@@ -176,7 +182,7 @@ export function Advisor() {
   }, [view, enabled]);
   const hidden = paused || blockingOverlay || guideOpen || holding || !!celebration || !enabled || !view || view.finished;
   const turnLabel = document.querySelector<HTMLElement>('.seatbar .cta-label')?.textContent?.trim()
-    ?? document.querySelector<HTMLElement>('.phone-turn-dock button[aria-label^="Next decision"]')?.textContent?.trim() ?? undefined;
+    ?? document.querySelector<HTMLElement>('.phone-turn-dock button[data-next-decision]')?.textContent?.trim() ?? undefined;
   // Nothing to plan while the card is hidden (a takeover, the Guide, a paused game): the plan runs the engine.
   const advice = view && !hidden ? advisorSuggestion({ view, orders: orders[seat] ?? [], errors: errors[seat], selection,
     humans: humans.length, remote: client?.kind === 'remote', touch, techOpen, mode, turnLabel, placingTile, local: useGame.getState(),
@@ -275,24 +281,24 @@ export function Advisor() {
     <AdvisorRing target={modal && !(step?.target?.kind === 'control' && modal.contains(targetElement(step.target))) ? null : step?.target ?? null} still={!animationsOn} />
     <aside ref={card} className={`advisor-card${welcome ? ' welcome' : ''}${modal ? ' in-dialog' : ''}`}
       style={modal && dialogRect ? { left: dialogRect.left, bottom: innerHeight - dialogRect.bottom, width: dialogRect.width } : cardTop !== null || cardLeft !== null ? { ...(cardTop !== null ? { top: cardTop, bottom: 'auto' } : {}), ...(cardLeft !== null ? { left: cardLeft } : {}) } : undefined}
-      data-overlay-slot="story-hint" data-testid="advisor" data-advisor-id={suggestion.id} aria-label="Advisor" onKeyDown={(e) => e.stopPropagation()}>
+      data-overlay-slot="story-hint" data-testid="advisor" data-advisor-id={suggestion.id} aria-label={translate("Advisor")} onKeyDown={(e) => e.stopPropagation()}>
       {modal && seal}
       <div className="advisor-copy" role="status" aria-live="polite" aria-atomic="true">
         <h3>{seal}<span>{suggestion.title}</span></h3>
         <p>{suggestion.why}</p>
       </div>
-      {step && <div className="advisor-step">{suggestion.steps.length > 1 && <span className="advisor-count">Step {suggestion.current + 1} of {suggestion.steps.length}</span>}
+      {step && <div className="advisor-step">{suggestion.steps.length > 1 && <span className="advisor-count">{translate("Step ")}{suggestion.current + 1}{translate(" of ")}{suggestion.steps.length}</span>}
         <strong>{step.instruction}</strong>{step.key && <Kbd>{step.key}</Kbd>}{modal && <span className="advisor-dialog-why">{suggestion.why}</span>}
       </div>}
       <div className="advisor-actions">
-        {welcome ? <button className="btn primary" onClick={() => markSeen('welcome')}>Continue {!touch && <Kbd>Return</Kbd>}</button>
+        {welcome ? <button className="btn primary" onClick={() => markSeen('welcome')}>{translate("Continue ")}{!touch && <Kbd>{translate("Return")}</Kbd>}</button>
           : suggestion.tip ? (suggestion.steps.some((st) => st.target)
               // A ring is the call to action; dismissing it stays a quiet link.
-              ? <button className="advisor-link" onClick={() => skip(suggestion.id, view!.turn)}>Not now</button>
-              : <button className="btn primary" onClick={() => skip(suggestion.id, view!.turn)}>Got it</button>)
-            : lesson ? <button className="btn primary" onClick={() => markSeen(suggestion.id)}>Got it</button>
-            : <button className="advisor-link" onClick={() => skip(suggestion.id, view!.turn)}>Not now</button>}
-        <button className="advisor-link" onClick={() => setEnabled(false)}>Turn off</button>
+              ? <button className="advisor-link" onClick={() => skip(suggestion.id, view!.turn)}>{translate("Not now")}</button>
+              : <button className="btn primary" onClick={() => skip(suggestion.id, view!.turn)}>{translate("Got it")}</button>)
+            : lesson ? <button className="btn primary" onClick={() => markSeen(suggestion.id)}>{translate("Got it")}</button>
+            : <button className="advisor-link" onClick={() => skip(suggestion.id, view!.turn)}>{translate("Not now")}</button>}
+        <button className="advisor-link" onClick={() => setEnabled(false)}>{translate("Turn off")}</button>
       </div>
     </aside>
   </>;
@@ -305,9 +311,9 @@ export function AdvisorSettings() {
   const [reset, setReset] = useState(false);
   useEffect(() => { if (!reset) return; const t = window.setTimeout(() => setReset(false), 2500); return () => window.clearTimeout(t); }, [reset]);
   return <div className="hint-settings" onKeyDown={(e) => { if (e.key !== 'Escape') e.stopPropagation(); }}>
-    <label><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />Show the advisor</label>
-    <div className="hint-settings-foot"><span>On by default. Steps you already know, like moving a unit, stop showing after a few turns.</span>
-      {practised ? <button onClick={() => { resetPractice(); setReset(true); }}>Show every step again</button>
-        : reset && <span role="status">Every step will show again.</span>}</div>
+    <label><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />{translate("Show the advisor")}</label>
+    <div className="hint-settings-foot"><span>{translate("On by default. Steps you already know, like moving a unit, stop showing after a few turns.")}</span>
+      {practised ? <button onClick={() => { resetPractice(); setReset(true); }}>{translate("Show every step again")}</button>
+        : reset && <span role="status">{translate("Every step will show again.")}</span>}</div>
   </div>;
 }

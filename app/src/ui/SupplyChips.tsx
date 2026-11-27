@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // Every revealed strategic supply has its own top-bar chip and breakdown.
 // The tooltip is the whole sum (pillar 5): which deposits supply it, what needs it, what builds in
 // progress hold, what is idle (each with Show on map) and what is spare or short. A shortage shows an alert mark and the idle count,
@@ -87,38 +88,37 @@ export interface MissingNote { users: string; holders: string; target: Hex | nul
 export function SupplyTip({ s, idleEntries: entries, view, missing, era }: { s: SupplyView; idleEntries?: IdleEntry[]; view?: Pick<PlayerView, 'cities' | 'players' | 'me'>; missing?: MissingNote; era?: number }) {
   const faction = view?.players.find((p) => p.id === view.me)?.faction;
   const name = RESOURCE_INFO[s.resource].name;
-  if (!s.revealed) return <div className="bd supply-tip supply-reveal-tip"><div className="bd-title">{revealHint(s.resource)}</div><div className="bd-note supply-users">Used for this era: {resourceUsersThisEra(s.resource, era ?? 0, faction)}.</div></div>;
+  if (!s.revealed) return <div className="bd supply-tip supply-reveal-tip"><div className="bd-title">{revealHint(s.resource)}</div><div className="bd-note supply-users">{translate("Used for this era: ")}{resourceUsersThisEra(s.resource, era ?? 0, faction)}.</div></div>;
   const idle = s.idle ?? [];
   const held = s.held ?? [];
   const list = entries ?? idle.map((label) => ({ label, hex: null }));
   return <div className="bd supply-tip">
     {missing
       ? <>
-        <div className="bd-title supply-missing-title"><Icon name="ui-alert" size={12} className="ui-mark" /> Missing {name}</div>
+        <div className="bd-title supply-missing-title"><Icon name="ui-alert" size={12} className="ui-mark" />{translate(" Missing ")}{name}</div>
         <div className="bd-note supply-short-note supply-missing-note">{missing.users} <span className="supply-holders">{missing.holders}</span>
-          {missing.target && <> <button type="button" className="link supply-show-map" onClick={() => useGame.getState().jumpTo(missing.target!, true)}>Show on map</button></>}
+          {missing.target && <> <button type="button" className="link supply-show-map" onClick={() => useGame.getState().jumpTo(missing.target!, true)}>{translate("Show on map")}</button></>}
         </div>
       </>
-      : <div className="bd-title"><Amounts text={`${supplyAtWork(s)} of ${s.supplied.total} ${name}`} /> at work{idle.length > 0 && `, ${idle.length} idle`}</div>}
-    <div className="bd-note supply-users">Used for{era !== undefined ? ' this era' : ''}: {era === undefined ? resourceUsers(s.resource, faction) ?? 'buildings and units' : resourceUsersThisEra(s.resource, era, faction)}.</div>
+      : <div className="bd-title"><Amounts text={translate("{0} of {1} {2}", String(supplyAtWork(s)), String(s.supplied.total), String(name))} />{translate(" at work")}{idle.length > 0 && translate(", {0} idle", String(idle.length))}</div>}
+    <div className="bd-note supply-users">{translate("Used for")}{era !== undefined ? translate(" this era") : ''}: {era === undefined ? resourceUsers(s.resource, faction) ?? translate("buildings and units") : resourceUsersThisEra(s.resource, era, faction)}.</div>
     {idle.length > 0 && <div className="bd-note supply-short-note">
-      <Icon name="ui-alert" size={12} className="ui-mark" /> Short of {name}: {idleCountText(idle.length)}. An idle building yields nothing and an idle unit fights {UNSUPPLIED_STRENGTH_PERCENT}% weaker until supply returns. The newest go idle first.
-    </div>}
+      <Icon name="ui-alert" size={12} className="ui-mark" />{translate(" Short of ")}{name}: {idleCountText(idle.length)}{translate(". An idle building yields nothing and an idle unit fights ")}{UNSUPPLIED_STRENGTH_PERCENT}{translate("% weaker until supply returns. The newest go idle first.")}</div>}
     {s.supplied.parts.length > 0
-      ? <BreakdownTable b={depositRows(s, view, faction)} title={`${name} supplied`} plain signedLabels={[GERMANY_DOUBLE_ROW]} />
-      : <div className="bd-note">No {name} deposit inside your borders yet. <Amounts text={fixClause(s.resource, false, faction)} /></div>}
-    {s.used.parts.length > 0 && <BreakdownTable b={s.used} title={`${name} needed`} plain />}
-    {held.length > 0 && <div className="bd-row supply-held"><span>{held.map((label, i) => <span key={`${label}-${i}`}>{i > 0 ? ', ' : ''}1 held for the {label}</span>)}</span><span>{held.length}</span></div>}
+      ? <BreakdownTable b={depositRows(s, view, faction)} title={translate("{0} supplied", String(name))} plain signedLabels={[GERMANY_DOUBLE_ROW]} />
+      : <div className="bd-note">{translate("No ")}{name}{translate(" deposit inside your borders yet. ")}<Amounts text={fixClause(s.resource, false, faction)} /></div>}
+    {s.used.parts.length > 0 && <BreakdownTable b={s.used} title={translate("{0} needed", String(name))} plain />}
+    {held.length > 0 && <div className="bd-row supply-held"><span>{held.map((label, i) => <span key={`${label}-${i}`}>{i > 0 ? ', ' : ''}{translate("1 held for the ")}{label}</span>)}</span><span>{held.length}</span></div>}
     {list.length > 0 && <div className="bd-note neg supply-idle-list">
-      <div>Idle, newest first:</div>
+      <div>{translate("Idle, newest first:")}</div>
       <ul>{list.map((e, i) => <li key={`${e.label}-${i}`}>
         <span>{e.label}</span>
-        {e.hex && <button type="button" className="link supply-show-map" onClick={() => useGame.getState().jumpTo(e.hex!, true)}>Show on map</button>}
+        {e.hex && <button type="button" className="link supply-show-map" onClick={() => useGame.getState().jumpTo(e.hex!, true)}>{translate("Show on map")}</button>}
       </li>)}</ul>
     </div>}
-    {idle.length > 0 && <div className="bd-row neg supply-totals"><span>Needs {s.used.total}, supplies {s.supplied.total}</span><b>Short by {idle.length}</b></div>}
+    {idle.length > 0 && <div className="bd-row neg supply-totals"><span>{translate("Needs ")}{s.used.total}{translate(", supplies ")}{s.supplied.total}</span><b>{translate("Short by ")}{idle.length}</b></div>}
     <div className="bd-row bd-total"><span>Spare</span><span>{Math.max(0, s.spare)}</span></div>
-    <div className="bd-note"><Amounts text={`${supplyRuleText(s.resource, faction)} Each building or unit that needs ${name} uses 1 while it exists.`} /> Supply is counted at the end of every turn.</div>
+    <div className="bd-note"><Amounts text={translate("{0} Each building or unit that needs {1} uses 1 while it exists.", String(supplyRuleText(s.resource, faction)), String(name))} />{translate(" Supply is counted at the end of every turn.")}</div>
   </div>;
 }
 
@@ -171,7 +171,7 @@ export function SupplyChips({ view }: { view: PlayerView }) {
       if (!s.revealed) return <Tip key={s.resource} content={<SupplyTip s={s} view={view} era={view.research.era} />}
         className={`stat supply-stat supply-${s.resource.toLowerCase()} supply-era supply-unrevealed`}>
         <SupplyIcon resource={s.resource} size={24} />
-        <span className="supply-reveal-label"><span>{name}: revealed by</span><span> {RESOURCE_INFO[s.resource].revealedBy ? TECH_NAME[RESOURCE_INFO[s.resource].revealedBy!] : 'research'}</span></span>
+        <span className="supply-reveal-label"><span>{name}{translate(": revealed by")}</span><span> {RESOURCE_INFO[s.resource].revealedBy ? TECH_NAME[RESOURCE_INFO[s.resource].revealedBy!] : translate("research")}</span></span>
       </Tip>;
       const blockedBuild = view.cities.some((c) => c.owner === view.me && c.detail?.options.some((o) => o.supply_need === s.resource && !!o.resource_blocker));
       const upgradeShort = blockedUpgrade(view, s.resource);
@@ -182,9 +182,9 @@ export function SupplyChips({ view }: { view: PlayerView }) {
         className={`stat supply-stat supply-${s.resource.toLowerCase()}${s.resource === mine ? ' supply-era' : ''}${short || missing ? ' supply-short' : ''}${missing ? ' supply-missing' : ''}`}>
         <SupplyIcon resource={s.resource} size={24} />
         <span className="supply-name">{name}</span>
-        {(short || missing) && <Icon name="ui-alert" size={13} className="ui-mark supply-alert" label={missing ? `Missing ${name}` : `No ${name} to spare`} />}
-        <b data-testid={`supply-${s.resource}`} data-spare={Math.max(0, s.spare)} aria-label={`${name}: ${supplyFraction(s)} spare and total`}>{supplyFraction(s)}</b>
-        {isShort(s) && <span className="supply-idle neg">{s.idle!.length} idle</span>}
+        {(short || missing) && <Icon name="ui-alert" size={13} className="ui-mark supply-alert" label={missing ? translate("Missing {0}", String(name)) : translate("No {0} to spare", String(name))} />}
+        <b data-testid={`supply-${s.resource}`} data-spare={Math.max(0, s.spare)} aria-label={translate("{0}: {1} spare and total", String(name), String(supplyFraction(s)))}>{supplyFraction(s)}</b>
+        {isShort(s) && <span className="supply-idle neg">{s.idle!.length}{translate(" idle")}</span>}
       </Tip>;
     })}
   </div>;

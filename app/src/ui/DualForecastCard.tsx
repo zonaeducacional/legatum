@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The forecast for a unit that can do two things to the same enemy: the Mongol Keshig, a mounted archer, either
 // shoots from where it stands or charges onto the target (one order a turn, no shoot-then-move). Both outcomes sit
 // on one card, side by side in reading order, each with the key that orders it, so the player picks and nothing is
@@ -34,30 +35,29 @@ function Option({ kind, f, m, view, unit }: { kind: 'shot' | 'charge'; f: Battle
   const classes = classLines(f, m.unitLabel, m.defName);
   const defHpAfter = Math.max(0, f.defender_hp - m.dealt);
   return (
-    <section className={`dual-option ${shot ? 'shot' : 'charge'}`} data-testid={`forecast-${kind}`} data-verdict={m.verdict} aria-label={shot ? 'Shoot' : 'Charge'}>
+    <section className={`dual-option ${shot ? 'shot' : 'charge'}`} data-testid={`forecast-${kind}`} data-verdict={m.verdict} aria-label={shot ? translate("Shoot") : translate("Charge")}>
       <header className="dual-head">
-        <span className="dual-what"><Icon name={shot ? 'unit-archer' : 'unit-horseman'} size={15} /> {shot ? 'Shoot' : 'Charge'}</span>
-        <span className="dual-key">{shot ? 'R, then click' : 'Right-click'}</span>
+        <span className="dual-what"><Icon name={shot ? 'unit-archer' : 'unit-horseman'} size={15} /> {shot ? translate("Shoot") : translate("Charge")}</span>
+        <span className="dual-key">{shot ? translate("R, then click") : translate("Right-click")}</span>
       </header>
       <p className={`dual-outcome ${m.tone}`} data-testid={`forecast-${kind}-headline`}><b>{m.headline.title}.</b> <span className={`forecast-outcome ${m.headline.tradeTone}`}>{tradeMark(m.headline.tradeTone)}{m.headline.detail}</span></p>
       {!shot && m.aftermath?.severe && <AftermathLine m={m} />}
-      <p className="dual-line" data-testid={`forecast-${kind}-numbers`}>
-        You <RankMark level={unit.level ?? 0} faction={view.players.find((p) => p.id === unit.owner)?.faction} compact /> <b>{f.attacker_strength.total}</b> vs {m.defName} <RankMark level={m.defUnit?.level ?? 0} faction={view.players.find((p) => p.id === m.defOwner)?.faction} compact /> <b>{f.defender_strength.total}</b> strength · your health <b>{f.attacker_hp} → {m.headline.kind === 'loss' ? 'lost' : m.hpAfter}</b> · {m.defName} <b>{f.defender_hp} → {defHpAfter}</b>
+      <p className="dual-line" data-testid={`forecast-${kind}-numbers`}>{translate("You ")}<RankMark level={unit.level ?? 0} faction={view.players.find((p) => p.id === unit.owner)?.faction} compact /> <b>{f.attacker_strength.total}</b> vs {m.defName} <RankMark level={m.defUnit?.level ?? 0} faction={view.players.find((p) => p.id === m.defOwner)?.faction} compact /> <b>{f.defender_strength.total}</b>{translate(" strength · your health ")}<b>{f.attacker_hp} → {m.headline.kind === 'loss' ? translate("lost") : m.hpAfter}</b> · {m.defName} <b>{f.defender_hp} → {defHpAfter}</b>
       </p>
       {(m.win > 0 || m.loss > 0) && <p className="dual-odds">
-        <b className="good">{m.win}%</b> chance to {winAction(forecastWinLabel(f, !!m.city, shot, false), m.defName, m.city?.name ?? null)}
-        {' · '}<b className={m.loss > 0 ? 'bad' : ''}>{m.loss}%</b> chance to lose your {m.unitLabel}
+        <b className="good">{m.win}%</b>{translate(" chance to ")}{winAction(forecastWinLabel(f, !!m.city, shot, false), m.defName, m.city?.name ?? null)}
+        {' · '}<b className={m.loss > 0 ? 'bad' : ''}>{m.loss}%</b>{translate(" chance to lose your ")}{m.unitLabel}
       </p>}
       <p className="dual-class" data-testid={`forecast-${kind}-class`}>
-        {classes.length ? classes.join('; ') : 'No class bonus for either side.'}
+        {classes.length ? classes.join('; ') : translate("No class bonus for either side.")}
       </p>
-      {m.fire && m.city && <p className="dual-bad" role="alert">City fire: {m.city.name} {f.walls && f.walls.covered > 0 ? 'still ' : ''}fires first, about −{m.fire.fire} health to your {m.unitLabel}. Included in your unit’s health loss above.</p>}
+      {m.fire && m.city && <p className="dual-bad" role="alert">{translate("City fire: ")}{m.city.name} {f.walls && f.walls.covered > 0 ? translate("still ") : ''}{translate("fires first, about −")}{m.fire.fire}{translate(" health to your ")}{m.unitLabel}{translate(". Included in your unit’s health loss above.")}</p>}
       {!shot && m.risk && <p className="dual-bad" role="alert">{m.risk}</p>}
       {m.city && f.garrison && <p className="dual-line">{garrisonHeadline(f, view, m.city.name, shot)}</p>}
       {m.city && <p className={shot ? 'dual-line' : 'dual-line forecast-note'}>{cityEntryWarning(unit, shot)}</p>}
       {!shot && m.aftermath && !m.aftermath.severe && <AftermathLine m={m} />}
       {!shot && m.fortify && <FortifyLine m={m} />}
-      <p className="dual-parts forecast-note">You {formatBreakdown(f.attacker_strength)}; them {formatBreakdown(f.defender_strength)}. Damage varies: each hit can be a fifth more or less.</p>
+      <p className="dual-parts forecast-note">{translate("You ")}{formatBreakdown(f.attacker_strength)}{translate("; them ")}{formatBreakdown(f.defender_strength)}{translate(". Damage varies: each hit can be a fifth more or less.")}</p>
     </section>
   );
 }
@@ -76,8 +76,8 @@ export function DualForecastCard({ shot, charge, anchor, view, unit, target, rou
   return (
     <div className="forecast forecast-dual" ref={placed.ref} style={placed.style} data-testid="forecast-dual">
       <div className="forecast-head">
-        <span className="forecast-kind">Shoot or charge</span>
-        <span className="dual-once">One order a turn</span>
+        <span className="forecast-kind">{translate("Shoot or charge")}</span>
+        <span className="dual-once">{translate("One order a turn")}</span>
       </div>
       {chargeM.defUnit?.military && outclasses(chargeM.defUnit.kind as UnitKind, defFaction, unit.kind as UnitKind, faction, charge.defender_strength.total, charge.attacker_strength.total) && (
         <div className="forecast-era bad" data-testid="forecast-era">
@@ -88,7 +88,7 @@ export function DualForecastCard({ shot, charge, anchor, view, unit, target, rou
       <Option kind="charge" f={charge} m={chargeM} view={view} unit={unit} />
       {routeWarning && <div className={isCalmRouteNote(routeWarning) ? 'forecast-shield route-note' : 'forecast-risk bad'} role={isCalmRouteNote(routeWarning) ? undefined : 'alert'} data-testid="route-warning">{routeWarning}</div>}
       <div className="forecast-foot forecast-note">
-        <Amounts text={`A ${name} either shoots or charges each turn, never both. A shot never moves it and cannot take a city.`} />
+        <Amounts text={translate("A {0} either shoots or charges each turn, never both. A shot never moves it and cannot take a city.", String(name))} />
       </div>
     </div>
   );

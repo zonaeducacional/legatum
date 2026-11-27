@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The race panel's chips and hold strips: the public facts a rivals-table row carries beside its name
 // (a closed country, Egypt's tomb work, lead and decadence, a fallen capital) and the countdown strips of
 // a team holding its VP target. Every way to score, token by token, lives in the Score ledger.
@@ -16,11 +17,11 @@ export function CapitalChip({ row, nameOf }: { row: VpRow; nameOf: (e: VpEmpire)
   const who = row.isMine ? (row.members.length > 1 ? 'Your team' : 'You') : row.label;
   const detail = row.members.length > 1 ? ` ${row.members.map((m) => `${nameOf(m)}: ${m.capitalStands ? 'standing' : 'fallen'}`).join('; ')}.` : '';
   const title = row.capitalStands
-    ? `${who}: an original capital of its own still stands.${detail}`
-    : `${who}: every original capital of its own has been taken or razed, so it cannot win by holding the last capital unless it retakes one. It can still win by VP.`;
+    ? translate("{0}: an original capital of its own still stands.{1}", String(who), String(detail))
+    : translate("{0}: every original capital of its own has been taken or razed, so it cannot win by holding the last capital unless it retakes one. It can still win by VP.", String(who));
   return <Tip hoverOnly content={title}><span className={`vhc-capital${row.capitalStands ? '' : ' fallen'}`} data-testid="capital-chip" data-team={row.team} data-stands={row.capitalStands ? 'true' : 'false'}
-    aria-label={`${who}: original capital ${row.capitalStands ? 'standing' : 'fallen'}`}>
-    <Star size={9} />{row.capitalStands ? 'Capital' : 'Capital fallen'}
+    aria-label={translate("{0}: original capital {1}", String(who), String(row.capitalStands ? 'standing' : 'fallen'))}>
+    <Star size={9} />{row.capitalStands ? 'Capital' : translate("Capital fallen")}
   </span></Tip>;
 }
 
@@ -30,9 +31,9 @@ export function ClosedChip({ members }: { members: VpEmpire[] }) {
   if (!closed.length) return null;
   return <>{closed.map((m) => {
     const st = m.sakoku!;
-    const title = `${m.isMe ? 'You have' : `${m.name} has`} closed the country (Sakoku): ${(() => { const l = sakokuLine(st); return l.charAt(0).toLowerCase() + l.slice(1); })()}. While closed it can't declare war or ally, learns nothing from abroad, and nobody may cross its land at Peace.`;
+    const title = translate("{0} closed the country (Sakoku): {1}. While closed it can't declare war or ally, learns nothing from abroad, and nobody may cross its land at Peace.", String(m.isMe ? 'You have' : `${m.name} has`), String((() => { const l = sakokuLine(st); return l.charAt(0).toLowerCase() + l.slice(1); })()));
     return <Tip key={m.id} hoverOnly content={title}><span className={`vhc-closed${st.holding ? ' holding' : st.left === 0 ? ' blocked' : ''}`} data-testid="closed-chip" data-owner={m.id}
-      aria-label={`${m.isMe ? 'Your country is' : `${m.name} is`} closed: ${sakokuLine(st)}`}>
+      aria-label={translate("{0} closed: {1}", String(m.isMe ? 'Your country is' : `${m.name} is`), String(sakokuLine(st)))}>
       <Icon name="ui-sakoku" size={11} />{sakokuChip(st)}
     </span></Tip>;
   })}</>;
@@ -67,7 +68,7 @@ export function LeadChip({ members, rules = decadenceRules() }: { members: VpEmp
       : `That is too little to cut any yield yet.`}`;
   };
   const title = ahead.map(says).join(' ') + ` ${POWER_RULE} ${decadenceCurveText(rules)}`;
-  return <Tip hoverOnly content={title}><span className="vhc-lead" data-testid="lead-chip" aria-label={`Power ${top.lead}% above the average empire`}>
+  return <Tip hoverOnly content={title}><span className="vhc-lead" data-testid="lead-chip" aria-label={translate("Power {0}% above the average empire", String(top.lead))}>
     +{top.lead}%
   </span></Tip>;
 }
@@ -80,7 +81,7 @@ export function DecadenceChip({ members, rules = decadenceRules() }: { members: 
   const top = cut.reduce((a, b) => (b.decadence > a.decadence ? b : a));
   const title = cut.map((m) => `${m.isMe ? 'Your' : `${m.name}'s`} cities grow ${m.decadence}% slower (smaller families) and lose ${m.decadence}% of their Production (sloth), Gold (luxury) and Science (complacency).`).join(' ')
     + ` ${DECADENCE_FOOD_RULE}`;
-  return <Tip hoverOnly content={title}><span className="vhc-decadence" data-testid="decadence-chip" aria-label={`Decadence: growth ${top.decadence}% slower, Production, Gold and Science cut by ${top.decadence}%`}>
+  return <Tip hoverOnly content={title}><span className="vhc-decadence" data-testid="decadence-chip" aria-label={translate("Decadence: growth {0}% slower, Production, Gold and Science cut by {1}%", String(top.decadence), String(top.decadence))}>
     <Icon name="ui-trend-down" size={9} className="ui-mark" />{top.decadence}%
   </span></Tip>;
 }
@@ -106,7 +107,7 @@ function holdHeadline(row: VpRow): string {
 /** One pip per turn of the hold: filled for turns held, empty for turns still to hold. */
 function HoldMeter({ row }: { row: VpRow }) {
   const h = row.hold!;
-  return <span className="vhc-hold-meter" role="progressbar" aria-label={`${row.label}: holds the target ${h.turnsHeld} of ${h.turnsNeeded} turns`} aria-valuemin={0} aria-valuemax={h.turnsNeeded} aria-valuenow={Math.min(h.turnsHeld, h.turnsNeeded)}>
+  return <span className="vhc-hold-meter" role="progressbar" aria-label={translate("{0}: holds the target {1} of {2} turns", String(row.label), String(h.turnsHeld), String(h.turnsNeeded))} aria-valuemin={0} aria-valuemax={h.turnsNeeded} aria-valuenow={Math.min(h.turnsHeld, h.turnsNeeded)}>
     {Array.from({ length: h.turnsNeeded }, (_, i) => <i key={i} className={i < h.turnsHeld ? 'on' : ''} />)}
   </span>;
 }
@@ -120,17 +121,17 @@ function HoldMeter({ row }: { row: VpRow }) {
 export function HoldStrips({ model, limit = 2, named = false }: { model: VpModel; limit?: number; named?: boolean }) {
   if (!model.holds.length) return null;
   const shown = model.holds.slice(0, limit);
-  return <div className="vhc-holds-list" role="group" aria-label="Teams holding their victory target">
+  return <div className="vhc-holds-list" role="group" aria-label={translate("Teams holding their victory target")}>
     {shown.map((row) => (
-      <div key={row.team} className={`vhc-hold ${row.isMine ? 'mine' : 'rival'}${row.hold!.left <= 2 ? ' last' : ''}`} role="status" aria-label={`${holdWords(row)}: holding ${row.vp} of ${row.target} VP`} style={empireVars(row.members[0])}>
+      <div key={row.team} className={`vhc-hold ${row.isMine ? 'mine' : 'rival'}${row.hold!.left <= 2 ? ' last' : ''}`} role="status" aria-label={translate("{0}: holding {1} of {2} VP", String(holdWords(row)), String(row.vp), String(row.target))} style={empireVars(row.members[0])}>
         <span className="vhc-hold-icon">{row.isMine ? <Star size={9} /> : <Icon name="ui-alert" size={12} className="ui-mark" />}</span>
         <span className="vhc-hold-text">
           <b>{named ? holdWords(row) : holdHeadline(row)}</b>
-          <small>{row.isMine || named ? `Holding ${row.vp} of ${row.target} VP` : `${row.label} · holding ${row.vp} of ${row.target} VP`}</small>
+          <small>{row.isMine || named ? translate("Holding {0} of {1} VP", String(row.vp), String(row.target)) : translate("{0} · holding {1} of {2} VP", String(row.label), String(row.vp), String(row.target))}</small>
         </span>
         <HoldMeter row={row} />
       </div>
     ))}
-    {model.holds.length > shown.length && <div className="vhc-hold-more">+{model.holds.length - shown.length} more holding</div>}
+    {model.holds.length > shown.length && <div className="vhc-hold-more">+{model.holds.length - shown.length}{translate(" more holding")}</div>}
   </div>;
 }

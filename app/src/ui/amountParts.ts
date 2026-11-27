@@ -1,3 +1,4 @@
+import { translate } from '../locale';
 import type { Yields } from '../types';
 import { YIELD_KEYS, YIELD_LABEL, type YieldKey } from './yieldKeys';
 
@@ -27,7 +28,14 @@ export type AmountSegment = { text: string } | { amount: AmountPart };
  * before it), so "T10 Gold" is not an amount, and the unit must be the whole word.
  * A unit with no number ("Science victory", "Gold project") never matches.
  */
-const AMOUNT = /(?<![\w/.,\-–−+])([+−-]?)(\d[\d,]*(?:[–-]\d+|\/\d[\d,]*| → [+−-]?\d[\d,]*)?)[  ](Food|Production|Gold|Science|VP|Iron|Niter|Coal|Oil|Silicon)\b(?!-)/g;
+const amountUnits = new Map<string, AmountUnit>();
+for (const unit of Object.keys(AMOUNT_ICON) as AmountUnit[]) {
+  amountUnits.set(unit, unit);
+  amountUnits.set(translate(unit), unit);
+}
+const unitPattern = [...amountUnits.keys()].map((unit) => unit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+const numberPattern = /(?<![\w/.,\-–−+])([+−-]?)(\d[\d,]*(?:[–-]\d+|\/\d[\d,]*| → [+−-]?\d[\d,]*)?)[  ]/u.source;
+const AMOUNT = new RegExp(numberPattern + '(' + unitPattern + ')(?![\\p{L}\\p{N}_-])', 'gu');
 
 /** Splits prose into plain text and amounts, in order. */
 export function splitAmounts(text: string | null | undefined): AmountSegment[] {
@@ -38,7 +46,7 @@ export function splitAmounts(text: string | null | undefined): AmountSegment[] {
     const at = m.index ?? 0;
     if (at > last) out.push({ text: text.slice(last, at) });
     const sign = m[1] === '-' || m[1] === '−' ? '−' : m[1] === '+' ? '+' : '';
-    out.push({ amount: { sign, n: m[2], unit: m[3] as AmountUnit } });
+    out.push({ amount: { sign, n: m[2], unit: amountUnits.get(m[3])! } });
     last = at + m[0].length;
   }
   if (last < text.length) out.push({ text: text.slice(last) });

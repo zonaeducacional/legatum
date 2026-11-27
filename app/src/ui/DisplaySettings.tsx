@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { feel } from '../feel';
 import { fullscreenSupported, installApp, runningInstalled, setFullscreen, useDisplay } from '../platform/display';
 
@@ -13,15 +14,15 @@ export function DisplaySettings() {
   const set = (on: boolean) => { feel.select(); void setFullscreen(on); };
   return <>
     {canFullscreen && <div className="settings-row">
-      <span id="full-screen-label" className="lbl">Full screen</span>
+      <span id="full-screen-label" className="lbl">{translate("Full screen")}</span>
       <div className="seg small" role="group" aria-labelledby="full-screen-label">
-        <button type="button" className={fullscreen ? 'on' : ''} aria-pressed={fullscreen} onClick={() => set(true)}>On</button>
-        <button type="button" className={fullscreen ? '' : 'on'} aria-pressed={!fullscreen} onClick={() => set(false)}>Off</button>
+        <button type="button" className={fullscreen ? 'on' : ''} aria-pressed={fullscreen} onClick={() => set(true)}>{translate("On")}</button>
+        <button type="button" className={fullscreen ? '' : 'on'} aria-pressed={!fullscreen} onClick={() => set(false)}>{translate("Off")}</button>
       </div>
     </div>}
     {canInstall && !runningInstalled() && <div className="settings-row">
-      <span className="lbl">Play in its own window</span>
-      <button type="button" className="btn" onClick={() => { feel.select(); void installApp(); }}>Install Legatum</button>
+      <span className="lbl">{translate("Play in its own window")}</span>
+      <button type="button" className="btn" onClick={() => { feel.select(); void installApp(); }}>{translate("Install Legatum")}</button>
     </div>}
   </>;
 }

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The shared pieces of the victory UI: the wax VP seal, an empire's control marker and the empty
 // socket, an Age's card as a list, and the progress meter. The Score ledger and the score check use them.
 import type { CSSProperties } from 'react';
@@ -18,7 +19,7 @@ export const empireVars = (e?: Pick<VpEmpire, 'color' | 'ink'>): CSSProperties =
 
 /** The VP value as a small wax seal: "+2" over the VP mark. */
 export function VpSeal({ vp, className }: { vp: number; className?: string }) {
-  return <span className={`vh-seal ${className ?? ''}`} role="img" aria-label={`${vp} VP`}><b>+{vp}</b><Icon name="vp" size={8} /></span>;
+  return <span className={`vh-seal ${className ?? ''}`} role="img" aria-label={translate("{0} VP", String(vp))}><b>+{vp}</b><Icon name="vp" size={8} /></span>;
 }
 
 /** An owner's control marker: their crest on a disc in their colour (TI4's control token). */
@@ -38,7 +39,7 @@ export function EmpireCrest({ e, size }: { e: Pick<VpEmpire, 'faction' | 'ink' |
 /** An empty socket: nobody's marker here yet. */
 export function Socket({ size = 20, e }: { size?: number; e?: VpEmpire }) {
   // With an empire: its crest, faded until earned, so an empty circle is never ownerless.
-  return <span className={`vh-socket${e ? ' owned' : ''}`} style={{ ...(e && !e.unmet ? empireVars(e) : {}), ['--ms' as string]: `${size}px` }} title={e ? `${e.name}: not yet` : undefined}>
+  return <span className={`vh-socket${e ? ' owned' : ''}`} style={{ ...(e && !e.unmet ? empireVars(e) : {}), ['--ms' as string]: `${size}px` }} title={e ? translate("{0}: not yet", String(e.name)) : undefined}>
     {e && <EmpireCrest e={e} size={Math.round(size * 0.8)} />}
   </span>;
 }
@@ -57,7 +58,7 @@ function EraObjectiveRow({ model, o, scored, era }: { model: VpModel; o: EraObje
   const idle = scored && !mineDone;
   const rule = o.objective;
   const meter = have && !idle && (rule && cardMeter(rule, have.current, have.target)
-    || { value: have.current, target: have.target, label: have.current >= have.target ? (scored ? 'Met' : 'Met: scores at turn end') : `${have.current} of ${have.target}` });
+    || { value: have.current, target: have.target, label: have.current >= have.target ? (scored ? 'Met' : translate("Met: scores at turn end")) : translate("{0} of {1}", String(have.current), String(have.target)) });
   const turn = mineDone && view ? scoredCard(view, era)?.turn : undefined;
   const ownCount = !['Breach', 'HumbleTheMighty', 'Veterans'].includes(o.kind ?? '');
   return <li className={`vh-obj fam-${o.family.toLowerCase()}${mineDone ? ' mine' : ''}${by.length && !mineDone ? ' theirs' : ''}${idle ? ' idle' : ''}`} data-objective={o.slot}>
@@ -65,12 +66,12 @@ function EraObjectiveRow({ model, o, scored, era }: { model: VpModel; o: EraObje
     <span className="vh-obj-text">{o.text}</span>
     {meter && <Meter p={meter} color={me?.ink} />}
     {have && !scored && ownCount && have.countBaseline != null && have.countTotal != null && have.countingSinceTurn != null &&
-      <span className="vh-obj-account" data-testid="era-count-account">You had {have.countBaseline} {COUNT_UNIT[o.kind ?? ''] ?? 'in total'} on turn {have.countingSinceTurn}; now {have.countTotal}.</span>}
+      <span className="vh-obj-account" data-testid="era-count-account">{translate("You had ")}{have.countBaseline} {COUNT_UNIT[o.kind ?? ''] ?? translate("in total")}{translate(" on turn ")}{have.countingSinceTurn}{translate("; now ")}{have.countTotal}.</span>}
     {have && !scored && (have.ready ?? have.current >= have.target) && (have.restartEras?.length ?? 0) > 0 &&
-      <span className="vh-obj-restart" data-testid="era-count-restart">When this scores, your {have.restartEras!.map((e) => eraName(e - 1)).join(' and ')} progress goes back to zero.</span>}
+      <span className="vh-obj-restart" data-testid="era-count-restart">{translate("When this scores, your ")}{have.restartEras!.map((e) => eraName(e - 1)).join(' and ')}{translate(" progress goes back to zero.")}</span>}
     <span className="vh-obj-by">
-      {by.length ? by.map((e) => <Marker key={e.id} e={e} size={15} title={`${e.isMe ? 'You' : e.name} scored this Age with it`} />) : <Socket size={15} />}
-      <small>{mineDone && turn !== undefined ? `Scored on turn ${turn} with this` : by.length ? 'Scored with this' : 'Nobody yet'}</small>
+      {by.length ? by.map((e) => <Marker key={e.id} e={e} size={15} title={translate("{0} scored this Age with it", String(e.isMe ? 'You' : e.name))} />) : <Socket size={15} />}
+      <small>{mineDone && turn !== undefined ? translate("Scored on turn {0} with this", String(turn)) : by.length ? translate("Scored with this") : translate("Nobody yet")}</small>
     </span>
   </li>;
 }
@@ -79,9 +80,9 @@ function EraObjectiveRow({ model, o, scored, era }: { model: VpModel; o: EraObje
 export function EraObjectives({ model, s }: { model: VpModel; s: Source }) {
   const e = s.era;
   if (!e) return null;
-  return <ul className="vh-objs single" aria-label={`${s.name}: card`}>
+  return <ul className="vh-objs single" aria-label={translate("{0}: card", String(s.name))}>
     {e.objectives.map((o) => <EraObjectiveRow key={o.slot} model={model} o={o} scored={e.myScored} era={e.era} />)}
-    {e.era === Math.max(...model.eras.map((x) => x.era?.era ?? 0)) && e.era < ERA_COUNT && <li className="vh-obj-next">The next Age begins when any empire enters the {eraName(e.era)} era; its card stays hidden until then.</li>}
+    {e.era === Math.max(...model.eras.map((x) => x.era?.era ?? 0)) && e.era < ERA_COUNT && <li className="vh-obj-next">{translate("The next Age begins when any empire enters the ")}{eraName(e.era)}{translate(" era; its card stays hidden until then.")}</li>}
   </ul>;
 }
 

@@ -1,3 +1,4 @@
+import { translate } from './locale';
 // Map resources (G11 increment 1): display data exported from crates/core/src/resources.rs by
 // crates/ai/tests/ui_rules.rs, plus the words the UI uses for them. The core is authoritative.
 import { IMPROVEMENT_INFO, RULES, TECH_NAME, forgesName, itemName } from './data';
@@ -24,7 +25,10 @@ export const STRATEGIC_RESOURCES = RULES.supply.strategic as unknown as Resource
 const ERA_RESOURCES = RULES.supply.eraResources as unknown as (Resource | null)[];
 /** The resource an era's new units and key building use; the last era's for any later one. */
 export const eraResource = (era0: number): Resource | null => ERA_RESOURCES[Math.max(0, Math.min(era0, ERA_RESOURCES.length - 1))];
-export const RESOURCE_INFO = RULES.resources as unknown as Record<Resource, ResourceInfo>;
+const coreResources = RULES.resources as unknown as Record<Resource, ResourceInfo>;
+export const RESOURCE_INFO = Object.fromEntries(
+  Object.entries(coreResources).map(([resource, info]) => [resource, { ...info, name: translate(info.name) }]),
+) as Record<Resource, ResourceInfo>;
 /** Deposits a technology makes visible on the map. Bonus resources are already visible. */
 export const revealedByTech = (tech: TechId): Resource[] => STRATEGIC_RESOURCES.filter((r) => RESOURCE_INFO[r].revealedBy === tech);
 /** Supply a known strategic deposit inside your borders gives, and what a Mine on it adds. */
@@ -93,7 +97,7 @@ function bonusText(r: Resource, b: Yields = RESOURCE_INFO[r].bonus): string {
 }
 
 /** "Uses 1 Iron" */
-export const needText = (r: Resource): string => `Uses 1 ${RESOURCE_INFO[r].name}`;
+export const needText = (r: Resource): string => translate("Uses 1 {0}", String(RESOURCE_INFO[r].name));
 
 /** "an Iron", "a Coal". */
 export const withArticle = (name: string): string => `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}`;
@@ -159,7 +163,7 @@ export function idleEntries(view: PlayerView, s: SupplyView): IdleEntry[] {
 }
 
 /** "Each deposit inside your borders supplies 2 Iron, 3 with a Mine." (3 with an Oil Well for Oil.) */
-export const supplyRuleText = (r: Resource, faction?: string): string => `Each ${RESOURCE_INFO[r].name} deposit inside your borders supplies ${supplyPerDeposit(faction)} ${RESOURCE_INFO[r].name}, ${supplyPerDeposit(faction) + supplyPerMine(faction)} with ${aWorks(r)}.`;
+export const supplyRuleText = (r: Resource, faction?: string): string => translate("Each {0} deposit inside your borders supplies {1} {2}, {3} with {4}.", String(RESOURCE_INFO[r].name), String(supplyPerDeposit(faction)), String(RESOURCE_INFO[r].name), String(supplyPerDeposit(faction) + supplyPerMine(faction)), String(aWorks(r)));
 
 /**
  * The tile card's benefits for a resource, one short line each: what it gives the tile's improvement

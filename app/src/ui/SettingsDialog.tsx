@@ -1,3 +1,5 @@
+import { LanguageSettings } from '../locale/LanguageSettings';
+import { translate } from "../locale";
 import { useId, useLayoutEffect, useRef } from 'react';
 import { AdvisorSettings } from './Advisor';
 import { HapticsSettings } from './HapticsSettings';
@@ -6,7 +8,10 @@ import { CombatFxSettings } from './CombatFxSettings';
 import { DisplaySettings } from './DisplaySettings';
 import { usePerfOverlay } from './PerfOverlay';
 
-export function SettingsDialog({ onClose }: { onClose: () => void }) {
+export function SettingsDialog({ onClose, allowLanguageChange = false }: {
+  onClose: () => void;
+  allowLanguageChange?: boolean;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -35,26 +40,22 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       }}
     >
       <header className="settings-head">
-        <h2 id={titleId}>Settings</h2>
-        <button ref={closeButton} className="btn quiet" onClick={onClose} aria-label="Close settings">
-          Close <kbd>Esc</kbd>
+        <h2 id={titleId}>{translate("Settings")}</h2>
+        <button ref={closeButton} className="btn quiet" onClick={onClose} aria-label={translate("Close settings")}>{translate("Close ")}<kbd>Esc</kbd>
         </button>
       </header>
       <div className="settings-body">
+        {allowLanguageChange && <LanguageSettings />}
         <AdvisorSettings />
         <HapticsSettings />
         <SoundSettings />
         <CombatFxSettings />
         <DisplaySettings />
         <div className="settings-row">
-          <span className="lbl">Frame rate</span>
+          <span className="lbl">{translate("Frame rate")}</span>
           <div className="seg small">
-            <button className={perfOn ? '' : 'on'} aria-pressed={!perfOn} onClick={() => setPerf(false)}>
-              Hidden
-            </button>
-            <button className={perfOn ? 'on' : ''} aria-pressed={perfOn} onClick={() => setPerf(true)}>
-              Shown
-            </button>
+            <button className={perfOn ? '' : 'on'} aria-pressed={!perfOn} onClick={() => setPerf(false)}>{translate("Hidden")}</button>
+            <button className={perfOn ? 'on' : ''} aria-pressed={perfOn} onClick={() => setPerf(true)}>{translate("Shown")}</button>
           </div>
         </div>
       </div>

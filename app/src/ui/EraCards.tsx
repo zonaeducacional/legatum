@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { TECH_NAME } from '../data';
 import type { Faction, PlayerView, TechId, TechOption } from '../types';
@@ -59,37 +60,37 @@ export function EraCard({ view, tech: option, faction, queueIndex, slot, stored,
     // Shift+click must not select text across the cards.
     onMouseDown={(e) => { if (e.shiftKey) e.preventDefault(); }}>
     {waiting && <span className="era-queue-tag" data-testid="research-order-badge" data-position={queueIndex + 1}>
-      <b>Queued #{queueIndex + 1}</b>
-      <button className="era-queue-x" disabled={locked} aria-label={`Remove ${TECH_NAME[t]} from the queue`} title="Remove from the queue" onClick={() => onRemove(t)}><Icon name="ui-cross" size={11} /></button>
+      <b>{translate("Queued #")}{queueIndex + 1}</b>
+      <button className="era-queue-x" disabled={locked} aria-label={translate("Remove {0} from the queue", String(TECH_NAME[t]))} title={translate("Remove from the queue")} onClick={() => onRemove(t)}><Icon name="ui-cross" size={11} /></button>
     </span>}
     <header className="era-card-head">
       <span className="era-seal" aria-hidden="true">{known ? <Icon name="ui-check" size={13} /> : eraNumeral(option.era)}</span>
       <h4 className={`era-card-name${TECH_NAME[t].split(' ').some((w) => w.length > 12) ? ' long-word' : ''}`}><span className="era-card-title">{TECH_NAME[t]}</span></h4>
-      <button type="button" className="era-details-chevron" aria-expanded={selected} aria-label={`${selected ? 'Hide' : 'Show'} details of ${TECH_NAME[t]}`} title={selected ? 'Hide details' : 'Details: cost and what it unlocks'} onClick={() => onDetails(t)}>
+      <button type="button" className="era-details-chevron" aria-expanded={selected} aria-label={translate("{0} details of {1}", String(selected ? 'Hide' : 'Show'), String(TECH_NAME[t]))} title={selected ? translate("Hide details") : translate("Details: cost and what it unlocks")} onClick={() => onDetails(t)}>
         <Icon name={selected ? 'ui-chevron-up' : 'ui-chevron-down'} size={12} />
       </button>
     </header>
     <BenefitLedger entries={unlocks} faction={faction} />
     {!known && <>
       <div className="era-cost">
-        <Tip content={<BreakdownTable b={option.cost} title="Research cost" unit="Science" />} summary={`Research cost: ${cost} Science`}>
+        <Tip content={<BreakdownTable b={option.cost} title={translate("Research cost")} unit="Science" />} summary={translate("Research cost: {0} Science", String(cost))}>
           <span className="era-cost-main" data-testid="era-cost">
-            {discount.length > 0 && <s className="era-cost-base" title="Listed price before the discounts">{parts.base}</s>}
+            {discount.length > 0 && <s className="era-cost-base" title={translate("Listed price before the discounts")}>{parts.base}</s>}
             <Amount n={researching ? `${progress}/${cost}` : cost} unit="Science" />
           </span>
         </Tip>
         <span className="era-when" data-testid="era-when">{when}</span>
       </div>
-      <div className={`era-cost-note${discount.length ? '' : ' none'}`} data-testid="era-discounts">{discount.length ? discount.join(' · ') : 'No discounts yet'}</div>
+      <div className={`era-cost-note${discount.length ? '' : ' none'}`} data-testid="era-discounts">{discount.length ? discount.join(' · ') : translate("No discounts yet")}</div>
     </>}
     {!known && <footer className="era-card-foot">
       {researching ? <div className="era-research-status" data-testid="era-researching">
-          <span className="era-now">Researching · {turns === null ? (noScience ? 'No Science yet' : 'needs Science') : turnsText(turns)}</span>
-          <span className="era-progress" role="progressbar" aria-label={`${TECH_NAME[t]} research progress`} aria-valuemin={0} aria-valuemax={cost} aria-valuenow={progress}><span style={{ width: `${cost ? progress * 100 / cost : 0}%` }} /></span>
+          <span className="era-now">{translate("Researching · ")}{turns === null ? (noScience ? translate("No Science yet") : translate("needs Science")) : turnsText(turns)}</span>
+          <span className="era-progress" role="progressbar" aria-label={translate("{0} research progress", String(TECH_NAME[t]))} aria-valuemin={0} aria-valuemax={cost} aria-valuenow={progress}><span style={{ width: `${cost ? progress * 100 / cost : 0}%` }} /></span>
         </div>
         : <>
-          <button className={queued ? 'btn quiet' : 'btn'} disabled={locked} data-testid="research-now" title="Research now · or click anywhere on the card (Enter on a focused card)" onClick={() => onResearchNow(t)}>Research now</button>
-          {!queued && <button className="btn quiet" disabled={locked} data-testid="queue-add" aria-label={`Add ${TECH_NAME[t]} to the queue`} title="Add to the end of the queue · or Shift+click the card (Shift+Enter on a focused card)" onClick={() => onQueue(t)}>+ Queue</button>}
+          <button className={queued ? 'btn quiet' : 'btn'} disabled={locked} data-testid="research-now" title={translate("Research now · or click anywhere on the card (Enter on a focused card)")} onClick={() => onResearchNow(t)}>{translate("Research now")}</button>
+          {!queued && <button className="btn quiet" disabled={locked} data-testid="queue-add" aria-label={translate("Add {0} to the queue", String(TECH_NAME[t]))} title={translate("Add to the end of the queue · or Shift+click the card (Shift+Enter on a focused card)")} onClick={() => onQueue(t)}>{translate("+ Queue")}</button>}
         </>}
     </footer>}
   </article>;
@@ -114,11 +115,11 @@ export function EraRows({ view }: { view: PlayerView }) {
         <button className="era-row-main" aria-expanded={isOpen} aria-controls={`era-peek-${row.era}`} onClick={() => setOpen(isOpen ? null : row.era)}>
           <span className="era-row-numeral" aria-hidden="true">{row.numeral}</span>
           <span className="era-row-name">{row.name}</span>
-          <span className="era-row-count">{row.state === 'past' ? <><Icon name="ui-check" size={11} className="ui-mark" /> {row.known} of {row.total} known</> : <>{row.total} technologies · locked until the era before is finished</>}</span>
+          <span className="era-row-count">{row.state === 'past' ? <><Icon name="ui-check" size={11} className="ui-mark" /> {row.known}{translate(" of ")}{row.total}{translate(" known")}</> : <>{row.total}{translate(" technologies · locked until the era before is finished")}</>}</span>
           {note && <span className="era-row-first">{note}</span>}
           <span className="era-row-chevron" aria-hidden="true"><Icon name={isOpen ? 'ui-chevron-up' : 'ui-chevron-down'} size={11} className="ui-mark" /></span>
         </button>
-        {isOpen && <ul id={`era-peek-${row.era}`} className="era-peek" aria-label={`${row.name} technologies`}>{row.techs.map((t) => <li key={t}>{TECH_NAME[t]}</li>)}</ul>}
+        {isOpen && <ul id={`era-peek-${row.era}`} className="era-peek" aria-label={translate("{0} technologies", String(row.name))}>{row.techs.map((t) => <li key={t}>{TECH_NAME[t]}</li>)}</ul>}
       </li>;
     })}</ol>
   </section>;

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { CALENDAR_NOTE, calendarLabel, FACTION_INFO, factionName } from '../data';
 import type { Faction } from '../types';
 import { useEffect, useRef, useState } from 'react';
@@ -63,7 +64,7 @@ export function TitleScreen() {
         </div>
       </div>
       <div className="title-foot">
-        <span>{buildTime ? `${buildLabel} · Last updated ${buildTime}` : buildLabel}</span>
+        <span>{buildTime ? translate("{0} · Last updated {1}", String(buildLabel), String(buildTime)) : buildLabel}</span>
         {note && <span className="title-foot-note" data-testid="browser-note">{note}</span>}
       </div>
     </div>
@@ -95,9 +96,7 @@ function ResumeButton() {
   if (!views) return null;
   const peoples = shortList([...new Set(views[0].players.filter((p) => p.is_human).map((p) => p.faction))].map(factionName));
   return (
-    <button className="btn big primary title-resume" onClick={() => goto('game')}>
-      Resume
-      <span className="btn-sub" title={CALENDAR_NOTE}>{peoples ? `${peoples} · ` : ''}Turn {views[0].turn} · {calendarLabel(views[0].turn)}</span>
+    <button className="btn big primary title-resume" onClick={() => goto('game')}>{translate("Resume")}<span className="btn-sub" title={CALENDAR_NOTE}>{peoples ? `${peoples} · ` : ''}{translate("Turn ")}{views[0].turn} · {calendarLabel(views[0].turn)}</span>
     </button>
   );
 }
@@ -196,14 +195,14 @@ function MainMenu({ onMultiplayer, onHostSave }: { onMultiplayer: () => void; on
   // Carrying on a game has one place: the top of the menu, as Resume or as the primary Continue.
   const continueButton = autoIsOpen ? null : (
     <button className={`btn big ${continuePrimary ? 'primary' : ''}`} disabled={!auto || !!busy || olderAuto || unreadableAuto || autoBlocked} onClick={() => auto && usable[0] && continueAuto(usable[0].record, auto)}>
-      {olderAuto ? 'Saved game (older version)' : unreadableAuto ? 'Saved game (unreadable)' : 'Continue'}
+      {olderAuto ? translate("Saved game (older version)") : unreadableAuto ? translate("Saved game (unreadable)") : translate("Continue")}
       <span className="btn-sub">
-        {olderAuto ? 'Cannot continue with these rules' : unreadableAuto ? "This save file is damaged"
+        {olderAuto ? translate("Cannot continue with these rules") : unreadableAuto ? translate("This save file is damaged")
           // The reason (online play is unavailable) is said once, under Multiplayer.
-          : autoBlocked ? 'This game has other players'
-          : auto && autoNeedsHost ? `${peoplesLabel(usable[0].record.faction, auto.names)} · Turn ${auto.turn} · host this save online, then others join it`
-          : auto && elsewhere ? `${peoplesLabel(usable[0].record.faction, auto.names)} · Turn ${auto.turn} · opens in the version it started on`
-          : auto ? `${peoplesLabel(usable[0].record.faction, auto.names)} · Turn ${auto.turn} · ${calendarLabel(auto.turn)} · ${new Date(auto.savedAt).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}` : records === null ? 'Looking for your game…' : 'No autosave yet'}
+          : autoBlocked ? translate("This game has other players")
+          : auto && autoNeedsHost ? translate("{0} · Turn {1} · host this save online, then others join it", String(peoplesLabel(usable[0].record.faction, auto.names)), String(auto.turn))
+          : auto && elsewhere ? translate("{0} · Turn {1} · opens in the version it started on", String(peoplesLabel(usable[0].record.faction, auto.names)), String(auto.turn))
+          : auto ? `${peoplesLabel(usable[0].record.faction, auto.names)} · Turn ${auto.turn} · ${calendarLabel(auto.turn)} · ${new Date(auto.savedAt).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}` : records === null ? translate("Looking for your game…") : translate("No autosave yet")}
       </span>
     </button>
   );
@@ -215,26 +214,19 @@ function MainMenu({ onMultiplayer, onHostSave }: { onMultiplayer: () => void; on
       <div className="title-actions">
         <ResumeButton />
         {continuePrimary && continueButton}
-        <button className={`btn big ${newGamePrimary ? 'primary' : ''}`} onClick={startSolo}>
-          Single Player
-          <span className="btn-sub">{behind ? 'New games start on the newest version' : `You against ${MIN_SEATS - 1} to ${MAX_PLAYERS - 1} AI empires`}</span>
+        <button className={`btn big ${newGamePrimary ? 'primary' : ''}`} onClick={startSolo}>{translate("Single Player")}<span className="btn-sub">{behind ? translate("New games start on the newest version") : translate("You against {0} to {1} AI empires", String(MIN_SEATS - 1), String(MAX_PLAYERS - 1))}</span>
         </button>
-        <button className="btn big" disabled={!online?.relay} onClick={openMultiplayer}>
-          Multiplayer
-          <span className="btn-sub">{online?.relay ? 'Host or join a game online' : 'Online play is unavailable in this version'}</span>
+        <button className="btn big" disabled={!online?.relay} onClick={openMultiplayer}>{translate("Multiplayer")}<span className="btn-sub">{online?.relay ? translate("Host or join a game online") : translate("Online play is unavailable in this version")}</span>
 
         </button>
         {!continuePrimary && continueButton}
-        <button className="btn big quiet" onClick={() => pickSaveFile(askThenLoad, (m) => set({ error: m }))}>
-          Load Game…
-        </button>
-        <button className="btn big quiet" onClick={openGuide}>How to Play</button>
+        <button className="btn big quiet" onClick={() => pickSaveFile(askThenLoad, (m) => set({ error: m }))}>{translate("Load Game…")}</button>
+        <button className="btn big quiet" onClick={openGuide}>{translate("How to Play")}</button>
         <Settings />
       </div>
       {uploadsGames() && (
-        <p className="title-hosted-note title-upload-note">
-          Games you play here are uploaded, without player names, to help improve the AI.{' '}
-          <a href={PRIVACY_URL} target="_blank" rel="noreferrer">Privacy</a>
+        <p className="title-hosted-note title-upload-note">{translate("Games you play here are uploaded, without player names, to help improve the AI.")}{' '}
+          <a href={PRIVACY_URL} target="_blank" rel="noreferrer">{translate("Privacy")}</a>
         </p>
       )}
     </>
@@ -311,10 +303,10 @@ function MultiplayerMenu({ hostSave, onBack }: { hostSave: SaveFile | null; onBa
         {online?.relay ? (
           <>
             <label className="mp-name">
-              <span className="mp-label">Your name</span>
+              <span className="mp-label">{translate("Your name")}</span>
               <input
                 className="lobby-input"
-                aria-label="Your name"
+                aria-label={translate("Your name")}
                 value={name}
                 maxLength={MAX_PLAYER_NAME}
                 disabled={busy}
@@ -324,14 +316,14 @@ function MultiplayerMenu({ hostSave, onBack }: { hostSave: SaveFile | null; onBa
             {/* Two doors of the same size, side by side: one player hosts, the others join. */}
             <div className="mp-doors">
               <section className="mp-door" aria-labelledby="mp-host-head">
-                <DoorHead id="mp-host-head" kind="host" title="Host" lede="Set up a game. Friends join you." />
+                <DoorHead id="mp-host-head" kind="host" title={translate("Host")} lede="Set up a game. Friends join you." />
                 <label className={`mp-field ${codeNote ? 'wrong' : ''}`}>
-                  <span className="mp-label">Private code · optional</span>
+                  <span className="mp-label">{translate("Private code · optional")}</span>
                   <input
                     className="lobby-input"
-                    aria-label="Private code (optional)"
+                    aria-label={translate("Private code (optional)")}
                     aria-invalid={codeNote ? true : undefined}
-                    placeholder="Leave empty for an open game"
+                    placeholder={translate("Leave empty for an open game")}
                     value={code}
                     maxLength={JOIN_CODE_MAX}
                     autoComplete="off"
@@ -347,60 +339,52 @@ function MultiplayerMenu({ hostSave, onBack }: { hostSave: SaveFile | null; onBa
                       else void hostOnline();
                     }}
                   />
-                  <span className="mp-hint">{codeNote ?? (code ? 'Friends type this code to take a seat.' : 'Add a code if you want to lock your game.')}</span>
+                  <span className="mp-hint">{codeNote ?? (code ? translate("Friends type this code to take a seat.") : translate("Add a code if you want to lock your game."))}</span>
                 </label>
                 <div className="mp-door-fill" />
                 {hostSave ? (
-                  <button className={`btn big mp-door-main ${savePrimary ? 'primary' : ''}`} disabled={busy || !!codeNote} onClick={hostFromSave}>
-                    Host this save
-                    <span className="btn-sub">
-                      {resuming === 'starting' ? <><span className="spinner" /> Opening your game…</>
-                        : resuming === 'failed' ? 'Try again'
-                        : `${peoplesLabel(undefined, hostSave.names)} · Turn ${hostSave.turn}`}
+                  <button className={`btn big mp-door-main ${savePrimary ? 'primary' : ''}`} disabled={busy || !!codeNote} onClick={hostFromSave}>{translate("Host this save")}<span className="btn-sub">
+                      {resuming === 'starting' ? <><span className="spinner" />{translate(" Opening your game…")}</>
+                        : resuming === 'failed' ? translate("Try again")
+                        : translate("{0} · Turn {1}", String(peoplesLabel(undefined, hostSave.names)), String(hostSave.turn))}
                     </span>
                   </button>
                 ) : (
-                  <button className={`btn big mp-door-main ${hostPrimary ? 'primary' : ''}`} disabled={busy || !!codeNote} onClick={hostOnline}>
-                    Host Game
-                    <span className="btn-sub">
-                      {hosting === 'starting' ? <><span className="spinner" /> Opening your game…</>
-                        : hosting === 'failed' ? (refusal ? retryLine(refusal.kind, refusal.retryAfterS) : 'Try again') : 'Start a new game'}
+                  <button className={`btn big mp-door-main ${hostPrimary ? 'primary' : ''}`} disabled={busy || !!codeNote} onClick={hostOnline}>{translate("Host Game")}<span className="btn-sub">
+                      {hosting === 'starting' ? <><span className="spinner" />{translate(" Opening your game…")}</>
+                        : hosting === 'failed' ? (refusal ? retryLine(refusal.kind, refusal.retryAfterS) : translate("Try again")) : translate("Start a new game")}
                     </span>
                   </button>
                 )}
                 {hostSave ? (
                   <button className="mp-door-link" disabled={busy || !!codeNote} onClick={hostOnline}>
-                    {hosting === 'starting' ? <><span className="spinner" /> Opening your game…</>
-                      : 'Host a new game instead'}
+                    {hosting === 'starting' ? <><span className="spinner" />{translate(" Opening your game…")}</>
+                      : translate("Host a new game instead")}
                   </button>
                 ) : (
                   <button className="mp-door-link" disabled={busy || !!codeNote} onClick={hostFromSave}>
-                    {resuming === 'starting' ? <><span className="spinner" /> Opening your saved game…</>
-                      : 'Host a saved game…'}
+                    {resuming === 'starting' ? <><span className="spinner" />{translate(" Opening your saved game…")}</>
+                      : translate("Host a saved game…")}
                   </button>
                 )}
               </section>
               <section className="mp-door" aria-labelledby="mp-join-head">
-                <DoorHead id="mp-join-head" kind="join" title="Join" lede="Take a seat in a friend's game." />
+                <DoorHead id="mp-join-head" kind="join" title={translate("Join")} lede="Take a seat in a friend's game." />
                 <div className="mp-field">
-                  <span className="mp-label">Hosted games</span>
+                  <span className="mp-label">{translate("Hosted games")}</span>
                   <OpenGamesList limit={JOIN_DOOR_GAMES} onCount={setOpenGames} />
                 </div>
                 <div className="mp-door-fill" />
-                <button className={`btn big mp-door-main ${joinPrimary ? 'primary' : ''}`} disabled={busy} onClick={() => goto('online')}>
-                  Join Game
-                  <span className="btn-sub">{openGames !== null && openGames > JOIN_DOOR_GAMES ? `See all ${openGames} hosted games` : 'See the hosted games'}</span>
+                <button className={`btn big mp-door-main ${joinPrimary ? 'primary' : ''}`} disabled={busy} onClick={() => goto('online')}>{translate("Join Game")}<span className="btn-sub">{openGames !== null && openGames > JOIN_DOOR_GAMES ? translate("See all {0} hosted games", String(openGames)) : translate("See the hosted games")}</span>
                 </button>
-                <p className="mp-door-foot">Got an invite link? Just open it.</p>
+                <p className="mp-door-foot">{translate("Got an invite link? Just open it.")}</p>
               </section>
             </div>
           </>
         ) : (
-          <p className="title-hosted-note">Online play is unavailable in this version.</p>
+          <p className="title-hosted-note">{translate("Online play is unavailable in this version.")}</p>
         )}
-        <button className="btn quiet" onClick={onBack}>
-          ← Back
-        </button>
+        <button className="btn quiet" onClick={onBack}>{translate("← Back")}</button>
       </div>
     </>
   );
@@ -428,6 +412,7 @@ function DoorHead({ id, kind, title, lede }: { id: string; kind: 'host' | 'join'
 
 /** Settings open in a modal over the title, so the menu never changes size. */
 function Settings() {
+  const canChangeLanguage = useGame((state) => state.views === null);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const close = () => {
@@ -436,10 +421,8 @@ function Settings() {
   };
   return (
     <div className="title-settings">
-      <button ref={trigger} className="btn big quiet title-divided" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
-        Settings
-      </button>
-      {open && <SettingsDialog onClose={close} />}
+      <button ref={trigger} className="btn big quiet title-divided" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>{translate("Settings")}</button>
+      {open && <SettingsDialog onClose={close} allowLanguageChange={canChangeLanguage} />}
     </div>
   );
 }

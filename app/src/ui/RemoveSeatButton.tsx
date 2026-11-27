@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useRef, useState } from 'react';
 
 /**
@@ -16,9 +17,7 @@ export function RemoveSeatButton({ name, onRemove, disabled = false }: { name: s
   }, [asking]);
   if (!asking) {
     return (
-      <button className="btn danger remove-player" disabled={disabled} onClick={() => setAsking(true)} aria-label={`Remove ${name}`}>
-        Remove
-      </button>
+      <button className="btn danger remove-player" disabled={disabled} onClick={() => setAsking(true)} aria-label={translate("Remove {0}", String(name))}>{translate("Remove")}</button>
     );
   }
   return (
@@ -26,7 +25,7 @@ export function RemoveSeatButton({ name, onRemove, disabled = false }: { name: s
       ref={confirm}
       className="remove-confirm"
       role="alertdialog"
-      aria-label={`Remove ${name}?`}
+      aria-label={translate("Remove {0}?", String(name))}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
           e.stopPropagation();
@@ -35,19 +34,15 @@ export function RemoveSeatButton({ name, onRemove, disabled = false }: { name: s
         }
       }}
     >
-      <span className="remove-ask">Remove {name}?</span>
-      <button ref={keep} className="btn" onClick={() => setAsking(false)}>
-        Keep
-      </button>
+      <span className="remove-ask">{translate("Remove ")}{name}?</span>
+      <button ref={keep} className="btn" onClick={() => setAsking(false)}>{translate("Keep")}</button>
       <button
         className="btn danger confirm"
         onClick={() => {
           setAsking(false);
           onRemove();
         }}
-      >
-        Remove
-      </button>
+      >{translate("Remove")}</button>
     </span>
   );
 }

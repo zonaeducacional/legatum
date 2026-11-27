@@ -1,3 +1,4 @@
+import { locale, translate } from './locale';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './brand/tokens.css';
@@ -16,6 +17,12 @@ import { loadTerrainSprites } from './map/terrainVariant';
 import { loadWasmModule, wasmAvailable } from './wasmClient';
 import { CrashCard, RootErrorBoundary, installGlobalErrorHandlers } from './ui/CrashScreen';
 import { NarrowGate } from './ui/NarrowPlate';
+
+document.documentElement.lang = locale;
+document.title = translate(document.title);
+for (const element of document.querySelectorAll('.boot-line, .boot-help')) {
+  if (element.textContent) element.textContent = translate(element.textContent);
+}
 
 // First, so an error anywhere below is logged and a fatal one reaches the crash card, not a blank page.
 installGlobalErrorHandlers();

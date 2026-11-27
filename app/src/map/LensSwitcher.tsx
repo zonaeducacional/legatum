@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { COLONIA_RING_KEY, COLONIA_SITE_RULE } from '../goalCities';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { Hex, PlayerPublic } from '../types';
@@ -73,20 +74,20 @@ export function LensSwitcher({ lens, onChange, sites, onInspect, settlerId, play
   const best = sites.filter((s) => s.rank !== null).sort((a, b) => a.rank! - b.rank!);
   const coloniaBest = coloniaFounder && best.length > 0 && best.every((s) => s.colonia);
   const settleLegend = <div className="settle-legend">
-    <p>Better places to found a city are darker green. {touch ? 'Tap' : 'Hover'} a tile for why. No tint: not a site.</p>
-    <div className="settle-scale" aria-label="Site quality, from poor to exceptional">{SETTLE_BANDS.map((band) => <span key={band} data-settle-band={band} title={`${band}: site quality ${bandRange(band)}. The same scale on every map.`}><i className={`settle-swatch band-${band.toLowerCase()}`} aria-hidden="true" /><em>{band}</em></span>)}</div>
+    <p>{translate("Better places to found a city are darker green. ")}{touch ? translate("Tap") : 'Hover'}{translate(" a tile for why. No tint: not a site.")}</p>
+    <div className="settle-scale" aria-label={translate("Site quality, from poor to exceptional")}>{SETTLE_BANDS.map((band) => <span key={band} data-settle-band={band} title={translate("{0}: site quality {1}. The same scale on every map.", String(band), String(bandRange(band)))}><i className={`settle-swatch band-${band.toLowerCase()}`} aria-hidden="true" /><em>{band}</em></span>)}</div>
     {coloniaFounder && (sites.some((s) => s.colonia)
       ? <p className="settle-colonia-key" data-testid="settle-colonia-key"><i className="settle-ring-gilt" aria-hidden="true" />{COLONIA_RING_KEY}</p>
-      : <p className="settle-colonia-key none" data-testid="settle-colonia-none"><i className="settle-ring-empty" aria-hidden="true" />No site you know founds your Colonia Victrix. {COLONIA_SITE_RULE}</p>)}
+      : <p className="settle-colonia-key none" data-testid="settle-colonia-none"><i className="settle-ring-empty" aria-hidden="true" />{translate("No site you know founds your Colonia Victrix. ")}{COLONIA_SITE_RULE}</p>)}
   </div>;
-  return <section ref={panel} className="map-lenses" data-overlay-slot="map-tools" data-compact={compact} data-chip={chip || undefined} data-open={compact && open} aria-label="Map options" onKeyDown={(e) => {
+  return <section ref={panel} className="map-lenses" data-overlay-slot="map-tools" data-compact={compact} data-chip={chip || undefined} data-open={compact && open} aria-label={translate("Map options")} onKeyDown={(e) => {
     if (compact && open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
   }}>
-    {compact && <button ref={toggle} type="button" className="lens-toggle" aria-label={chip ? `Lens: ${LENS_NAMES[lens]}` : undefined} aria-expanded={open} aria-controls={contentId} onClick={() => setOpen(!open)}>{chip ? 'Lens' : <>Lens: {LENS_NAMES[lens]}</>}{overlaysOn.length > 0 && <span className="lens-toggle-overlays"> · {overlaysOn.map((o) => OVERLAY_NAMES[o]).join(', ')}</span>}</button>}
-    <div id={contentId} className="lens-content" data-overlay-slot={phone && open ? 'map-inspector' : undefined} hidden={compact && !open} role={compact ? 'region' : undefined} aria-label={compact ? 'Choose map options' : undefined}>
-    {compact && <div className="lens-sheet-head"><b>Choose map options</b><button className="btn quiet" aria-label="Close map options" onClick={close}>Close</button></div>}
+    {compact && <button ref={toggle} type="button" className="lens-toggle" aria-label={chip ? translate("Lens: {0}", String(LENS_NAMES[lens])) : undefined} aria-expanded={open} aria-controls={contentId} onClick={() => setOpen(!open)}>{chip ? translate("Lens") : <>{translate("Lens: ")}{LENS_NAMES[lens]}</>}{overlaysOn.length > 0 && <span className="lens-toggle-overlays"> · {overlaysOn.map((o) => OVERLAY_NAMES[o]).join(', ')}</span>}</button>}
+    <div id={contentId} className="lens-content" data-overlay-slot={phone && open ? 'map-inspector' : undefined} hidden={compact && !open} role={compact ? 'region' : undefined} aria-label={compact ? translate("Choose map options") : undefined}>
+    {compact && <div className="lens-sheet-head"><b>{translate("Choose map options")}</b><button className="btn quiet" aria-label={translate("Close map options")} onClick={close}>{translate("Close")}</button></div>}
     <div className="lens-bar">
-    <div role="radiogroup" aria-label="Map lens" className="lens-options" onKeyDown={(e) => {
+    <div role="radiogroup" aria-label={translate("Map lens")} className="lens-options" onKeyDown={(e) => {
       const step = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0;
       if (!step && e.key !== 'Home' && e.key !== 'End') return;
       e.preventDefault();
@@ -107,9 +108,9 @@ export function LensSwitcher({ lens, onChange, sites, onInspect, settlerId, play
     {lens === 'settle' && <div className="lens-legend" aria-live="polite">
       <>
         {!persistentLegend && settleLegend}
-        {best.length ? <><p className="settle-top-key" data-testid="settle-top-key">{settlerId === null ? 'Top three from your capital, marked on the map:' : coloniaBest ? 'Top three Colonia sites for this veteran, marked on the map:' : `Top three for this ${founderName}, marked on the map:`}</p><div className={`settle-recommendations${coloniaBest ? ' colonia' : ''}`} aria-label="Recommended settlement sites">{best.map((s) => <button className="btn" key={s.rank} data-settle-rank={s.rank} onClick={() => { if (compact) close(); onInspect(s.pos); }} aria-label={s.rank === 1 ? (coloniaBest ? 'Inspect best Colonia site' : 'Inspect best spot') : `Inspect recommended site ${s.rank}`}>{s.rank === 1 ? (coloniaBest ? 'Best Colonia site' : 'Best spot') : `#${s.rank}`}</button>)}</div></>
-          : <p>No safe reachable recommendations. Explore more land or clear nearby threats.</p>}
-        {settlerId === null && <p>Travel is counted from your capital. Select or train a Settler to compare from its position.</p>}
+        {best.length ? <><p className="settle-top-key" data-testid="settle-top-key">{settlerId === null ? translate("Top three from your capital, marked on the map:") : coloniaBest ? translate("Top three Colonia sites for this veteran, marked on the map:") : translate("Top three for this {0}, marked on the map:", String(founderName))}</p><div className={`settle-recommendations${coloniaBest ? ' colonia' : ''}`} aria-label={translate("Recommended settlement sites")}>{best.map((s) => <button className="btn" key={s.rank} data-settle-rank={s.rank} onClick={() => { if (compact) close(); onInspect(s.pos); }} aria-label={s.rank === 1 ? (coloniaBest ? translate("Inspect best Colonia site") : translate("Inspect best spot")) : translate("Inspect recommended site {0}", String(s.rank))}>{s.rank === 1 ? (coloniaBest ? translate("Best Colonia site") : translate("Best spot")) : `#${s.rank}`}</button>)}</div></>
+          : <p>{translate("No safe reachable recommendations. Explore more land or clear nearby threats.")}</p>}
+        {settlerId === null && <p>{translate("Travel is counted from your capital. Select or train a Settler to compare from its position.")}</p>}
       </>
     </div>}
     </div>

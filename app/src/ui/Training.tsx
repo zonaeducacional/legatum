@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useState } from 'react';
 import { useGame } from '../store';
 import { battleAction, cardText, chipText } from '../training';
@@ -25,8 +26,7 @@ export function TrainingLine() {
   const p = training.progress;
   return (
     <span className="turn-training" data-testid="training-chip" aria-label={chipText(p)}>
-      <span className="training-chip-dot" aria-hidden="true" />
-      Training · {p.battles.filter((b) => !b.done).length}
+      <span className="training-chip-dot" aria-hidden="true" />{translate("Training · ")}{p.battles.filter((b) => !b.done).length}
     </span>
   );
 }
@@ -39,8 +39,8 @@ export function TrainingTip() {
   const p = training.progress;
   return <>
     <div className="bd-title">{chipText(p)}</div>
-    <div>Training is a research tool. While you plan, AI empires on Training study each of their battles using the true positions of nearby units, including ones they cannot see. A turn with battles can wait up to {Math.round(training.capMs / 1000)} s after End Turn.</div>
-    <ul className="training-chip-list">{p.battles.map((b, i) => <li key={i}>{battleAction(b, view)}{b.done ? ' · done' : ''}</li>)}</ul>
+    <div>{translate("Training is a research tool. While you plan, AI empires on Training study each of their battles using the true positions of nearby units, including ones they cannot see. A turn with battles can wait up to ")}{Math.round(training.capMs / 1000)}{translate(" s after End Turn.")}</div>
+    <ul className="training-chip-list">{p.battles.map((b, i) => <li key={i}>{battleAction(b, view)}{b.done ? translate(" · done") : ''}</li>)}</ul>
   </>;
 }
 
@@ -58,7 +58,7 @@ export function TrainingCard() {
       <div className="training-card-track" role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)}>
         <span style={{ width: `${Math.round(fraction * 100)}%` }} />
       </div>
-      <div className="training-card-note">Your turn is in. The AI has up to {Math.round(training.capMs / 1000)} s, then plays its best orders.</div>
+      <div className="training-card-note">{translate("Your turn is in. The AI has up to ")}{Math.round(training.capMs / 1000)}{translate(" s, then plays its best orders.")}</div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { locale, translate, translateNames } from './locale';
 // UI-side copy of the display data in crates/core/src/data.rs and the first-playable spec.
 // Numbers here are only for display fallbacks and the client-side path preview; the core is
 // authoritative for every rule.
@@ -28,17 +29,19 @@ const standardUnitStats = RULES.standardUnitStats as Record<Faction, Record<Unit
 const factionBuildingStats = RULES.factionBuildingStats as Record<Faction, Record<BuildingKind, BuildingNumbers>>;
 const standardBuildingStats = RULES.standardBuildingStats as Record<Faction, Record<BuildingKind, BuildingNumbers>>;
 /** What an aircraft's Recon order does, in the one wording every surface uses (core `Order::AirRecon`). */
-export const reconRule = (): string => `Recon scouts any tile within its range and uses the aircraft's order. You see the ${RULES.reconRadius} tiles around it next turn only, so you can order a strike on what it finds.`;
+export const reconRule = (): string => translate("Recon scouts any tile within its range and uses the aircraft's order. You see the {0} tiles around it next turn only, so you can order a strike on what it finds.", String(RULES.reconRadius));
 
 /** What a Fighter on guard does, in the one wording every surface uses (build card, ready card, Air wing, Guide). */
 export const interceptRule = (kind: 'Fighter' | 'StealthFighter' = 'Fighter'): string => kind === 'StealthFighter'
-  ? 'intercepts enemy air strikes within 5 tiles of its city, a Stealth Bomber\u2019s included: the strike fails and the two aircraft trade damage'
-  : `intercepts enemy air strikes within ${RULES.fighterRange} tiles of its city, except a Stealth Bomber\u2019s: the strike fails and the two aircraft trade damage`;
-const CALENDAR_LABELS = RULES.calendarLabels as readonly string[];
+  ? translate("intercepts enemy air strikes within 5 tiles of its city, a Stealth Bomber’s included: the strike fails and the two aircraft trade damage")
+  : translate("intercepts enemy air strikes within {0} tiles of its city, except a Stealth Bomber’s: the strike fails and the two aircraft trade damage", String(RULES.fighterRange));
+const CALENDAR_LABELS = locale === 'pt-BR'
+  ? RULES.calendarLabels.map((year) => year.replace(/ BC$/, ' a.C.').replace(/ AD$/, ' d.C.'))
+  : RULES.calendarLabels;
 /** The display year of a turn, "1040 AD" (core `calendar::calendar_label`, exported with the rules; display only, never a rule). */
 export const calendarLabel = (turn: number): string => CALENDAR_LABELS[Math.min(Math.max(0, Math.floor(turn)), CALENDAR_LABELS.length - 1)];
 /** The one plain line that explains the year wherever it is shown. */
-export const CALENDAR_NOTE = 'The year follows the turn number and changes nothing in the game.';
+export const CALENDAR_NOTE = translate("The year follows the turn number and changes nothing in the game.");
 export const CAPTURE_RESISTANCE_TURNS: number = RULES.captureResistanceTurns;
 export const ignoresWounds = (faction: Faction | undefined, kind: UnitKind): boolean =>
   !!faction && (RULES.woundImmunity[faction] as readonly string[]).includes(kind);
@@ -50,7 +53,7 @@ export const CLASS_BONUS_PERCENT: number = RULES.classBonusPercent;
 /** Core `combat::MOUNTED_CITY_PENALTY_PERCENT`: the percent of its base strength a pre-World War mounted unit loses charging a city. */
 export const MOUNTED_CITY_PENALTY_PERCENT: number = RULES.mountedCityPenaltyPercent;
 /** Display names of every unit kind (core `data::unit_name`). An identifier is the PascalCase of its display name. */
-export const UNIT_NAME = RULES.unitNames as Record<UnitKind, string>;
+export const UNIT_NAME = translateNames(RULES.unitNames as Record<UnitKind, string>);
 /** Moves of every mounted unit (core `data::MOUNTED_MOVES`). */
 export const MOUNTED_MOVES: number = RULES.mountedMoves;
 /** The Tank's moves (core `data::TANK_MOVES`): one more than the rest of the mounted class; the Autonomous Armour has one more again. */
@@ -146,14 +149,14 @@ export const KESHIG_KIND = RULES.keshig.kind as UnitKind;
 export const attacksInMelee = (kind: UnitKind): boolean => UNIT_STATS[kind].ranged === 0 || unitClass(kind) === 'Mounted';
 /** The era a unit arrives in (rules `eraTier`, 0 = Ancient). */
 export const unitEraTier = (kind: UnitKind): number => UNIT_DATA[kind].eraTier;
-export const CLASS_NAME: Record<UnitClass, string> = { Melee: 'Melee line', Ranged: 'Ranged', Mounted: 'Mounted', Air: 'Air' };
+export const CLASS_NAME: Record<UnitClass, string> = { Melee: translate("Melee line"), Ranged: translate("Ranged"), Mounted: translate("Mounted"), Air: translate("Air") };
 
 /** What each class does, in plain words (the triangle, with the numbers). */
 export const CLASS_NOTE: Record<UnitClass, string> = {
-  Melee: `Beats mounted: +${CLASS_BONUS_PERCENT}% strength against mounted units, attacking or defending.`,
-  Ranged: 'Beats the melee line: strikes from range with no retaliation.',
-  Mounted: `Beats ranged: +${CLASS_BONUS_PERCENT}% strength charging ranged units. Horses have −${MOUNTED_CITY_PENALTY_PERCENT}% strength charging a city.`,
-  Air: 'Based in a city; strikes from the air.',
+  Melee: translate("Beats mounted: +{0}% strength against mounted units, attacking or defending.", String(CLASS_BONUS_PERCENT)),
+  Ranged: translate("Beats the melee line: strikes from range with no retaliation."),
+  Mounted: translate("Beats ranged: +{0}% strength charging ranged units. Horses have −{1}% strength charging a city.", String(CLASS_BONUS_PERCENT), String(MOUNTED_CITY_PENALTY_PERCENT)),
+  Air: translate("Based in a city; strikes from the air."),
 };
 
 /** Siege's rule, in one wording for the unit card, tech card and Guide. */
@@ -186,43 +189,43 @@ export const canHaveSiege = (kind: UnitKind): boolean => landMilitary(kind) && !
 const MELEE_NOTE = `+${CLASS_BONUS_PERCENT}% strength against mounted units.`;
 const MOUNTED_NOTE = `+${CLASS_BONUS_PERCENT}% strength charging ranged units, −${MOUNTED_CITY_PENALTY_PERCENT}% charging a city.`;
 const UNIT_COPY: Record<UnitKind, { summary: string; blurb: string }> = {
-  Scout: { summary: 'Explores quickly and finds ruins and rivals', blurb: 'Fast explorer. Finds ruins and rivals.' },
-  Settler: { summary: 'Founds a city. Costs 1 population.', blurb: 'Founds a new city. A city needs 2 population to train one, and loses 1 population when it does.' },
-  HeirToTheThrone: { summary: `Whoever holds him scores ${RULES.factionGoals.Byzantium.vp} VP`, blurb: `The last heir of the old empire, a civilian. Whoever holds him scores ${RULES.factionGoals.Byzantium.vp} VP.` },
-  Spearman: { summary: 'Holds ground and takes cities; strong against mounted', blurb: `The spear line: holds ground and takes cities. ${MELEE_NOTE}` },
-  Phalangite: { summary: 'Holds ground and takes cities; strong against mounted', blurb: `The pike phalanx of the Classical age. ${MELEE_NOTE}` },
-  Pikeman: { summary: 'Holds ground and takes cities; strong against mounted', blurb: `The pike line of the Medieval age. ${MELEE_NOTE}` },
-  Musketman: { summary: 'Holds ground and takes cities; strong against mounted', blurb: `The musket line of the Renaissance. ${MELEE_NOTE}` },
-  Rifleman: { summary: 'Holds ground and takes cities; strong against mounted', blurb: `The rifle line of the Industrial age. ${MELEE_NOTE}` },
-  TrenchInfantry: { summary: 'Holds ground and takes cities; strong against mounted', blurb: `The trench line of the Machine Age. ${MELEE_NOTE}` },
-  Infantry: { summary: 'World War infantry; takes cities without class bonuses', blurb: 'The infantry of the World War era. No class bonuses from here on.' },
-  MechanisedInfantry: { summary: `Infantry with ${RULES.mechanisedInfantryMoves} moves, keeping pace with armour; takes cities`, blurb: `Modern infantry in armoured carriers: ${RULES.mechanisedInfantryMoves} moves, so it keeps up with a Tank. Takes cities.` },
-  HunterKiller: { summary: 'Armed autonomous ground robot; takes cities', blurb: `A four-legged armed autonomous robot on the melee line. Mechanised Infantry upgrades to it. No class bonuses from the World War era on.` },
-  Archer: { summary: 'Strikes from 2 tiles away without retaliation', blurb: 'Strikes from 2 tiles away, with no retaliation.' },
-  CompositeArcher: { summary: 'Strikes from 2 tiles away without retaliation', blurb: 'Classical composite bow. Strikes from 2 tiles away, with no retaliation.' },
-  Crossbowman: { summary: 'Strikes from 2 tiles away without retaliation', blurb: 'Medieval crossbow line. Strikes from 2 tiles away, with no retaliation.' },
-  Arquebusier: { summary: 'Strikes from 2 tiles away without retaliation', blurb: 'Renaissance gunpowder shooters. Strike from 2 tiles away, with no retaliation.' },
-  FieldCannon: { summary: 'Strikes from 2 tiles away without retaliation', blurb: 'Industrial gun line. Strikes from 2 tiles away, with no retaliation.' },
-  Howitzer: { summary: 'Indirect fire and built-in Siege', blurb: 'Machine Age gun line. Fires over terrain from 2 tiles away. Its built-in Siege covers Walls up to level V.' },
-  Artillery: { summary: 'Indirect fire and built-in Siege', blurb: 'World War gun line. Fires over terrain at visible targets. Its built-in Siege covers Walls up to level VI.' },
-  RocketArtillery: { summary: `Indirect fire from ${RULES.rocketArtilleryRange} tiles away; built-in Siege`, blurb: `Modern rocket launchers. Fire over terrain from ${RULES.rocketArtilleryRange} tiles away. Their built-in Siege covers Walls up to level VII.` },
-  CombatDrone: { summary: 'Quick indirect fire and built-in Siege', blurb: 'Future strike drones. Quick, and fire over terrain at visible targets. Their built-in Siege covers Walls up to level VIII.' },
-  Horseman: { summary: 'Fast riders; strong against ranged units', blurb: `Fast riders. ${MOUNTED_NOTE}` },
-  Cataphract: { summary: 'Armoured riders; strong against ranged units', blurb: `Armoured lancers of the Classical age. ${MOUNTED_NOTE}` },
-  Knight: { summary: 'Armoured riders; strong against ranged units', blurb: `Armoured riders of the Medieval age. ${MOUNTED_NOTE}` },
-  Cuirassier: { summary: 'Fast riders; strong against ranged units', blurb: `Breastplated heavy horse of the Renaissance. ${MOUNTED_NOTE}` },
-  Cavalry: { summary: 'Fast riders; strong against ranged units', blurb: `Sabre cavalry of the Industrial age. ${MOUNTED_NOTE}` },
-  EarlyTank: { summary: `Slow first armour, ${EARLY_TANK_MOVES} moves; strong against ranged units`, blurb: `The first armour, of the Machine Age. +${CLASS_BONUS_PERCENT}% strength charging ranged units, with no penalty charging a city.` },
-  Tank: { summary: `Heavy armour with ${TANK_MOVES} moves`, blurb: `Armour of the World War era. ${TANK_MOVES} moves. No class bonuses from the World War era on.` },
-  MainBattleTank: { summary: `Modern armour with ${TANK_MOVES} moves`, blurb: `Armour of the Modern era, stronger than the Tank. ${TANK_MOVES} moves. No class bonuses.` },
-  AutonomousArmour: { summary: `Unmanned armour with ${AUTONOMOUS_ARMOUR_MOVES} moves`, blurb: `Unmanned armour of the Future era. ${AUTONOMOUS_ARMOUR_MOVES} moves. No class bonuses.` },
-  Biplane: { summary: `Sees ${RULES.aircraftSight} tiles around its city, strikes ${RULES.biplaneStrikeRange} tiles away and guards ${RULES.biplaneGuardRange}`, blurb: `Its strikes take no retaliation and do ${RULES.biplaneCityDamagePercent}% damage to city health. Lives in a city's hangar, never on the map.` },
-  Fighter: { summary: `Guards ${RULES.fighterRange} tiles against air strikes, or strikes up to ${RULES.fighterStrikeRange} tiles away`, blurb: `Its strikes take no retaliation. Lives in a city's hangar, never on the map.` },
-  JetFighter: { summary: `Guards ${RULES.fighterRange} tiles against air strikes, or strikes up to ${RULES.jetFighterStrikeRange} tiles away`, blurb: `Its strikes take no retaliation. Lives in a city's hangar, never on the map.` },
-  Bomber: { summary: `Strikes units or cities within ${RULES.bomberRange} tiles, +${siegeBonusOf('Bomber')} vs city health`, blurb: `Strikes with no retaliation and +${siegeBonusOf('Bomber')} against city health. Lives in a city's hangar, never on the map.` },
-  JetBomber: { summary: `Strikes units or cities within ${RULES.jetBomberRange} tiles, +${siegeBonusOf('JetBomber')} vs city health`, blurb: `Strikes with no retaliation and +${siegeBonusOf('JetBomber')} against city health. Lives in a city's hangar, never on the map.` },
-  StealthFighter: { summary: 'Strikes up to 7 tiles away; guards 5 tiles around its city', blurb: `The only aircraft that stops a Stealth Bomber. Lives in a city's hangar, never on the map.` },
-  StealthBomber: { summary: 'Strikes up to 10 tiles away; only Stealth Fighters intercept', blurb: `Strikes with no retaliation and +${siegeBonusOf('StealthBomber')} against city health. Lives in a city's hangar, never on the map.` },
+  Scout: { summary: translate("Explores quickly and finds ruins and rivals"), blurb: translate("Fast explorer. Finds ruins and rivals.") },
+  Settler: { summary: translate("Founds a city. Costs 1 population."), blurb: translate("Founds a new city. A city needs 2 population to train one, and loses 1 population when it does.") },
+  HeirToTheThrone: { summary: translate("Whoever holds him scores {0} VP", String(RULES.factionGoals.Byzantium.vp)), blurb: translate("The last heir of the old empire, a civilian. Whoever holds him scores {0} VP.", String(RULES.factionGoals.Byzantium.vp)) },
+  Spearman: { summary: translate("Holds ground and takes cities; strong against mounted"), blurb: translate("The spear line: holds ground and takes cities. {0}", String(MELEE_NOTE)) },
+  Phalangite: { summary: translate("Holds ground and takes cities; strong against mounted"), blurb: translate("The pike phalanx of the Classical age. {0}", String(MELEE_NOTE)) },
+  Pikeman: { summary: translate("Holds ground and takes cities; strong against mounted"), blurb: translate("The pike line of the Medieval age. {0}", String(MELEE_NOTE)) },
+  Musketman: { summary: translate("Holds ground and takes cities; strong against mounted"), blurb: translate("The musket line of the Renaissance. {0}", String(MELEE_NOTE)) },
+  Rifleman: { summary: translate("Holds ground and takes cities; strong against mounted"), blurb: translate("The rifle line of the Industrial age. {0}", String(MELEE_NOTE)) },
+  TrenchInfantry: { summary: translate("Holds ground and takes cities; strong against mounted"), blurb: translate("The trench line of the Machine Age. {0}", String(MELEE_NOTE)) },
+  Infantry: { summary: translate("World War infantry; takes cities without class bonuses"), blurb: translate("The infantry of the World War era. No class bonuses from here on.") },
+  MechanisedInfantry: { summary: translate("Infantry with {0} moves, keeping pace with armour; takes cities", String(RULES.mechanisedInfantryMoves)), blurb: translate("Modern infantry in armoured carriers: {0} moves, so it keeps up with a Tank. Takes cities.", String(RULES.mechanisedInfantryMoves)) },
+  HunterKiller: { summary: translate("Armed autonomous ground robot; takes cities"), blurb: translate("A four-legged armed autonomous robot on the melee line. Mechanised Infantry upgrades to it. No class bonuses from the World War era on.") },
+  Archer: { summary: translate("Strikes from 2 tiles away without retaliation"), blurb: translate("Strikes from 2 tiles away, with no retaliation.") },
+  CompositeArcher: { summary: translate("Strikes from 2 tiles away without retaliation"), blurb: translate("Classical composite bow. Strikes from 2 tiles away, with no retaliation.") },
+  Crossbowman: { summary: translate("Strikes from 2 tiles away without retaliation"), blurb: translate("Medieval crossbow line. Strikes from 2 tiles away, with no retaliation.") },
+  Arquebusier: { summary: translate("Strikes from 2 tiles away without retaliation"), blurb: translate("Renaissance gunpowder shooters. Strike from 2 tiles away, with no retaliation.") },
+  FieldCannon: { summary: translate("Strikes from 2 tiles away without retaliation"), blurb: translate("Industrial gun line. Strikes from 2 tiles away, with no retaliation.") },
+  Howitzer: { summary: translate("Indirect fire and built-in Siege"), blurb: translate("Machine Age gun line. Fires over terrain from 2 tiles away. Its built-in Siege covers Walls up to level V.") },
+  Artillery: { summary: translate("Indirect fire and built-in Siege"), blurb: translate("World War gun line. Fires over terrain at visible targets. Its built-in Siege covers Walls up to level VI.") },
+  RocketArtillery: { summary: translate("Indirect fire from {0} tiles away; built-in Siege", String(RULES.rocketArtilleryRange)), blurb: translate("Modern rocket launchers. Fire over terrain from {0} tiles away. Their built-in Siege covers Walls up to level VII.", String(RULES.rocketArtilleryRange)) },
+  CombatDrone: { summary: translate("Quick indirect fire and built-in Siege"), blurb: translate("Future strike drones. Quick, and fire over terrain at visible targets. Their built-in Siege covers Walls up to level VIII.") },
+  Horseman: { summary: translate("Fast riders; strong against ranged units"), blurb: translate("Fast riders. {0}", String(MOUNTED_NOTE)) },
+  Cataphract: { summary: translate("Armoured riders; strong against ranged units"), blurb: translate("Armoured lancers of the Classical age. {0}", String(MOUNTED_NOTE)) },
+  Knight: { summary: translate("Armoured riders; strong against ranged units"), blurb: translate("Armoured riders of the Medieval age. {0}", String(MOUNTED_NOTE)) },
+  Cuirassier: { summary: translate("Fast riders; strong against ranged units"), blurb: translate("Breastplated heavy horse of the Renaissance. {0}", String(MOUNTED_NOTE)) },
+  Cavalry: { summary: translate("Fast riders; strong against ranged units"), blurb: translate("Sabre cavalry of the Industrial age. {0}", String(MOUNTED_NOTE)) },
+  EarlyTank: { summary: translate("Slow first armour, {0} moves; strong against ranged units", String(EARLY_TANK_MOVES)), blurb: translate("The first armour, of the Machine Age. +{0}% strength charging ranged units, with no penalty charging a city.", String(CLASS_BONUS_PERCENT)) },
+  Tank: { summary: translate("Heavy armour with {0} moves", String(TANK_MOVES)), blurb: translate("Armour of the World War era. {0} moves. No class bonuses from the World War era on.", String(TANK_MOVES)) },
+  MainBattleTank: { summary: translate("Modern armour with {0} moves", String(TANK_MOVES)), blurb: translate("Armour of the Modern era, stronger than the Tank. {0} moves. No class bonuses.", String(TANK_MOVES)) },
+  AutonomousArmour: { summary: translate("Unmanned armour with {0} moves", String(AUTONOMOUS_ARMOUR_MOVES)), blurb: translate("Unmanned armour of the Future era. {0} moves. No class bonuses.", String(AUTONOMOUS_ARMOUR_MOVES)) },
+  Biplane: { summary: translate("Sees {0} tiles around its city, strikes {1} tiles away and guards {2}", String(RULES.aircraftSight), String(RULES.biplaneStrikeRange), String(RULES.biplaneGuardRange)), blurb: translate("Its strikes take no retaliation and do {0}% damage to city health. Lives in a city's hangar, never on the map.", String(RULES.biplaneCityDamagePercent)) },
+  Fighter: { summary: translate("Guards {0} tiles against air strikes, or strikes up to {1} tiles away", String(RULES.fighterRange), String(RULES.fighterStrikeRange)), blurb: translate("Its strikes take no retaliation. Lives in a city's hangar, never on the map.") },
+  JetFighter: { summary: translate("Guards {0} tiles against air strikes, or strikes up to {1} tiles away", String(RULES.fighterRange), String(RULES.jetFighterStrikeRange)), blurb: translate("Its strikes take no retaliation. Lives in a city's hangar, never on the map.") },
+  Bomber: { summary: translate("Strikes units or cities within {0} tiles, +{1} vs city health", String(RULES.bomberRange), String(siegeBonusOf('Bomber'))), blurb: translate("Strikes with no retaliation and +{0} against city health. Lives in a city's hangar, never on the map.", String(siegeBonusOf('Bomber'))) },
+  JetBomber: { summary: translate("Strikes units or cities within {0} tiles, +{1} vs city health", String(RULES.jetBomberRange), String(siegeBonusOf('JetBomber'))), blurb: translate("Strikes with no retaliation and +{0} against city health. Lives in a city's hangar, never on the map.", String(siegeBonusOf('JetBomber'))) },
+  StealthFighter: { summary: translate("Strikes up to 7 tiles away; guards 5 tiles around its city"), blurb: translate("The only aircraft that stops a Stealth Bomber. Lives in a city's hangar, never on the map.") },
+  StealthBomber: { summary: translate("Strikes up to 10 tiles away; only Stealth Fighters intercept"), blurb: translate("Strikes with no retaliation and +{0} against city health. Lives in a city's hangar, never on the map.", String(siegeBonusOf('StealthBomber'))) },
 };
 
 export const UNIT_STATS = Object.fromEntries(
@@ -253,82 +256,82 @@ export const BUILDING_STATS: Record<
   BuildingKind,
   { cost: number; yields: Partial<Yields>; cityStrength: number; requires: TechId | null; summary: string; blurb: string; warBuilding?: boolean; predecessor?: BuildingKind; minPopulation?: number }
 > = {
-  RiceStorehouse: { cost: 50, yields: { food: 2 }, cityStrength: 0, requires: null, summary: '+2 Food', blurb: 'Not available to any people yet' },
-  Granary: { cost: 50, yields: { food: 2 }, cityStrength: 0, requires: null, summary: '+2 Food', blurb: '+2 Food' },
-  Workshop: { cost: 60, yields: { production: 2 }, cityStrength: 0, requires: 'BronzeWorking', summary: '+2 Production', blurb: '+2 Production' },
-  Market: { cost: 60, yields: { gold: 3 }, cityStrength: 0, requires: 'Currency', summary: '+3 Gold', blurb: '+3 Gold' },
-  ImperialDiwan: { cost: 300, yields: {}, cityStrength: 0, requires: 'Currency', summary: 'Build after every city has a Revenue Office; whoever holds its city scores 2 VP', blurb: 'India only: build after every owned city has a Revenue Office. Whoever holds its city scores 2 VP.' },
-  Library: { cost: 80, yields: { science: 3 }, cityStrength: 0, requires: 'Writing', summary: '+3 Science', blurb: '+3 Science' },
-  Walls: { cost: 100, yields: {}, cityStrength: 10, requires: 'Masonry', warBuilding: true, summary: '+10 city strength and a Walls bar of 100 that takes hits first. Fires at enemies', blurb: '+10 city strength. Hits land on the Walls first; the city fires at enemies within 2 tiles.' },
-  Supermarket: { cost: 360, yields: { food: 4 }, cityStrength: 0, requires: 'GreenRevolution', predecessor: 'Mill', summary: '+4 Food; upgrades your Mill', blurb: '+4 Food, on top of the Granary and Mill' },
-  AirDefence: { cost: 320, yields: {}, cityStrength: 0, requires: 'GuidedMissiles', summary: 'Meets enemy air strikes on this city', blurb: 'Stops one enemy air strike on this city each turn. Stealth Bombers pass it.' },
-  Mill: { cost: 200, yields: { food: 3 }, cityStrength: 0, requires: 'Feudalism', predecessor: 'Granary', summary: '+3 Food; upgrades your Granary', blurb: '+3 Food' },
-  Forge: { cost: 320, yields: { production: 3 }, cityStrength: 0, requires: 'IronWorking', predecessor: 'Workshop', minPopulation: 4, summary: '+3 Production; upgrades your Workshop', blurb: '+3 Production' },
-  Agoge: { cost: 160, yields: {}, cityStrength: 0, requires: 'Chivalry', warBuilding: true, summary: 'Units trained here start one level higher', blurb: 'Spartan military units trained here start one level higher. Veterans retire here to Honour the Veterans.' },
-  ResearchLab: { cost: 360, yields: { science: 6 }, cityStrength: 0, requires: 'Electronics', predecessor: 'University', minPopulation: 8, summary: '+6 Science; upgrades your University', blurb: '+6 Science, on top of the Library and University' },
-  University: { cost: 240, yields: { science: 4 }, cityStrength: 0, requires: 'Education', predecessor: 'Library', minPopulation: 5, summary: '+4 Science; upgrades your Library', blurb: '+4 Science' },
-  Bank: { cost: 200, yields: { gold: 4 }, cityStrength: 0, requires: 'Banking', predecessor: 'Market', minPopulation: 5, summary: '+4 Gold; upgrades your Market', blurb: '+4 Gold' },
-  StockExchange: { cost: 360, yields: { gold: 6 }, cityStrength: 0, requires: 'Electricity', predecessor: 'Bank', minPopulation: 8, summary: '+6 Gold; upgrades your Bank', blurb: '+6 Gold, on top of the Market and Bank' },
-  Factory: { cost: 440, yields: { production: 5 }, cityStrength: 0, requires: 'Industrialization', predecessor: 'Forge', minPopulation: 6, summary: '+5 Production; upgrades your Forge', blurb: '+5 Production' },
-  UpgradeWalls: { cost: 240, yields: {}, cityStrength: 0, requires: null, warBuilding: true, summary: '+50 Walls for each new level; repairs the Walls', blurb: 'Adds a Walls level, up to one per era you have reached. Walls never heal, so this repairs them.' },
-  GreatLibrary: { cost: 400, yields: {}, cityStrength: 0, requires: 'Philosophy', summary: 'World wonder: whoever holds its tile scores +2 VP', blurb: 'World wonder: whoever holds its tile scores +2 VP. Requires a Library in this city.' },
-  Pyramids: { cost: 360, yields: { production: 1 }, cityStrength: 0, requires: 'Masonry', summary: 'World wonder: +1 Production and +2 held VP', blurb: 'The Pyramids can be completed once in the world. The holder gains +1 Production in its city and +2 VP.' },
-  HagiaSophia: { cost: 400, yields: { science: 2 }, cityStrength: 0, requires: 'Machinery', summary: 'World wonder: +2 Science and +2 held VP', blurb: 'Hagia Sophia can be completed once in the world. The holder gains +2 Science in its city and +2 VP.' },
-  EiffelTower: { cost: 720, yields: { gold: 3 }, cityStrength: 0, requires: 'Steel', summary: 'World wonder: +3 Gold and +2 held VP', blurb: 'One Eiffel Tower can be completed in the world. The holder gains +3 Gold in its city and +2 VP.' },
-  IterFusionReactor: { cost: 900, yields: { science: 4 }, cityStrength: 0, requires: 'FusionPower', summary: 'World wonder: +4 Science and +2 held VP', blurb: 'The ITER Fusion Reactor can be completed once in the world. The holder gains +4 Science in its city and +2 VP.' },
-  RoyalArsenal: { cost: 600, yields: {}, cityStrength: 0, requires: 'Cannonry', summary: 'World wonder: whoever holds its tile scores +2 VP', blurb: 'World wonder: whoever holds its tile scores +2 VP. Requires a Factory in this city.' },
-  GrandBazaar: { cost: 600, yields: {}, cityStrength: 0, requires: 'Banking', summary: 'World wonder: whoever holds its tile scores +2 VP', blurb: 'World wonder: whoever holds its tile scores +2 VP. Own two Banks; build in one of them.' },
-  YamRelayStation: { cost: 600, yields: {}, cityStrength: 0, requires: null, summary: `Links cities by road; whoever holds its tile scores ${RULES.factionGoals.Mongols.vp} VP`, blurb: `Each Mongol empire gets one. It lays roads to every city on the map, and whoever holds its tile scores ${RULES.factionGoals.Mongols.vp} VP.` },
-  Roadworks: { cost: 140, yields: { gold: 1 }, cityStrength: 0, requires: 'Engineering', summary: '+1 Gold; links cities within 8 tiles (12 with Railways)', blurb: '+1 Gold. Builds roads to cities within 8 tiles, or 12 once you know Railways, including cities founded later. Rivals can use them too.' },
+  RiceStorehouse: { cost: 50, yields: { food: 2 }, cityStrength: 0, requires: null, summary: translate("+2 Food"), blurb: translate("Not available to any people yet") },
+  Granary: { cost: 50, yields: { food: 2 }, cityStrength: 0, requires: null, summary: translate("+2 Food"), blurb: translate("+2 Food") },
+  Workshop: { cost: 60, yields: { production: 2 }, cityStrength: 0, requires: 'BronzeWorking', summary: translate("+2 Production"), blurb: translate("+2 Production") },
+  Market: { cost: 60, yields: { gold: 3 }, cityStrength: 0, requires: 'Currency', summary: translate("+3 Gold"), blurb: translate("+3 Gold") },
+  ImperialDiwan: { cost: 300, yields: {}, cityStrength: 0, requires: 'Currency', summary: translate("Build after every city has a Revenue Office; whoever holds its city scores 2 VP"), blurb: translate("India only: build after every owned city has a Revenue Office. Whoever holds its city scores 2 VP.") },
+  Library: { cost: 80, yields: { science: 3 }, cityStrength: 0, requires: 'Writing', summary: translate("+3 Science"), blurb: translate("+3 Science") },
+  Walls: { cost: 100, yields: {}, cityStrength: 10, requires: 'Masonry', warBuilding: true, summary: translate("+10 city strength and a Walls bar of 100 that takes hits first. Fires at enemies"), blurb: translate("+10 city strength. Hits land on the Walls first; the city fires at enemies within 2 tiles.") },
+  Supermarket: { cost: 360, yields: { food: 4 }, cityStrength: 0, requires: 'GreenRevolution', predecessor: 'Mill', summary: translate("+4 Food; upgrades your Mill"), blurb: translate("+4 Food, on top of the Granary and Mill") },
+  AirDefence: { cost: 320, yields: {}, cityStrength: 0, requires: 'GuidedMissiles', summary: translate("Meets enemy air strikes on this city"), blurb: translate("Stops one enemy air strike on this city each turn. Stealth Bombers pass it.") },
+  Mill: { cost: 200, yields: { food: 3 }, cityStrength: 0, requires: 'Feudalism', predecessor: 'Granary', summary: translate("+3 Food; upgrades your Granary"), blurb: translate("+3 Food") },
+  Forge: { cost: 320, yields: { production: 3 }, cityStrength: 0, requires: 'IronWorking', predecessor: 'Workshop', minPopulation: 4, summary: translate("+3 Production; upgrades your Workshop"), blurb: translate("+3 Production") },
+  Agoge: { cost: 160, yields: {}, cityStrength: 0, requires: 'Chivalry', warBuilding: true, summary: translate("Units trained here start one level higher"), blurb: translate("Spartan military units trained here start one level higher. Veterans retire here to Honour the Veterans.") },
+  ResearchLab: { cost: 360, yields: { science: 6 }, cityStrength: 0, requires: 'Electronics', predecessor: 'University', minPopulation: 8, summary: translate("+6 Science; upgrades your University"), blurb: translate("+6 Science, on top of the Library and University") },
+  University: { cost: 240, yields: { science: 4 }, cityStrength: 0, requires: 'Education', predecessor: 'Library', minPopulation: 5, summary: translate("+4 Science; upgrades your Library"), blurb: translate("+4 Science") },
+  Bank: { cost: 200, yields: { gold: 4 }, cityStrength: 0, requires: 'Banking', predecessor: 'Market', minPopulation: 5, summary: translate("+4 Gold; upgrades your Market"), blurb: translate("+4 Gold") },
+  StockExchange: { cost: 360, yields: { gold: 6 }, cityStrength: 0, requires: 'Electricity', predecessor: 'Bank', minPopulation: 8, summary: translate("+6 Gold; upgrades your Bank"), blurb: translate("+6 Gold, on top of the Market and Bank") },
+  Factory: { cost: 440, yields: { production: 5 }, cityStrength: 0, requires: 'Industrialization', predecessor: 'Forge', minPopulation: 6, summary: translate("+5 Production; upgrades your Forge"), blurb: translate("+5 Production") },
+  UpgradeWalls: { cost: 240, yields: {}, cityStrength: 0, requires: null, warBuilding: true, summary: translate("+50 Walls for each new level; repairs the Walls"), blurb: translate("Adds a Walls level, up to one per era you have reached. Walls never heal, so this repairs them.") },
+  GreatLibrary: { cost: 400, yields: {}, cityStrength: 0, requires: 'Philosophy', summary: translate("World wonder: whoever holds its tile scores +2 VP"), blurb: translate("World wonder: whoever holds its tile scores +2 VP. Requires a Library in this city.") },
+  Pyramids: { cost: 360, yields: { production: 1 }, cityStrength: 0, requires: 'Masonry', summary: translate("World wonder: +1 Production and +2 held VP"), blurb: translate("The Pyramids can be completed once in the world. The holder gains +1 Production in its city and +2 VP.") },
+  HagiaSophia: { cost: 400, yields: { science: 2 }, cityStrength: 0, requires: 'Machinery', summary: translate("World wonder: +2 Science and +2 held VP"), blurb: translate("Hagia Sophia can be completed once in the world. The holder gains +2 Science in its city and +2 VP.") },
+  EiffelTower: { cost: 720, yields: { gold: 3 }, cityStrength: 0, requires: 'Steel', summary: translate("World wonder: +3 Gold and +2 held VP"), blurb: translate("One Eiffel Tower can be completed in the world. The holder gains +3 Gold in its city and +2 VP.") },
+  IterFusionReactor: { cost: 900, yields: { science: 4 }, cityStrength: 0, requires: 'FusionPower', summary: translate("World wonder: +4 Science and +2 held VP"), blurb: translate("The ITER Fusion Reactor can be completed once in the world. The holder gains +4 Science in its city and +2 VP.") },
+  RoyalArsenal: { cost: 600, yields: {}, cityStrength: 0, requires: 'Cannonry', summary: translate("World wonder: whoever holds its tile scores +2 VP"), blurb: translate("World wonder: whoever holds its tile scores +2 VP. Requires a Factory in this city.") },
+  GrandBazaar: { cost: 600, yields: {}, cityStrength: 0, requires: 'Banking', summary: translate("World wonder: whoever holds its tile scores +2 VP"), blurb: translate("World wonder: whoever holds its tile scores +2 VP. Own two Banks; build in one of them.") },
+  YamRelayStation: { cost: 600, yields: {}, cityStrength: 0, requires: null, summary: translate("Links cities by road; whoever holds its tile scores {0} VP", String(RULES.factionGoals.Mongols.vp)), blurb: translate("Each Mongol empire gets one. It lays roads to every city on the map, and whoever holds its tile scores {0} VP.", String(RULES.factionGoals.Mongols.vp)) },
+  Roadworks: { cost: 140, yields: { gold: 1 }, cityStrength: 0, requires: 'Engineering', summary: translate("+1 Gold; links cities within 8 tiles (12 with Railways)"), blurb: translate("+1 Gold. Builds roads to cities within 8 tiles, or 12 once you know Railways, including cities founded later. Rivals can use them too.") },
 };
 
 /** What each technology does, in a line (the core table has names, eras and costs). */
 const TECH_BLURB: Record<TechId, string> = {
-  Irrigation: "+1 Food in every city",
-  BronzeWorking: "Unlocks Workshop",
-  Masonry: "Unlocks Walls and the Pyramids; Quarries +1 Production",
-  Currency: "Unlocks Market",
-  Writing: "Unlocks Library",
-  Mathematics: `Unlocks Phalangite; Spearmen can upgrade. Units can buy Siege, which covers Walls up to level I.`,
-  Engineering: "Unlocks Roadworks and Composite Archer; Archers can upgrade",
-  IronWorking: "Unlocks Forge and Cataphract. Mines improve; Horsemen can upgrade",
-  CodeOfLaws: "Each city claims its best tile 2 tiles out",
-  Philosophy: "Unlocks the Great Library; +1 Science in every city",
-  Feudalism: "Unlocks Pikeman and Mill; Phalangites can upgrade",
-  Machinery: "Unlocks Crossbowman and Hagia Sophia. Workshops gain 1 Production. Siege covers Walls up to level II",
-  Chivalry: "Unlocks Knight and Sparta's Agoge. Cataphracts can upgrade to Knights.",
-  Education: "Library → University",
-  CropRotation: "Farms and Pastures upgrade; Granaries +1 Food",
-  Gunpowder: "Unlocks Musketman and Arquebusier; Pikemen and Crossbowmen can upgrade. Reveals Niter",
-  Metallurgy: "Unlocks Cuirassier; Knights can upgrade. Siege covers Walls up to level III",
-  MilitaryEngineering: "Upgrading units costs half the Gold",
-  Banking: "Market → Bank; unlocks Grand Bazaar",
-  PrintingPress: "+1 Science per Library; +1 Gold per Market",
-  Rifling: "Unlocks Rifleman; Musketmen can upgrade",
-  MilitaryScience: "Unlocks Cavalry; land units cost 10% less Production",
-  Cannonry: "Unlocks Field Cannon and Royal Arsenal; Arquebusiers can upgrade",
-  Industrialization: "Forge → Factory. Reveals Coal",
-  Railways: "Road start +2 moves. Roadworks link cities within 12 tiles. Mines gain 1 Production",
-  ReplaceableParts: "Unlocks Trench Infantry; Riflemen can upgrade. Factories +2 Production",
-  Combustion: "Unlocks Early Tank; Cavalry can upgrade. Oil Wells +1 Gold. Reveals Oil",
-  Steel: `Unlocks Howitzer and the Eiffel Tower; Field Cannons can upgrade. Howitzers fire over terrain; their built-in Siege covers Walls up to level V.`,
-  Flight: `Unlocks Biplane (sees ${RULES.aircraftSight} tiles around its city, strikes ${RULES.biplaneStrikeRange} tiles out, guards ${RULES.biplaneGuardRange}); it lives in a city's hangar`,
-  Electricity: "Bank → Stock Exchange",
-  MassMobilisation: "Unlocks Infantry; Trench Infantry can upgrade",
-  Rocketry: "Unlocks Artillery; Howitzers can upgrade",
-  ArmouredWarfare: "Unlocks Tank; Early Tanks can upgrade",
-  AirPower: `Unlocks Fighter (guards a city, strikes ${RULES.fighterStrikeRange} tiles out) and Bomber (strikes ${RULES.bomberRange} tiles out); each Biplane can upgrade to either`,
-  Electronics: "University → Research Lab",
-  MechanisedWarfare: `Unlocks Mechanised Infantry (${RULES.mechanisedInfantryMoves} moves); Infantry can upgrade`,
-  CompositeArmour: "Unlocks Main Battle Tank; Tanks can upgrade",
-  GuidedMissiles: `Unlocks Rocket Artillery (strikes ${RULES.rocketArtilleryRange} tiles out) and Air Defence; Artillery can upgrade`,
-  JetEngines: `Unlocks Jet Fighter (strikes ${RULES.jetFighterStrikeRange} tiles out) and Jet Bomber (strikes ${RULES.jetBomberRange} tiles out); Fighters and Bombers can upgrade`,
-  GreenRevolution: "Mill → Supermarket",
-  AutonomousSystems: "Unlocks Combat Drone and Autonomous Armour; Rocket Artillery and Main Battle Tanks can upgrade. Reveals Silicon",
-  Robotics: "Unlocks Hunter-Killer; Mechanised Infantry can upgrade",
-  FusionPower: "+5 Production in every city. Factories and Research Labs need no Coal or Oil. Unlocks ITER Fusion Reactor",
-  StealthTechnology: "Jet Fighters and Jet Bombers upgrade to Stealth aircraft; hangars hold 3",
-  RecursiveAi: "Reveals the map to your team; +20% Production in every city",
+  Irrigation: translate("+1 Food in every city"),
+  BronzeWorking: translate("Unlocks Workshop"),
+  Masonry: translate("Unlocks Walls and the Pyramids; Quarries +1 Production"),
+  Currency: translate("Unlocks Market"),
+  Writing: translate("Unlocks Library"),
+  Mathematics: translate("Unlocks Phalangite; Spearmen can upgrade. Units can buy Siege, which covers Walls up to level I."),
+  Engineering: translate("Unlocks Roadworks and Composite Archer; Archers can upgrade"),
+  IronWorking: translate("Unlocks Forge and Cataphract. Mines improve; Horsemen can upgrade"),
+  CodeOfLaws: translate("Each city claims its best tile 2 tiles out"),
+  Philosophy: translate("Unlocks the Great Library; +1 Science in every city"),
+  Feudalism: translate("Unlocks Pikeman and Mill; Phalangites can upgrade"),
+  Machinery: translate("Unlocks Crossbowman and Hagia Sophia. Workshops gain 1 Production. Siege covers Walls up to level II"),
+  Chivalry: translate("Unlocks Knight and Sparta's Agoge. Cataphracts can upgrade to Knights."),
+  Education: translate("Library → University"),
+  CropRotation: translate("Farms and Pastures upgrade; Granaries +1 Food"),
+  Gunpowder: translate("Unlocks Musketman and Arquebusier; Pikemen and Crossbowmen can upgrade. Reveals Niter"),
+  Metallurgy: translate("Unlocks Cuirassier; Knights can upgrade. Siege covers Walls up to level III"),
+  MilitaryEngineering: translate("Upgrading units costs half the Gold"),
+  Banking: translate("Market → Bank; unlocks Grand Bazaar"),
+  PrintingPress: translate("+1 Science per Library; +1 Gold per Market"),
+  Rifling: translate("Unlocks Rifleman; Musketmen can upgrade"),
+  MilitaryScience: translate("Unlocks Cavalry; land units cost 10% less Production"),
+  Cannonry: translate("Unlocks Field Cannon and Royal Arsenal; Arquebusiers can upgrade"),
+  Industrialization: translate("Forge → Factory. Reveals Coal"),
+  Railways: translate("Road start +2 moves. Roadworks link cities within 12 tiles. Mines gain 1 Production"),
+  ReplaceableParts: translate("Unlocks Trench Infantry; Riflemen can upgrade. Factories +2 Production"),
+  Combustion: translate("Unlocks Early Tank; Cavalry can upgrade. Oil Wells +1 Gold. Reveals Oil"),
+  Steel: translate("Unlocks Howitzer and the Eiffel Tower; Field Cannons can upgrade. Howitzers fire over terrain; their built-in Siege covers Walls up to level V."),
+  Flight: translate("Unlocks Biplane (sees {0} tiles around its city, strikes {1} tiles out, guards {2}); it lives in a city's hangar", String(RULES.aircraftSight), String(RULES.biplaneStrikeRange), String(RULES.biplaneGuardRange)),
+  Electricity: translate("Bank → Stock Exchange"),
+  MassMobilisation: translate("Unlocks Infantry; Trench Infantry can upgrade"),
+  Rocketry: translate("Unlocks Artillery; Howitzers can upgrade"),
+  ArmouredWarfare: translate("Unlocks Tank; Early Tanks can upgrade"),
+  AirPower: translate("Unlocks Fighter (guards a city, strikes {0} tiles out) and Bomber (strikes {1} tiles out); each Biplane can upgrade to either", String(RULES.fighterStrikeRange), String(RULES.bomberRange)),
+  Electronics: translate("University → Research Lab"),
+  MechanisedWarfare: translate("Unlocks Mechanised Infantry ({0} moves); Infantry can upgrade", String(RULES.mechanisedInfantryMoves)),
+  CompositeArmour: translate("Unlocks Main Battle Tank; Tanks can upgrade"),
+  GuidedMissiles: translate("Unlocks Rocket Artillery (strikes {0} tiles out) and Air Defence; Artillery can upgrade", String(RULES.rocketArtilleryRange)),
+  JetEngines: translate("Unlocks Jet Fighter (strikes {0} tiles out) and Jet Bomber (strikes {1} tiles out); Fighters and Bombers can upgrade", String(RULES.jetFighterStrikeRange), String(RULES.jetBomberRange)),
+  GreenRevolution: translate("Mill → Supermarket"),
+  AutonomousSystems: translate("Unlocks Combat Drone and Autonomous Armour; Rocket Artillery and Main Battle Tanks can upgrade. Reveals Silicon"),
+  Robotics: translate("Unlocks Hunter-Killer; Mechanised Infantry can upgrade"),
+  FusionPower: translate("+5 Production in every city. Factories and Research Labs need no Coal or Oil. Unlocks ITER Fusion Reactor"),
+  StealthTechnology: translate("Jet Fighters and Jet Bombers upgrade to Stealth aircraft; hangars hold 3"),
+  RecursiveAi: translate("Reveals the map to your team; +20% Production in every city"),
 };
 
 const TECH_TABLE = RULES.techs as unknown as Record<TechId, { name: string; era: number; cost: number }>;
@@ -351,11 +354,11 @@ export const TECH_DIFFUSION_MAX = RULES.techDiffusionMax;
 export const HOPLITE_PHALANX_STRENGTH: number = RULES.hoplitePhalanxStrength;
 
 /** Era names in order. */
-export const ERA_NAMES = RULES.eraNames as readonly string[];
+export const ERA_NAMES = RULES.eraNames.map((name) => translate(name));
 export const ERA_COUNT = ERA_NAMES.length;
 export const eraName = (era: number): string => ERA_NAMES[Math.min(Math.max(0, era), ERA_COUNT - 1)];
 /** An Age's name from its era's name: "Medieval Age"; "Machine Age" stays as it is, because that era's name already ends in Age. */
-export const ageName = (era: string): string => (/\bAge$/.test(era) ? era : `${era} Age`);
+export const ageName = (era: string): string => (/\bAge$/.test(era) || (locale === 'pt-BR' && era.startsWith('Era ')) ? era : translate('{0} Age', era));
 /** The technologies of one era, in research order. */
 export const eraTechs = (era: number): TechId[] => TECHS.filter((t) => TECH_ERA[t] === era);
 
@@ -395,23 +398,23 @@ export function defenseBonus(t: Terrain): number {
 
 
 export const TERRAIN_NAME: Record<Terrain, string> = {
-  Ocean: 'Ocean',
-  Coast: 'Coast',
-  Grassland: 'Grassland',
-  Plains: 'Plains',
-  Forest: 'Forest',
-  Hills: 'Hills',
-  Desert: 'Desert',
+  Ocean: translate("Ocean"),
+  Coast: translate("Coast"),
+  Grassland: translate("Grassland"),
+  Plains: translate("Plains"),
+  Forest: translate("Forest"),
+  Hills: translate("Hills"),
+  Desert: translate("Desert"),
   Tundra: 'Tundra',
-  Mountains: 'Mountains',
+  Mountains: translate("Mountains"),
 };
 
 /** Display names (core `data::building_name`). An identifier is the PascalCase of its display name. */
-export const BUILDING_NAME = RULES.buildingNames as Record<BuildingKind, string>;
+export const BUILDING_NAME = translateNames(RULES.buildingNames as Record<BuildingKind, string>);
 
 
 
-export const TECH_NAME: Record<TechId, string> = Object.fromEntries(TECHS.map((t) => [t, TECH_TABLE[t].name])) as Record<TechId, string>;
+export const TECH_NAME: Record<TechId, string> = Object.fromEntries(TECHS.map((t) => [t, translate(TECH_TABLE[t].name)])) as Record<TechId, string>;
 
 
 
@@ -487,23 +490,23 @@ export const KESHIG_CHOICE = 'Shoots or charges each turn, never both.';
 export const KESHIG_SHOT_LIMIT = 'A shot never moves it and cannot take a city.';
 const UNIQUE_PIECE: Record<Exclude<Faction, 'Aztecs' | 'Celts'>, UniquePiece> & { Aztecs: null; Celts: null } = {
   Aztecs: null,
-  Switzerland: { name: 'Alpine Redoubt', replaces: 'Walls', cost: 120, effect: '+15 city strength, more each era', requires: 'Masonry', rules: [] },
-  India: { name: 'Revenue Office', replaces: 'Market', cost: 60, effect: '+3 Gold', requires: 'Currency', rules: ['Only India can build the Imperial Diwan after every owned city has one.'] },
+  Switzerland: { name: translate("Alpine Redoubt"), replaces: 'Walls', cost: 120, effect: translate("+15 city strength, more each era"), requires: 'Masonry', rules: [] },
+  India: { name: translate("Revenue Office"), replaces: 'Market', cost: 60, effect: translate("+3 Gold"), requires: 'Currency', rules: ['Only India can build the Imperial Diwan after every owned city has one.'] },
   // The Tagmatic Soldier is the Pikeman plus 4 design strength on the era curve, read from the stats so a retuned curve follows (a getter, as the Keshig's).
   get Byzantium(): UniquePiece {
-    return { name: 'Tagmatic Soldier', replaces: 'Pikeman', cost: 162, effect: `${unitStatsFor('Byzantium', 'Pikeman').strength} strength, 2 moves`, requires: 'Feudalism', rules: ['Phalangite upgrade costs 84 Gold.'] };
+    return { name: translate("Tagmatic Soldier"), replaces: 'Pikeman', cost: 162, effect: translate("{0} strength, 2 moves", String(unitStatsFor('Byzantium', 'Pikeman').strength)), requires: 'Feudalism', rules: ['Phalangite upgrade costs 84 Gold.'] };
   },
-  Germany: { name: 'Ruhr Foundry', replaces: 'Forge', cost: 320, effect: '+6 Production', requires: 'Iron Working', rules: [], other: ['Upgrades a Workshop in a city of 4 or more. Needs Iron.'] },
+  Germany: { name: translate("Ruhr Foundry"), replaces: 'Forge', cost: 320, effect: translate("+6 Production"), requires: 'Iron Working', rules: [], other: ['Upgrades a Workshop in a city of 4 or more. Needs Iron.'] },
   Celts: null,
   // The Keshig's numbers are the Cataphract's plus the bow, read from the stats so a retuned bow follows (a getter: `unitStatsFor` needs constants declared further down).
   get Mongols(): UniquePiece {
     const s = unitStatsFor('Mongols', KESHIG_KIND);
     return { name: 'Keshig', replaces: 'Cataphract', cost: s.cost, effect: `${s.strength} strength, ${s.ranged} ranged · range ${s.range}, ${s.moves} moves`, rules: [] };
   },
-  Sparta: { name: 'Spartan Hoplite', replaces: 'Spearman', cost: 80, effect: '20 strength, 2 moves', rules: [], other: ['Military units trained at the Agoge start one level higher.'] },
-  Athens: { name: 'Lyceum', replaces: 'Library', cost: 70, effect: '+6 Science', requires: 'Writing', rules: [] },
-  Egypt: { name: 'Royal Granary', replaces: 'Granary', cost: 50, effect: '+3 Food total', rules: [] },
-  Rome: { name: 'Castrum', replaces: 'Walls', cost: 100, effect: '+10 city strength', requires: 'Masonry', rules: ['Upgrading a melee unit here restores 50 health.'] },
+  Sparta: { name: translate("Spartan Hoplite"), replaces: 'Spearman', cost: 80, effect: translate("20 strength, 2 moves"), rules: [], other: ['Military units trained at the Agoge start one level higher.'] },
+  Athens: { name: translate("Lyceum"), replaces: 'Library', cost: 70, effect: translate("+6 Science"), requires: 'Writing', rules: [] },
+  Egypt: { name: translate("Royal Granary"), replaces: 'Granary', cost: 50, effect: translate("+3 Food total"), rules: [] },
+  Rome: { name: 'Castrum', replaces: 'Walls', cost: 100, effect: translate("+10 city strength"), requires: 'Masonry', rules: ['Upgrading a melee unit here restores 50 health.'] },
 };
 /** Egypt's Grow project (the Nile): the city grows with its surplus Food instead of building. */
 export const isGrow = (item: ProductionItem | null | undefined): boolean => item?.kind === 'Project' && item.project === 'Grow';
@@ -632,76 +635,76 @@ export interface FactionGoal {
  * Its action, dialog and map preview are still built and reachable by any empire whose core goal rule is the Swarm.
  */
 export const SWARM_GOAL: FactionGoal = {
-  name: 'The New Fire', live: false, icon: 'goal-new-fire', action: 'Kindle the New Fire',
-  rule: () => `Offer ${RULES.swarmPopulation} population in one rite (every city keeps 1)`,
-  detail: () => `Offer ${RULES.swarmPopulation} population in one rite, biggest cities first; every city keeps 1. Cities and borders shrink`,
+  name: translate("The New Fire"), live: false, icon: 'goal-new-fire', action: 'Kindle the New Fire',
+  rule: () => translate("Offer {0} population in one rite (every city keeps 1)", String(RULES.swarmPopulation)),
+  detail: () => translate("Offer {0} population in one rite, biggest cities first; every city keeps 1. Cities and borders shrink", String(RULES.swarmPopulation)),
 };
 
 export const FACTION_GOAL: Record<Faction, FactionGoal> = {
   Egypt: {
-    name: 'The Royal Tomb', live: goalLive('Egypt'), held: goalHeld('Egypt'), heldItem: 'its city', icon: 'goal-royal-tomb', action: 'Build the Royal Tomb',
-    rule: () => `Build the Royal Tomb: ${RULES.tombTurns} turns in which no city builds or grows. Whoever holds its city scores ${goalVp('Egypt')} VP`,
+    name: translate("The Royal Tomb"), live: goalLive('Egypt'), held: goalHeld('Egypt'), heldItem: 'its city', icon: 'goal-royal-tomb', action: 'Build the Royal Tomb',
+    rule: () => translate("Build the Royal Tomb: {0} turns in which no city builds or grows. Whoever holds its city scores {1} VP", String(RULES.tombTurns), String(goalVp('Egypt'))),
     ask: () => `Build the Royal Tomb: ${RULES.tombTurns} turns in which no city builds or grows`,
-    detail: () => `While you build it, none of your cities builds or grows. After ${RULES.tombTurns} turns of work it stands at your capital. Whoever holds that city scores ${goalVp('Egypt')} VP`,
+    detail: () => translate("While you build it, none of your cities builds or grows. After {0} turns of work it stands at your capital. Whoever holds that city scores {1} VP", String(RULES.tombTurns), String(goalVp('Egypt'))),
   },
   Aztecs: SWARM_GOAL,
   Switzerland: {
-    name: 'The Reserve', live: goalLive('Switzerland'), icon: 'yield-gold',
-    rule: () => `Keep ${fmtInt(goalTarget('Switzerland'))} Gold in your treasury`,
-    detail: () => `Keep ${fmtInt(goalTarget('Switzerland'))} Gold in your treasury. You lose the ${goalVp('Switzerland')} VP while it is below that, and regain it once it recovers`,
-    sheet: () => `Keep ${fmtInt(goalTarget('Switzerland'))} Gold in your treasury to hold ${goalVp('Switzerland')} VP`,
+    name: translate("The Reserve"), live: goalLive('Switzerland'), icon: 'yield-gold',
+    rule: () => translate("Keep {0} Gold in your treasury", String(fmtInt(goalTarget('Switzerland')))),
+    detail: () => translate("Keep {0} Gold in your treasury. You lose the {1} VP while it is below that, and regain it once it recovers", String(fmtInt(goalTarget('Switzerland'))), String(goalVp('Switzerland'))),
+    sheet: () => translate("Keep {0} Gold in your treasury to hold {1} VP", String(fmtInt(goalTarget('Switzerland'))), String(goalVp('Switzerland'))),
   },
   India: {
-    name: 'The Imperial Diwan', live: goalLive('India'), held: goalHeld('India'), heldItem: 'the Imperial Diwan', icon: 'building-imperialdiwan',
-    rule: () => `Build a Revenue Office in every owned city, then build the Imperial Diwan. Whoever holds its city scores ${goalVp('India')} VP`,
+    name: translate("The Imperial Diwan"), live: goalLive('India'), held: goalHeld('India'), heldItem: 'the Imperial Diwan', icon: 'building-imperialdiwan',
+    rule: () => translate("Build a Revenue Office in every owned city, then build the Imperial Diwan. Whoever holds its city scores {0} VP", String(goalVp('India'))),
     ask: () => 'Build a Revenue Office in each of your cities, then the Imperial Diwan',
-    detail: () => `Every city you own needs a Revenue Office before you can build the Imperial Diwan. Whoever holds its city scores ${goalVp('India')} VP; capture transfers the points`,
-    sheet: () => `Build a Revenue Office in every city, then the Imperial Diwan: whoever holds its city scores ${goalVp('India')} VP`,
+    detail: () => translate("Every city you own needs a Revenue Office before you can build the Imperial Diwan. Whoever holds its city scores {0} VP; capture transfers the points", String(goalVp('India'))),
+    sheet: () => translate("Build a Revenue Office in every city, then the Imperial Diwan: whoever holds its city scores {0} VP", String(goalVp('India'))),
   },
   Byzantium: {
-    name: 'The Heir to the Throne', live: goalLive('Byzantium'), held: goalHeld('Byzantium'), heldItem: 'the Heir', icon: 'unit-heirtothethrone',
-    rule: () => `Train the Heir and keep him: whoever holds him scores ${goalVp('Byzantium')} VP`,
+    name: translate("The Heir to the Throne"), live: goalLive('Byzantium'), held: goalHeld('Byzantium'), heldItem: 'the Heir', icon: 'unit-heirtothethrone',
+    rule: () => translate("Train the Heir and keep him: whoever holds him scores {0} VP", String(goalVp('Byzantium'))),
     ask: () => 'Train the Heir and keep him',
-    detail: () => `Train the Heir and keep him. Whoever holds him scores ${goalVp('Byzantium')} VP; if a rival captures him, be at War and retake him to get the points back. Costs ${UNIT_STATS.HeirToTheThrone.cost} Production · cannot be bought`,
-    sheet: () => `Train the Heir and keep him: whoever holds him scores ${goalVp('Byzantium')} VP`,
+    detail: () => translate("Train the Heir and keep him. Whoever holds him scores {0} VP; if a rival captures him, be at War and retake him to get the points back. Costs {1} Production · cannot be bought", String(goalVp('Byzantium')), String(UNIT_STATS.HeirToTheThrone.cost)),
+    sheet: () => translate("Train the Heir and keep him: whoever holds him scores {0} VP", String(goalVp('Byzantium'))),
   },
   Germany: {
-    name: 'Five Ruhr Foundries', live: goalLive('Germany'), icon: 'building-foundry',
-    rule: () => 'Own five cities with a Ruhr Foundry',
-    detail: () => `Own five cities with a Ruhr Foundry to hold ${goalVp('Germany')} VP. You lose the VP if your Foundry count drops below five, and regain it when you own five again. Cities without a Foundry do not affect the goal`,
-    sheet: () => `Own five cities with a Ruhr Foundry to hold ${goalVp('Germany')} VP`,
+    name: translate("Five Ruhr Foundries"), live: goalLive('Germany'), icon: 'building-foundry',
+    rule: () => translate("Own five cities with a Ruhr Foundry"),
+    detail: () => translate("Own five cities with a Ruhr Foundry to hold {0} VP. You lose the VP if your Foundry count drops below five, and regain it when you own five again. Cities without a Foundry do not affect the goal", String(goalVp('Germany'))),
+    sheet: () => translate("Own five cities with a Ruhr Foundry to hold {0} VP", String(goalVp('Germany'))),
     liveNote: 'You lose the VP when you own fewer than five Ruhr Foundries, and regain it when you own five again',
   },
   Celts: {
-    name: 'Raise the Warbands', live: goalLive('Celts'), icon: 'ui-camp', action: 'Raise the Warbands',
-    rule: () => 'Raise the Warbands to keep a warband camp in the territory of every city you own',
+    name: translate("Raise the Warbands"), live: goalLive('Celts'), icon: 'ui-camp', action: 'Raise the Warbands',
+    rule: () => translate("Raise the Warbands to keep a warband camp in the territory of every city you own"),
     ask: () => 'Keep a warband camp in the territory of each of your cities',
-    detail: () => `Once per turn you may raise a warband camp in the territory of each Celtic city. Barbarians don't attack the Celts, so the camps raid your rivals only. You hold the VP while every city has one`,
-    sheet: () => `Keep a warband camp in the territory of every city you own to hold ${goalVp('Celts')} VP`,
+    detail: () => translate("Once per turn you may raise a warband camp in the territory of each Celtic city. Barbarians don't attack the Celts, so the camps raid your rivals only. You hold the VP while every city has one"),
+    sheet: () => translate("Keep a warband camp in the territory of every city you own to hold {0} VP", String(goalVp('Celts'))),
     liveNote: 'You lose the VP in any turn a city has no warband camp, and regain it when every city has one again',
   },
   Mongols: {
-    name: 'The Yam Network', live: goalLive('Mongols'), held: goalHeld('Mongols'), heldItem: 'the Yam Relay Station', icon: 'building-yamrelaystation',
-    rule: () => `Build the Yam Relay Station: whoever holds its tile scores ${goalVp('Mongols')} VP`,
+    name: translate("The Yam Network"), live: goalLive('Mongols'), held: goalHeld('Mongols'), heldItem: 'the Yam Relay Station', icon: 'building-yamrelaystation',
+    rule: () => translate("Build the Yam Relay Station: whoever holds its tile scores {0} VP", String(goalVp('Mongols'))),
     ask: () => 'Build the Yam Relay Station on a tile you choose',
-    detail: () => `Build the Yam Relay Station on a chosen tile, one per empire. It replaces that tile's yield and improvement, and lays roads to every city on the map. Whoever holds its tile scores the VP, and every empire's units may cross that holder's land at Peace. Capture the city and both follow you. If the station is destroyed, it can be rebuilt`,
-    sheet: () => `Build the Yam Relay Station: whoever holds its tile scores ${goalVp('Mongols')} VP`,
+    detail: () => translate("Build the Yam Relay Station on a chosen tile, one per empire. It replaces that tile's yield and improvement, and lays roads to every city on the map. Whoever holds its tile scores the VP, and every empire's units may cross that holder's land at Peace. Capture the city and both follow you. If the station is destroyed, it can be rebuilt"),
+    sheet: () => translate("Build the Yam Relay Station: whoever holds its tile scores {0} VP", String(goalVp('Mongols'))),
   },
   Sparta: {
-    name: 'Honour the Veterans', live: goalLive('Sparta'), icon: 'building-agoge', unitAction: 'Retire this veteran',
-    rule: () => `Retire ${goalTarget('Sparta')} veterans in a city with an Agoge`,
-    detail: () => `Promote ${goalTarget('Sparta')} veterans to level ${RULES.spartaRetireLevel} or higher, build an Agoge, and retire them there. Each one leaves your army for good`,
+    name: translate("Honour the Veterans"), live: goalLive('Sparta'), icon: 'building-agoge', unitAction: 'Retire this veteran',
+    rule: () => translate("Retire {0} veterans in a city with an Agoge", String(goalTarget('Sparta'))),
+    detail: () => translate("Promote {0} veterans to level {1} or higher, build an Agoge, and retire them there. Each one leaves your army for good", String(goalTarget('Sparta')), String(RULES.spartaRetireLevel)),
   },
   Athens: {
-    name: 'Share the Learning', live: goalLive('Athens'), icon: 'building-lyceum', action: 'Share the Learning',
-    rule: () => `Share your learning once: every rival gains ${RULES.signalFreeTechs} free technologies of its choice`,
-    detail: () => `Share your learning once: every living empire outside your team gains ${RULES.signalFreeTechs} free technologies of its choice, at once`,
+    name: translate("Share the Learning"), live: goalLive('Athens'), icon: 'building-lyceum', action: 'Share the Learning',
+    rule: () => translate("Share your learning once: every rival gains {0} free technologies of its choice", String(RULES.signalFreeTechs)),
+    detail: () => translate("Share your learning once: every living empire outside your team gains {0} free technologies of its choice, at once", String(RULES.signalFreeTechs)),
   },
   Rome: {
     name: 'Colonia Victrix', live: goalLive('Rome'), held: goalHeld('Rome'), heldItem: 'its city', icon: 'goal-colonia',
-    rule: () => `Found a city with a level ${RULES.coloniaLevel} melee veteran within ${RULES.coloniaBorderReach} tiles of a rival's land. Whoever holds it scores ${goalVp('Rome')} VP`,
+    rule: () => translate("Found a city with a level {0} melee veteran within {1} tiles of a rival's land. Whoever holds it scores {2} VP", String(RULES.coloniaLevel), String(RULES.coloniaBorderReach), String(goalVp('Rome'))),
     ask: () => `Found a city with a level ${RULES.coloniaLevel} melee veteran within ${RULES.coloniaBorderReach} tiles of a rival's land`,
-    detail: () => `Found a city with a level ${RULES.coloniaLevel} melee veteran within ${RULES.coloniaBorderReach} tiles of a rival's land. Whoever holds that city scores ${goalVp('Rome')} VP`,
+    detail: () => translate("Found a city with a level {0} melee veteran within {1} tiles of a rival's land. Whoever holds that city scores {2} VP", String(RULES.coloniaLevel), String(RULES.coloniaBorderReach), String(goalVp('Rome'))),
   },
 };
 
@@ -725,17 +728,17 @@ export const FLOWER_WARS = 'Flower Wars: when Aztec melee units help kill an ene
 export const AZTEC_NO_HORSES = RULES.aztecNoHorses;
 export const HORSE_MOUNTED = RULES.horseMounted as UnitKind[];
 export const FACTION_INFO: Record<Faction, FactionInfo> = {
-  Egypt: factionInfo('egypt', 'Egypt', 'The river builds everything.', `Egyptian cities get double Food. Food beyond what their people eat builds whatever the city is working on, units and Settlers included${RULES.egyptNileBuildPercent === 100 ? '' : `: ${RULES.egyptNileBuildPercent} progress for every 100 Food`}.`, uniquePieceText(UNIQUE_PIECE.Egypt, 'Egypt'), goalLine('Egypt'), "Egypt has no Production. A city that is building doesn't grow: switch it to Grow to grow it."),
-  Aztecs: factionInfo('aztecs', 'Aztecs', 'War feeds the city. Torches carry the New Fire.', FLOWER_WARS, '', goalLine('Aztecs'), AZTEC_NO_HORSES + '.'),
-  Switzerland: factionInfo("switzerland", "Switzerland", "Guard the passes. Keep the accounts.", `${swissTollRule()} ${swissInterestRule()} ${SWISS_CHEAP_BUYS}`, uniquePieceText(UNIQUE_PIECE.Switzerland), goalLine('Switzerland'), `Military unit upkeep is triple: 3 Gold a turn instead of 1. ${SWISS_CAPTURE_RULE}`),
-  India: factionInfo("india", "India", "Akbar's regional courts bind a populous empire.", `Cities can be founded 3 tiles apart. +1 Food in every city. Each other Indian city within ${RULES.indiaNetworkRadius} tiles adds ${RULES.indiaNetworkPercentPerCity}% to Food and Production. A city with a Revenue Office pays no city upkeep.`, uniquePieceText(UNIQUE_PIECE.India), goalLine('India'), `Non-capital cities send no Gold to your treasury until they have a Revenue Office, then all the Gold they make. Corruption cuts all four city yields by ${RULES.indiaYieldPercentPerHex}% per tile beyond ${RULES.indiaCapitalRadius} from the capital, up to 100%. Production never falls below 3.`),
-  Byzantium: factionInfo("byzantium", "Byzantium", "Hold Constantinople.", BYZANTIUM_BUY_CITY, BYZANTIUM_LEGIONARY, goalLine('Byzantium'), BYZANTIUM_COLLAPSE),
-  Germany: factionInfo("germany", "Germany", "Coal, steel, and skilled hands.", `Your strategic deposits supply twice as much. Your Gold and Science projects pay more: ${RULES.germanyProjectGoldPercent}% and ${RULES.germanyProjectSciencePercent}% of a city’s Production. Other empires get ${RULES.projectGoldPercent}% and ${RULES.projectSciencePercent}%.`, uniquePieceText(UNIQUE_PIECE.Germany), goalLine('Germany'), 'Each Production building in a German city costs 1 Food.'),
-  Celts: factionInfo("celts", "Celts", "Raid, burn and move on.", `A sack takes ${RULES.celtsSackGoldPerPopulation} Gold per population and raises a warband camp. A sacked rival capital scores 1 VP for good. Barbarians don't attack the Celts.`, '', goalLine('Celts'), "Celts can't keep cities they capture: they sack and burn them. A city you founded comes home intact when you retake it."),
-  Mongols: factionInfo("mongols", "Mongols", "Across the steppe, news travels.", "Military units, Scouts too, get +1 move. Settlers keep 2 moves. A city with a Market at least 8 tiles from your capital earns +2 Gold.", uniquePieceText(UNIQUE_PIECE.Mongols), goalLine('Mongols'), "Mongol military units get no defence bonus from terrain, though fortifying still works. The Mongols never build or upgrade Walls, and a city they capture loses its Walls. They buy no Siege before the Medieval era."),
-  Sparta: factionInfo("sparta", "Sparta", "Train in the agoge. Hold the line.", `Spartan military units start at level 1, gain XP 50% faster, and alone can reach level 6, Spartan Veteran. Each level adds ${RULES.promotion.strengthPercent}% to a unit's strength. Hoplites gain +${HOPLITE_PHALANX_STRENGTH} strength next to another Hoplite. The melee line fights at full strength when wounded. Destroying an enemy military unit restores up to 100 health, shared among the Spartan units that hit it that turn and survived. Capturing a city fully heals Spartan military units within 2 tiles.`, uniquePieceText(UNIQUE_PIECE.Sparta), goalLine('Sparta'), `Settlers and non-military buildings cost 50% more Production, except Walls and its upgrades and the Agoge.`),
-  Athens: factionInfo("athens", "Athens", "Debate in the agora. Study at the Lyceum.", "Every ruin also gives you 20 Science.", uniquePieceText(UNIQUE_PIECE.Athens), goalLine('Athens'), `Markets yield only +1 Gold instead of +3, at the normal ${RULES.buildingStats.Market.cost} Production cost. A rival that captures one of your cities gets one free technology (once per city for each rival).`),
-  Rome: factionInfo('rome', 'Rome', 'Serve the legion. Earn the land.', 'A full-health melee veteran (level 1 or higher) can found a city; the unit is consumed.', 'Legionary replaces the Phalangite: a city it founds starts at population 2. ' + uniquePieceText(UNIQUE_PIECE.Rome), goalLine('Rome'), 'Rome cannot train or buy Settlers.'),
+  Egypt: factionInfo('egypt', translate("Egypt"), translate("The river builds everything."), translate("Egyptian cities get double Food. Food beyond what their people eat builds whatever the city is working on, units and Settlers included{0}.", String(RULES.egyptNileBuildPercent === 100 ? '' : `: ${RULES.egyptNileBuildPercent} progress for every 100 Food`)), uniquePieceText(UNIQUE_PIECE.Egypt, 'Egypt'), goalLine('Egypt'), translate("Egypt has no Production. A city that is building doesn't grow: switch it to Grow to grow it.")),
+  Aztecs: factionInfo('aztecs', translate("Aztecs"), translate("War feeds the city. Torches carry the New Fire."), FLOWER_WARS, '', goalLine('Aztecs'), AZTEC_NO_HORSES + '.'),
+  Switzerland: factionInfo("switzerland", translate("Switzerland"), translate("Guard the passes. Keep the accounts."), `${swissTollRule()} ${swissInterestRule()} ${SWISS_CHEAP_BUYS}`, uniquePieceText(UNIQUE_PIECE.Switzerland), goalLine('Switzerland'), translate("Military unit upkeep is triple: 3 Gold a turn instead of 1. {0}", String(SWISS_CAPTURE_RULE))),
+  India: factionInfo("india", translate("India"), translate("Akbar's regional courts bind a populous empire."), translate("Cities can be founded 3 tiles apart. +1 Food in every city. Each other Indian city within {0} tiles adds {1}% to Food and Production. A city with a Revenue Office pays no city upkeep.", String(RULES.indiaNetworkRadius), String(RULES.indiaNetworkPercentPerCity)), uniquePieceText(UNIQUE_PIECE.India), goalLine('India'), translate("Non-capital cities send no Gold to your treasury until they have a Revenue Office, then all the Gold they make. Corruption cuts all four city yields by {0}% per tile beyond {1} from the capital, up to 100%. Production never falls below 3.", String(RULES.indiaYieldPercentPerHex), String(RULES.indiaCapitalRadius))),
+  Byzantium: factionInfo("byzantium", translate("Byzantium"), translate("Hold Constantinople."), BYZANTIUM_BUY_CITY, BYZANTIUM_LEGIONARY, goalLine('Byzantium'), BYZANTIUM_COLLAPSE),
+  Germany: factionInfo("germany", translate("Germany"), translate("Coal, steel, and skilled hands."), translate("Your strategic deposits supply twice as much. Your Gold and Science projects pay more: {0}% and {1}% of a city’s Production. Other empires get {2}% and {3}%.", String(RULES.germanyProjectGoldPercent), String(RULES.germanyProjectSciencePercent), String(RULES.projectGoldPercent), String(RULES.projectSciencePercent)), uniquePieceText(UNIQUE_PIECE.Germany), goalLine('Germany'), translate("Each Production building in a German city costs 1 Food.")),
+  Celts: factionInfo("celts", translate("Celts"), translate("Raid, burn and move on."), translate("A sack takes {0} Gold per population and raises a warband camp. A sacked rival capital scores 1 VP for good. Barbarians don't attack the Celts.", String(RULES.celtsSackGoldPerPopulation)), '', goalLine('Celts'), translate("Celts can't keep cities they capture: they sack and burn them. A city you founded comes home intact when you retake it.")),
+  Mongols: factionInfo("mongols", translate("Mongols"), translate("Across the steppe, news travels."), translate("Military units, Scouts too, get +1 move. Settlers keep 2 moves. A city with a Market at least 8 tiles from your capital earns +2 Gold."), uniquePieceText(UNIQUE_PIECE.Mongols), goalLine('Mongols'), translate("Mongol military units get no defence bonus from terrain, though fortifying still works. The Mongols never build or upgrade Walls, and a city they capture loses its Walls. They buy no Siege before the Medieval era.")),
+  Sparta: factionInfo("sparta", translate("Sparta"), translate("Train in the agoge. Hold the line."), translate("Spartan military units start at level 1, gain XP 50% faster, and alone can reach level 6, Spartan Veteran. Each level adds {0}% to a unit's strength. Hoplites gain +{1} strength next to another Hoplite. The melee line fights at full strength when wounded. Destroying an enemy military unit restores up to 100 health, shared among the Spartan units that hit it that turn and survived. Capturing a city fully heals Spartan military units within 2 tiles.", String(RULES.promotion.strengthPercent), String(HOPLITE_PHALANX_STRENGTH)), uniquePieceText(UNIQUE_PIECE.Sparta), goalLine('Sparta'), translate("Settlers and non-military buildings cost 50% more Production, except Walls and its upgrades and the Agoge.")),
+  Athens: factionInfo("athens", translate("Athens"), translate("Debate in the agora. Study at the Lyceum."), translate("Every ruin also gives you 20 Science."), uniquePieceText(UNIQUE_PIECE.Athens), goalLine('Athens'), translate("Markets yield only +1 Gold instead of +3, at the normal {0} Production cost. A rival that captures one of your cities gets one free technology (once per city for each rival).", String(RULES.buildingStats.Market.cost))),
+  Rome: factionInfo('rome', translate("Rome"), translate("Serve the legion. Earn the land."), translate("A full-health melee veteran (level 1 or higher) can found a city; the unit is consumed."), 'Legionary replaces the Phalangite: a city it founds starts at population 2. ' + uniquePieceText(UNIQUE_PIECE.Rome), goalLine('Rome'), translate("Rome cannot train or buy Settlers.")),
 
 };
 
@@ -771,17 +774,17 @@ export const FIRST_SETTLER_PERCENT = RULES.firstSettlerPercent;
 /** Core `data::faction_unavailable_reason`: why `availableToFaction` rejects `item` (validation
  *  errors and greyed-out text). Such items are left out of production choices. */
 export function factionUnavailableReason(item: ProductionItem, faction: Faction): string | null {
-  if (faction === 'Rome' && item.kind === 'Unit' && item.unit === 'Settler') return 'Rome cannot train or buy Settlers; full-health melee veterans can found cities';
+  if (faction === 'Rome' && item.kind === 'Unit' && item.unit === 'Settler') return translate("Rome cannot train or buy Settlers; full-health melee veterans can found cities");
   if (availableToPlayer(faction, item)) return null;
   if (faction === 'Aztecs' && item.kind === 'Unit' && HORSE_MOUNTED.includes(item.unit)) return AZTEC_NO_HORSES;
-  if (item.kind === 'Project' && item.project === 'Grow') return 'Only Egyptian cities can choose Grow';
-  if (item.kind === 'Project' && item.project === 'Food') return 'Egyptian cities use Grow instead';
-  if (faction === 'Egypt' && item.kind === 'Building' && isWorkshopLine(item.building)) return 'Workshops, Forges and Factories do nothing for Egypt, which has no Production';
-  if (item.kind === 'Building' && item.building === 'RiceStorehouse') return 'No people can build the Rice Storehouse yet';
-  if ((item.kind === 'Building' || item.kind === 'Wonder') && item.building === 'YamRelayStation') return 'Only Mongols can build the Yam Relay Station';
+  if (item.kind === 'Project' && item.project === 'Grow') return translate("Only Egyptian cities can choose Grow");
+  if (item.kind === 'Project' && item.project === 'Food') return translate("Egyptian cities use Grow instead");
+  if (faction === 'Egypt' && item.kind === 'Building' && isWorkshopLine(item.building)) return translate("Workshops, Forges and Factories do nothing for Egypt, which has no Production");
+  if (item.kind === 'Building' && item.building === 'RiceStorehouse') return translate("No people can build the Rice Storehouse yet");
+  if ((item.kind === 'Building' || item.kind === 'Wonder') && item.building === 'YamRelayStation') return translate("Only Mongols can build the Yam Relay Station");
   if (faction === 'Mongols' && item.kind === 'Building' && isWallsLine(item.building)) return MONGOL_WALLS_REASON;
-  if (item.kind === 'Unit' && item.unit === 'HeirToTheThrone') return 'Only Byzantium can train a Heir to the Throne';
-  return `Does nothing for ${factionName(faction)}`;
+  if (item.kind === 'Unit' && item.unit === 'HeirToTheThrone') return translate("Only Byzantium can train a Heir to the Throne");
+  return translate("Does nothing for {0}", String(factionName(faction)));
 }
 
 /** Core `improvements`: names, base costs and upgrade techs, generated. */
@@ -789,38 +792,41 @@ export const IMPROVEMENT_INFO = RULES.improvements.kinds as unknown as Record<Im
 export const IMPROVEMENT_KINDS = Object.keys(IMPROVEMENT_INFO).sort() as ImprovementKind[];
 /** Every improvement has one build-list line; tile-specific yield forecasts stay in More. */
 export const IMPROVEMENT_SUMMARY: Record<ImprovementKind, string> = {
-  Farm: 'Adds Food to a worked tile; improves automatically later',
-  QuartzMine: 'Adds tile yields and Silicon supply',
-  Mine: 'Adds Production to a worked tile, plus supply on Iron or Coal',
-  OilWell: 'Adds tile yields and Oil supply',
-  Pasture: 'Adds Food to a worked tile; improves automatically later',
-  Quarry: 'Adds Production to a worked tile',
-  SaltpetreWorks: 'Adds tile yields and Niter supply',
+  Farm: translate("Adds Food to a worked tile; improves automatically later"),
+  QuartzMine: translate("Adds tile yields and Silicon supply"),
+  Mine: translate("Adds Production to a worked tile, plus supply on Iron or Coal"),
+  OilWell: translate("Adds tile yields and Oil supply"),
+  Pasture: translate("Adds Food to a worked tile; improves automatically later"),
+  Quarry: translate("Adds Production to a worked tile"),
+  SaltpetreWorks: translate("Adds tile yields and Niter supply"),
 };
 /** A project's card text. Egypt's projects convert the build progress its surplus Food makes. */
 function projectCopy(project: 'Gold' | 'Science' | 'Food' | 'Grow', faction?: Faction): { summary: string; blurb: string } {
-  if (project === 'Grow') return { summary: 'Grows the city with its surplus Food instead of building', blurb: 'This city builds nothing, and its surplus Food grows it. It never finishes: pick something to build to stop it.' };
+  if (project === 'Grow') return { summary: translate("Grows the city with its surplus Food instead of building"), blurb: translate("This city builds nothing, and its surplus Food grows it. It never finishes: pick something to build to stop it.") };
   const pct = projectPercent(faction, project);
   const from = faction === 'Egypt' ? 'the city’s Food-made build progress' : 'city Production';
   return {
-    summary: `Turns ${pct}% of ${from} into ${project} each turn`,
-    blurb: `While it runs, this city builds nothing else, and ${pct}% of ${faction === 'Egypt' ? 'the city’s Food-made build progress' : 'its Production'} comes out as ${project} every turn. It never finishes: pick another item to stop it.`,
+    summary: translate("Turns {0}% of {1} into {2} each turn", String(pct), String(from), String(project)),
+    blurb: translate("While it runs, this city builds nothing else, and {0}% of {1} comes out as {2} every turn. It never finishes: pick another item to stop it.", String(pct), String(faction === 'Egypt' ? 'the city’s Food-made build progress' : 'its Production'), String(project)),
   };
 }
 export const improvementName = (kind: ImprovementKind, upgraded = false): string =>
-  upgraded ? IMPROVEMENT_INFO[kind].upgradedName : IMPROVEMENT_INFO[kind].name;
+  translate(upgraded ? IMPROVEMENT_INFO[kind].upgradedName : IMPROVEMENT_INFO[kind].name);
 
 export const factionName = (faction: Faction): string => FACTION_INFO[faction].name;
 
 export const FACTION_ADJECTIVE: Record<Faction, string> = {
-  Switzerland: 'Swiss', Mongols: 'Mongol', Sparta: 'Spartan', Germany: 'German',
-  Aztecs: 'Aztec', India: 'Indian', Byzantium: 'Byzantine', Celts: 'Celtic', Athens: 'Athenian',
-  Egypt: 'Egyptian', Rome: 'Roman',
+  Switzerland: translate("Swiss"), Mongols: 'Mongol', Sparta: translate("Spartan"), Germany: translate("German"),
+  Aztecs: 'Aztec', India: translate("Indian"), Byzantium: translate("Byzantine"), Celts: translate("Celtic"), Athens: translate("Athenian"),
+  Egypt: translate("Egyptian"), Rome: 'Roman',
 };
 
 /** Faction replacement names, generated from core (`data::building_name_for`, `unit_name_for`). */
 const FACTION_NAMES = RULES.factionNames as Record<Faction, Partial<Record<BuildingKind | UnitKind, string>>>;
-export const factionItemName = (faction: Faction, kind: BuildingKind | UnitKind): string | undefined => FACTION_NAMES[faction]?.[kind];
+export const factionItemName = (faction: Faction, kind: BuildingKind | UnitKind): string | undefined => {
+  const name = FACTION_NAMES[faction]?.[kind];
+  return name === undefined ? undefined : translate(name);
+};
 
 /** Core `data::MONGOL_SIEGE_ERA`: the era from which the Mongols buy Siege (core `siege_available`). */
 export const MONGOL_SIEGE_ERA: number = RULES.mongolSiegeEra;
@@ -835,10 +841,10 @@ export function isWallsLine(building: BuildingKind): boolean {
 
 /** Mirrors core `data::faction_excluded_building_at`: the Mongols never have the Walls line (rules 57). */
 export function factionExcludedBuilding(faction: Faction, building: BuildingKind): string | null {
-  if (faction !== 'Sparta' && building === 'Agoge') return 'Only Sparta can build an Agoge';
-  if (building === 'RiceStorehouse') return 'No people can build the Rice Storehouse yet';
-  if (faction !== 'India' && building === 'ImperialDiwan') return 'Only India can build the Imperial Diwan';
-  if (faction !== 'Mongols' && building === 'YamRelayStation') return 'Only Mongols can build the Yam Relay Station';
+  if (faction !== 'Sparta' && building === 'Agoge') return translate("Only Sparta can build an Agoge");
+  if (building === 'RiceStorehouse') return translate("No people can build the Rice Storehouse yet");
+  if (faction !== 'India' && building === 'ImperialDiwan') return translate("Only India can build the Imperial Diwan");
+  if (faction !== 'Mongols' && building === 'YamRelayStation') return translate("Only Mongols can build the Yam Relay Station");
   if (faction === 'Mongols' && isWallsLine(building)) return MONGOL_WALLS_REASON;
   return null;
 }
@@ -871,7 +877,7 @@ export function availableToPlayer(faction: Faction, item: ProductionItem): boole
 
 /** The building families named in effect lines. Only the Workshop family changes with the faction: Germany's Forge is the Ruhr Foundry. */
 const FAMILY_NAMES: Record<string, string> = {
-  Granary: 'Granary and Mill', Library: 'Library, University and Research Lab', Market: 'Market and Bank',
+  Granary: translate("Granary and Mill"), Library: translate("Library, University and Research Lab"), Market: translate("Market and Bank"),
 };
 export const familyNames = (faction: Faction | undefined, family: string): string =>
   family === 'Workshop' ? `Workshop, ${itemName({ kind: 'Building', building: 'Forge' }, faction)} and Factory` : FAMILY_NAMES[family];
@@ -888,7 +894,7 @@ const factionEffectLabel = (faction: Faction, label: string): string => {
 };
 /** Immediate research effects of a tech (generated from core), in the faction's own words. */
 export const techCardEffectsFor = (faction: Faction, tech: TechId): string[] =>
-  (RULES.techCardEffects as Record<Faction, Record<TechId, string[]>>)[faction][tech].map((label) => factionEffectLabel(faction, label));
+  (RULES.techCardEffects as Record<Faction, Record<TechId, string[]>>)[faction][tech].map((label) => translate(factionEffectLabel(faction, label)));
 
 /** Core `data::tech_has_benefit` at default rules: false means the faction skips the tech (known from the start, never researched). */
 export const techHasBenefit = (faction: Faction, tech: TechId): boolean =>
@@ -896,15 +902,15 @@ export const techHasBenefit = (faction: Faction, tech: TechId): boolean =>
 
 export const FACTION_PIECES: Record<Exclude<Faction, 'Aztecs' | 'Celts'>, { item: ProductionItem; name: string }> & { Aztecs: null; Celts: null } = {
   Aztecs: null,
-  Switzerland: { item: { kind: 'Building', building: 'Walls' }, name: 'Alpine Redoubt' },
-  India: { item: { kind: 'Building', building: 'Market' }, name: 'Revenue Office' },
-  Byzantium: { item: { kind: 'Unit', unit: 'Pikeman' }, name: 'Tagmatic Soldier' },
-  Germany: { item: { kind: 'Building', building: 'Forge' }, name: 'Ruhr Foundry' },
+  Switzerland: { item: { kind: 'Building', building: 'Walls' }, name: translate("Alpine Redoubt") },
+  India: { item: { kind: 'Building', building: 'Market' }, name: translate("Revenue Office") },
+  Byzantium: { item: { kind: 'Unit', unit: 'Pikeman' }, name: translate("Tagmatic Soldier") },
+  Germany: { item: { kind: 'Building', building: 'Forge' }, name: translate("Ruhr Foundry") },
   Celts: null,
   Mongols: { item: { kind: 'Unit', unit: 'Cataphract' }, name: 'Keshig' },
-  Sparta: { item: { kind: 'Unit', unit: 'Spearman' }, name: 'Spartan Hoplite' },
-  Athens: { item: { kind: 'Building', building: 'Library' }, name: 'Lyceum' },
-  Egypt: { item: { kind: 'Building', building: 'Granary' }, name: 'Royal Granary' },
+  Sparta: { item: { kind: 'Unit', unit: 'Spearman' }, name: translate("Spartan Hoplite") },
+  Athens: { item: { kind: 'Building', building: 'Library' }, name: translate("Lyceum") },
+  Egypt: { item: { kind: 'Building', building: 'Granary' }, name: translate("Royal Granary") },
   Rome: { item: { kind: 'Building', building: 'Walls' }, name: 'Castrum' },
 };
 
@@ -1160,7 +1166,7 @@ export function wallTierOf(c: { visible: boolean; walls: boolean; walls_level?: 
 /** A Walls level as a Roman numeral ("III"). */
 export const wallLevelLabel = (level: number): string => WALL_LEVEL_NUMERALS[level] ?? String(level);
 /** The build list name of Upgrade Walls for a city at this Walls level (0: no Walls yet). */
-export const wallsUpgradeName = (level = 0, walls = 'Walls', repair = false): string => repair ? `Repair ${walls}` : level < 1 ? `Upgrade ${walls}` : level >= 9 ? `Upgrade ${walls} (top level)` : `Upgrade ${walls} (to ${WALL_LEVEL_NUMERALS[level + 1]})`;
+export const wallsUpgradeName = (level = 0, walls = 'Walls', repair = false): string => repair ? translate("Repair {0}", String(walls)) : level < 1 ? translate("Upgrade {0}", String(walls)) : level >= 9 ? translate("Upgrade {0} (top level)", String(walls)) : translate("Upgrade {0} (to {1})", String(walls), String(WALL_LEVEL_NUMERALS[level + 1]));
 /**
  * Upgrade Walls repairs instead of raising the level: the bar is damaged and the city is at its cap (level IX,
  * or its owner's era number; `era` is 1-based). Core `rules::cities::complete_item`.

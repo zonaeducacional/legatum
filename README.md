@@ -38,6 +38,12 @@ Legatum is a turn-based strategy game in the tradition of Civilization VI. You f
 
 It is open source and in active development. It runs in the browser on a laptop or desktop, solo or online with friends. There is no stable release yet; see [Status](#status).
 
+## Português do Brasil
+
+Esta versão do Legatum inclui uma localização inicial da interface para português do Brasil. Na tela inicial, abra **Settings → Language → Português (Brasil)**. O idioma também pode ser selecionado com `?lang=pt-BR`. O jogo usa o idioma do navegador quando nenhuma preferência foi definida.
+
+A versão original é de [Sam Corcos e colaboradores](https://github.com/samcorcos/legatum). A adaptação altera textos da interface, com tradução automática e revisão dos termos mais comuns. A arte original é creditada a Legatum, Sam Corcos e colaboradores, sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). As atribuições específicas dos modelos 3D, da música e dos efeitos sonoros estão em [LICENSE-ART](LICENSE-ART) e [CREDITS.md](app/public/audio/CREDITS.md).
+
 ## Why it's different
 
 These are the design rules the project holds itself to. Where the game falls short of one, that is a bug.

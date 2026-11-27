@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 /**
  * Situational advice: a short reason drawn from what this seat can see, then what to do about it (user, 2026-11-25:
  * "you should think about building up your army or you might get attacked", "build a city to get iron", "purchase a
@@ -48,9 +49,9 @@ function armyTip(v: PlayerView): Tip | null {
   if (!rival) return null;
   const name = empireOfPlayer(v, rival.id);
   // One key for every rival: the warning is about your army, not about who is ahead this time.
-  return { key: 'army', kind: 'army', title: 'Build up your army',
-    why: `Army points: ${name} ${teamArmy(rival.team)}, you ${mine}. They are close to you, and a weak army invites an attack.`,
-    steps: [{ instruction: 'Build military units, or Walls in your border cities.', target: null }] };
+  return { key: 'army', kind: 'army', title: translate("Build up your army"),
+    why: translate("Army points: {0} {1}, you {2}. They are close to you, and a weak army invites an attack.", String(name), String(teamArmy(rival.team)), String(mine)),
+    steps: [{ instruction: translate("Build military units, or Walls in your border cities."), target: null }] };
 }
 
 function garrisonTip(v: PlayerView, locks: LockLog): Tip | null {
@@ -60,9 +61,9 @@ function garrisonTip(v: PlayerView, locks: LockLog): Tip | null {
     || v.turn - (locks[`${u.id}:${u.occupation_lock}`] ?? v.turn) >= 10)?.occupation_lock;
   if (rival == null) return null;
   const people = ownerName(v, rival);
-  return { key: `garrison:${rival}`, kind: 'garrison', title: 'Free your army',
-    why: `A conquered city holds part of your army while you fight ${people}. Peace would free it.`,
-    steps: [{ instruction: `Consider Peace with ${people} in Diplomacy.`, target: { kind: 'control', name: 'diplomacy' } }] };
+  return { key: `garrison:${rival}`, kind: 'garrison', title: translate("Free your army"),
+    why: translate("A conquered city holds part of your army while you fight {0}. Peace would free it.", String(people)),
+    steps: [{ instruction: translate("Consider Peace with {0} in Diplomacy.", String(people)), target: { kind: 'control', name: 'diplomacy' } }] };
 }
 
 function resourceTip(v: PlayerView, touch: boolean, selection: { kind: string; id: number } | null, orders: readonly Order[], placingTile: number | null): Tip | null {
@@ -86,22 +87,22 @@ function resourceTip(v: PlayerView, touch: boolean, selection: { kind: string; i
     if (offers[0]) {
       const { city, price, tile: at } = offers[0];
       const inCity = selection?.kind === 'city' && selection.id === city.id;
-      return { key: `resource:${r}`, kind: 'resource', title: `Buy the ${r} tile near ${city.name}`,
-        why: `${reason} ${city.name} can buy it for ${price} Gold; then improve it.`, current: placingTile === city.id ? 2 : inCity ? 1 : 0,
+      return { key: `resource:${r}`, kind: 'resource', title: translate("Buy the {0} tile near {1}", String(r), String(city.name)),
+        why: translate("{0} {1} can buy it for {2} Gold; then improve it.", String(reason), String(city.name), String(price)), current: placingTile === city.id ? 2 : inCity ? 1 : 0,
         steps: [{ instruction: `${click(touch)} ${city.name}.`, target: tile(city.pos) },
-          { instruction: `${click(touch)} Buy a tile.`, target: { kind: 'control', name: 'buyTile' } },
-          { instruction: `${click(touch)} the ${r} tile.`, target: tile(at) }] };
+          { instruction: translate("{0} Buy a tile.", String(click(touch))), target: { kind: 'control', name: 'buyTile' } },
+          { instruction: translate("{0} the {1} tile.", String(click(touch)), String(r)), target: tile(at) }] };
     }
     const site = free.map((f) => ({ ...f, city: nearest(cities, f.pos) })).filter((f) => distance(f.city.pos, f.pos) <= 8)
       .sort((a, b) => distance(a.city.pos, a.pos) - distance(b.city.pos, b.pos))[0];
     if (!site) continue;
     const settler = v.units.find((u) => u.owner === v.me && u.kind === 'Settler');
     const settlerName = settler && itemName({ kind: 'Unit', unit: settler.kind }, v.players.find((p) => p.id === v.me)?.faction ?? 'Switzerland');
-    return { key: `resource:${r}`, kind: 'resource', title: `Found a city near the ${r}`,
-      why: `${reason} There is unclaimed ${r} near ${site.city.name}. A city beside it can claim it and improve it.`,
+    return { key: `resource:${r}`, kind: 'resource', title: translate("Found a city near the {0}", String(r)),
+      why: translate("{0} There is unclaimed {1} near {2}. A city beside it can claim it and improve it.", String(reason), String(r), String(site.city.name)),
       steps: [settler
-        ? { instruction: `Send your ${settlerName} to found a city next to the ${r}.`, target: tile(site.pos) }
-        : { instruction: `Build a Settler, then found a city next to the ${r}.`, target: tile(site.pos) }] };
+        ? { instruction: translate("Send your {0} to found a city next to the {1}.", String(settlerName), String(r)), target: tile(site.pos) }
+        : { instruction: translate("Build a Settler, then found a city next to the {0}.", String(r)), target: tile(site.pos) }] };
   }
   return null;
 }
@@ -113,10 +114,10 @@ function goldTip(v: PlayerView, touch: boolean, selection: { kind: string; id: n
   // Point at your first city (usually the capital); what to buy there is the player's call.
   const city = ownCities(v)[0];
   if (!city) return null;
-  return { key: 'gold', kind: 'gold', title: 'Spend your Gold',
-    why: `You have ${gold} Gold. Spend it on a unit, building or tile instead of saving it.`,
+  return { key: 'gold', kind: 'gold', title: translate("Spend your Gold"),
+    why: translate("You have {0} Gold. Spend it on a unit, building or tile instead of saving it.", String(gold)),
     current: selection?.kind === 'city' && selection.id === city.id ? 1 : 0,
-    steps: [{ instruction: `${click(touch)} ${city.name}.`, target: tile(city.pos) }, { instruction: 'Buy what it needs most.', target: null }] };
+    steps: [{ instruction: `${click(touch)} ${city.name}.`, target: tile(city.pos) }, { instruction: translate("Buy what it needs most."), target: null }] };
 }
 
 /** Byzantium: a rival city it can buy now with the Gold it has (core `buy_city`), cheapest first. */
@@ -128,11 +129,11 @@ function buyTip(v: PlayerView, touch: boolean, selection: { kind: string; id: nu
   if (!best || !city) return null;
   const owner = empireOfPlayer(v, city.owner);
   const inCity = selection?.kind === 'city' && selection.id === city.id;
-  return { key: 'buy', kind: 'buy', title: `You can buy ${city.name}`,
-    why: `${city.name} touches your land and costs ${best.price} Gold. ${owner} gets the Gold, and the city is yours in ${OFFER_TURNS} turns, unless its owner stops it.`,
+  return { key: 'buy', kind: 'buy', title: translate("You can buy {0}", String(city.name)),
+    why: translate("{0} touches your land and costs {1} Gold. {2} gets the Gold, and the city is yours in {3} turns, unless its owner stops it.", String(city.name), String(best.price), String(owner), String(OFFER_TURNS)),
     current: inCity ? 1 : 0,
     steps: [{ instruction: `${click(touch)} ${city.name}.`, target: tile(city.pos) },
-      { instruction: `${click(touch)} Make an offer.`, target: { kind: 'control', name: 'buyCity' } }] };
+      { instruction: translate("{0} Make an offer.", String(click(touch))), target: { kind: 'control', name: 'buyCity' } }] };
 }
 
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -143,8 +144,8 @@ function offerTip(v: PlayerView): Tip | null {
   const city = o && v.cities.find((c) => c.id === o.city);
   if (!o || !city) return null;
   const buyer = empireOfPlayer(v, o.buyer);
-  return { key: `offer:${o.city}:${o.ends_turn}`, kind: 'offer', title: `Keep ${city.name}?`,
-    why: `${buyer} is buying ${city.name} for ${o.escrow} Gold, at the end of turn ${o.ends_turn}. If its price rises above ${o.escrow} Gold, the offer fails; War calls it off.`,
+  return { key: `offer:${o.city}:${o.ends_turn}`, kind: 'offer', title: translate("Keep {0}?", String(city.name)),
+    why: translate("{0} is buying {1} for {2} Gold, at the end of turn {3}. If its price rises above {4} Gold, the offer fails; War calls it off.", String(buyer), String(city.name), String(o.escrow), String(o.ends_turn), String(o.escrow)),
     steps: [{ instruction: `${sentence(keepPhrase(o.guards_to_stop ?? 0, wallsInTime(v, o)))}. To let it go, do nothing: you get the Gold.`, target: tile(city.pos) }] };
 }
 

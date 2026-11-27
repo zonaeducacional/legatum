@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useRef } from 'react';
 import { FACTION_INFO } from '../data';
 import { relationWith } from '../diplomacy';
@@ -98,7 +99,7 @@ export function MeetingTakeover({ moment, dismiss }: { moment: Moment; dismiss()
   const where = whereLine(card.where);
   const close = () => { feel.select(); dismiss(); showMeetingPlace(card); };
   const diplomacy = () => { feel.select(); dismiss(); useGame.getState().set({ diplomacyOpen: true, diplomacyTeam: card.team, reportOpen: false, techOpen: false }); };
-  return <div key={moment.id} className={`era-takeover meeting ${reduced ? 'reduced' : ''}`} role="dialog" aria-modal="true" aria-label={`You meet ${name}`}
+  return <div key={moment.id} className={`era-takeover meeting ${reduced ? 'reduced' : ''}`} role="dialog" aria-modal="true" aria-label={translate("You meet {0}", String(name))}
     data-testid="meeting-takeover" data-people={lead.faction} data-tier={moment.tier}>
     <div className="et-art" aria-hidden="true">
       {art && <img src={art.small} srcSet={`${art.small} 1280w, ${art.large} 1920w`} sizes="100vw" alt="" draggable={false} />}
@@ -113,7 +114,7 @@ export function MeetingTakeover({ moment, dismiss }: { moment: Moment; dismiss()
           {card.members.map((m) => <PortraitFrame key={m.id} faction={m.faction} className="mt-portrait" crestSize={44} />)}
         </div>
         <div className="mt-title">
-          <div className="et-kicker">First contact</div>
+          <div className="et-kicker">{translate("First contact")}</div>
           <h2 className="et-title">{name}</h2>
           <p className="mt-identity">“{info.motto}”</p>
           <blockquote className="mt-greeting" data-testid="meeting-greeting">
@@ -122,36 +123,36 @@ export function MeetingTakeover({ moment, dismiss }: { moment: Moment; dismiss()
           </blockquote>
         </div>
       </header>
-      <section className="et-changes mt-cols" aria-label={`About ${name}`}>
+      <section className="et-changes mt-cols" aria-label={translate("About {0}", String(name))}>
         <div className="et-col" data-testid="meeting-strengths">
-          <h3>What they do well</h3>
+          <h3>{translate("What they do well")}</h3>
           {about.map((a) => <div key={a.faction} className="mt-people" data-people={a.faction}>
             {two && <h4 className="mt-people-name">{a.name}</h4>}
             {a.strengths.map((p, i) => <MedallionRow key={i} icon={p.strengthIcon!} tone="good" sign="Strength">{asTheirs(p.strength!)}</MedallionRow>)}
           </div>)}
         </div>
         <div className="et-col" data-testid="meeting-prices">
-          <h3>Where they are weak</h3>
+          <h3>{translate("Where they are weak")}</h3>
           {about.map((a) => <div key={a.faction} className="mt-people" data-people={a.faction}>
             {two && <h4 className="mt-people-name">{a.name}</h4>}
             {a.prices.map((p, i) => <MedallionRow key={i} icon={p.priceIcon!} tone="bad" sign="Weakness">{asTheirs(p.price!)}</MedallionRow>)}
           </div>)}
-          {!two && sheet.counteredBy && <p className="mt-counter"><b>To face them:</b> {sheet.counteredBy}</p>}
+          {!two && sheet.counteredBy && <p className="mt-counter"><b>{translate("To face them:")}</b> {sheet.counteredBy}</p>}
         </div>
         <div className="et-col mt-between" data-testid="meeting-between">
-          <h3>Between you</h3>
-          <p className={`mt-state ${relation.toLowerCase()}`}><TreatyEmblem kind={relation} size={20} />{relation === 'War' ? <b>At War.</b> : relation === 'Alliance' ? <b>In an Alliance.</b> : <><b>At Peace.</b> You can offer them an Alliance.</>}</p>
+          <h3>{translate("Between you")}</h3>
+          <p className={`mt-state ${relation.toLowerCase()}`}><TreatyEmblem kind={relation} size={20} />{relation === 'War' ? <b>{translate("At War.")}</b> : relation === 'Alliance' ? <b>{translate("In an Alliance.")}</b> : <><b>{translate("At Peace.")}</b>{translate(" You can offer them an Alliance.")}</>}</p>
           {where && <p>{where}</p>}
-          <p className="mt-facts"><span>{cities} {cities === 1 ? 'city' : 'cities'}</span><span>{vp} VP</span></p>
+          <p className="mt-facts"><span>{cities} {cities === 1 ? translate("city") : translate("cities")}</span><span>{vp} VP</span></p>
         </div>
       </section>
     </div>
     <footer className="et-foot mt-foot">
         <div className="mt-links">
-          <button className="btn quiet" onClick={diplomacy}>Diplomacy</button>
+          <button className="btn quiet" onClick={diplomacy}>{translate("Diplomacy")}</button>
         </div>
         <div className="et-buttons">
-          <button ref={primary} className="btn primary" data-primary-action onClick={close}>Continue <span className="kbd">Return</span></button>
+          <button ref={primary} className="btn primary" data-primary-action onClick={close}>{translate("Continue ")}<span className="kbd">{translate("Return")}</span></button>
         </div>
     </footer>
   </div>;

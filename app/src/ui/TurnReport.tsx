@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { CALENDAR_NOTE, calendarLabel } from '../data';
 import { useCelebration } from '../celebrate/MomentLane';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -18,8 +19,8 @@ import './why.css';
 
 /** Never colour alone: each tone has a mark and words for screen readers. */
 const TONE_MARK: Record<Tone, { label: string }> = {
-  good: { label: 'Good for you' },
-  bad: { label: 'Bad for you' },
+  good: { label: translate("Good for you") },
+  bad: { label: translate("Bad for you") },
   neutral: { label: '' },
 };
 
@@ -52,11 +53,11 @@ export function LastTurnButton({ className = '' }: { className?: string }) {
   return (
     <button className={`btn quiet last-turn ${className}`} disabled={!report} aria-expanded={open}
       onClick={toggleLastTurnReport}
-      title={report ? `${open ? 'Close' : 'Open'} the turn report (L)` : 'No report yet: one appears when the next turn resolves'}>
-      <span className="last-turn-label">Turn report{report ? ` · T${report.turn}` : ''}</span>
+      title={report ? translate("{0} the turn report (L)", String(open ? 'Close' : 'Open')) : translate("No report yet: one appears when the next turn resolves")}>
+      <span className="last-turn-label">{translate("Turn report")}{report ? ` · T${report.turn}` : ''}</span>
       {counts && (counts.bad > 0 || counts.good > 0) && <span className="last-turn-counts">
-        {counts.bad > 0 && <span className="chip-count bad"><ToneIcon tone="bad" />{counts.bad}<span className="sr-only"> bad</span></span>}
-        {counts.good > 0 && <span className="chip-count good"><ToneIcon tone="good" />{counts.good}<span className="sr-only"> good</span></span>}
+        {counts.bad > 0 && <span className="chip-count bad"><ToneIcon tone="bad" />{counts.bad}<span className="sr-only">{translate(" bad")}</span></span>}
+        {counts.good > 0 && <span className="chip-count good"><ToneIcon tone="good" />{counts.good}<span className="sr-only">{translate(" good")}</span></span>}
       </span>}
       {!touch && <Kbd>L</Kbd>}
     </button>
@@ -77,7 +78,7 @@ export function CoachLine() {
   const action = waiting ? 'Answer' : recent!.outcome === 'skipped' ? 'Answer now' : null;
   return (
     <div className="report-group report-coach" data-category="coach" data-testid="report-coach">
-      <div className="report-cat"><span className="why-mark" aria-hidden="true">?</span><span>Coach question</span></div>
+      <div className="report-cat"><span className="why-mark" aria-hidden="true">?</span><span>{translate("Coach question")}</span></div>
       <div className="rline neutral">
         <p className="report-coach-text">{question.text}</p>
         <div className="report-coach-foot">
@@ -142,7 +143,7 @@ export function TurnReport({ embedded = false }: { embedded?: boolean }) {
   const newer = index >= 0 && index < history.length - 1 ? history[index + 1] : null;
   const isLatest = report === latest;
   const close = () => set({ reportOpen: false });
-  const kicker = <div className="report-kicker">{isLatest ? 'Latest' : `${(latest?.turn ?? report.turn) - report.turn} turn${(latest?.turn ?? report.turn) - report.turn === 1 ? '' : 's'} ago`}</div>;
+  const kicker = <div className="report-kicker">{isLatest ? translate("Latest") : translate("{0} turn{1} ago", String((latest?.turn ?? report.turn) - report.turn), String((latest?.turn ?? report.turn) - report.turn === 1 ? '' : 's'))}</div>;
   const show = (l: ReportLine) => {
     if (!l.at) return;
     jumpTo(l.at, true);
@@ -150,26 +151,25 @@ export function TurnReport({ embedded = false }: { embedded?: boolean }) {
   };
 
   return (
-    <aside className="report" data-dismissible="report" data-overlay-slot={embedded ? undefined : 'story-report'} aria-label="Turn report" data-report-turn={report.turn} onKeyDown={(e) => {
+    <aside className="report" data-dismissible="report" data-overlay-slot={embedded ? undefined : 'story-report'} aria-label={translate("Turn report")} data-report-turn={report.turn} onKeyDown={(e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
     }}>
       <div className={`report-head${embedded ? ' compact' : ''}`}>
         <div className="report-head-main">
           {!embedded && kicker}
-          {!embedded && <h3>Turn report</h3>}
-          <div className="report-stepper" role="group" aria-label="Turn">
+          {!embedded && <h3>{translate("Turn report")}</h3>}
+          <div className="report-stepper" role="group" aria-label={translate("Turn")}>
             <button className="icon-btn report-step" disabled={!older} onClick={() => stepReport(-1)}
-              aria-label={older ? `Previous turn: turn ${older.turn}` : 'No earlier report'} title={older ? `Turn ${older.turn} ([)` : `Reports are kept for the last ${history.length} turns`}>◀</button>
-            <span className="report-turn" title={CALENDAR_NOTE}>Turn {report.turn} · {calendarLabel(report.turn)}{embedded && kicker}</span>
+              aria-label={older ? translate("Previous turn: turn {0}", String(older.turn)) : translate("No earlier report")} title={older ? translate("Turn {0} ([)", String(older.turn)) : translate("Reports are kept for the last {0} turns", String(history.length))}>◀</button>
+            <span className="report-turn" title={CALENDAR_NOTE}>{translate("Turn ")}{report.turn} · {calendarLabel(report.turn)}{embedded && kicker}</span>
             <button className="icon-btn report-step" disabled={!newer} onClick={() => stepReport(1)}
-              aria-label={newer ? `Next turn: turn ${newer.turn}` : 'This is the latest report'} title={newer ? `Turn ${newer.turn} (])` : 'Latest report'}>▶</button>
+              aria-label={newer ? translate("Next turn: turn {0}", String(newer.turn)) : translate("This is the latest report")} title={newer ? translate("Turn {0} (])", String(newer.turn)) : translate("Latest report")}>▶</button>
           </div>
         </div>
         {embedded && <button className="btn quiet report-filter-toggle" aria-expanded={filtersOpen} aria-controls="report-filters"
-          onClick={() => setFiltersOpen(!filtersOpen)}>
-          Filter <span className="muted">{filter === 'mine' ? 'Mine' : filter === 'team' ? 'Team' : 'Everyone'}{[...all.keys()].some((c) => hidden.has(c)) ? ` · ${[...all.keys()].filter((c) => hidden.has(c)).length} hidden` : ''}</span> <Icon name={filtersOpen ? 'ui-chevron-up' : 'ui-chevron-down'} size={12} className="ui-mark" />
+          onClick={() => setFiltersOpen(!filtersOpen)}>{translate("Filter ")}<span className="muted">{filter === 'mine' ? translate("Mine") : filter === 'team' ? translate("Team") : translate("Everyone")}{[...all.keys()].some((c) => hidden.has(c)) ? translate(" · {0} hidden", String([...all.keys()].filter((c) => hidden.has(c)).length)) : ''}</span> <Icon name={filtersOpen ? 'ui-chevron-up' : 'ui-chevron-down'} size={12} className="ui-mark" />
         </button>}
-        {!embedded && <button ref={closeButton} className="icon-btn" onClick={close} aria-label="Close report" title="Close (Esc, or L)">
+        {!embedded && <button ref={closeButton} className="icon-btn" onClick={close} aria-label={translate("Close report")} title={translate("Close (Esc, or L)")}>
           <Icon name="ui-cross" size={14} />
         </button>}
       </div>
@@ -177,7 +177,7 @@ export function TurnReport({ embedded = false }: { embedded?: boolean }) {
         <div className="seg small">
           {(['mine', 'team', 'all'] as ReportFilter[]).map((f) => (
             <button key={f} className={filter === f ? 'on' : ''} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-              {f === 'mine' ? 'Mine' : f === 'team' ? 'Team' : 'Everyone'}
+              {f === 'mine' ? translate("Mine") : f === 'team' ? translate("Team") : translate("Everyone")}
             </button>
           ))}
         </div>
@@ -205,7 +205,7 @@ export function TurnReport({ embedded = false }: { embedded?: boolean }) {
       <div className="report-body">
         {isLatest && <CoachLine />}
         {groups.filter((g) => !hidden.has(g.category)).length === 0 && (
-          <div className="muted report-empty">Nothing to report with these filters.</div>
+          <div className="muted report-empty">{translate("Nothing to report with these filters.")}</div>
         )}
         {groups
           .filter((g) => !hidden.has(g.category))
@@ -231,7 +231,7 @@ export function TurnReport({ embedded = false }: { embedded?: boolean }) {
                     <Line className="rline-text"
                       aria-expanded={l.details.length ? isOpen : undefined}
                       aria-controls={l.details.length ? detailsId : undefined}
-                      title={l.reopenTech ? 'Show the unlock card again' : l.reopenEra ? (l.reopenEra.age != null ? 'Show the score check again' : 'Show the era card again') : l.at ? (l.from ? 'Show on the map, with an arrow from the attacker' : 'Show on the map') : undefined}
+                      title={l.reopenTech ? translate("Show the unlock card again") : l.reopenEra ? (l.reopenEra.age != null ? translate("Show the score check again") : translate("Show the era card again")) : l.at ? (l.from ? translate("Show on the map, with an arrow from the attacker") : translate("Show on the map")) : undefined}
                       onClick={() => {
                         if (l.reopenTech) { useGame.getState().reopenUnlock(l.reopenTech); return; }
                         if (l.reopenEra) { useGame.getState().reopenEra(l.reopenEra.era, l.reopenEra.first, l.reopenEra.age); return; }
@@ -252,14 +252,14 @@ export function TurnReport({ embedded = false }: { embedded?: boolean }) {
                       </span>
                       {l.details.length > 0 && <span className="rline-more">{isOpen ? '−' : '+'}</span>}
                     </Line>
-                    {l.at && <button className="link rline-show-map" onClick={() => show(l)}>Show on map</button>}
-                    {l.reopenTech && <button className="link rline-show-card" onClick={() => useGame.getState().reopenUnlock(l.reopenTech!)}>Show card</button>}
-                    {l.reopenEra && <button className="link rline-show-card" onClick={() => useGame.getState().reopenEra(l.reopenEra!.era, l.reopenEra!.first, l.reopenEra!.age)}>{l.reopenEra.age != null ? 'Show score check' : 'Show card'}</button>}
-                    {l.openLedger && <button className="link rline-show-card" onClick={() => set({ vpExpanded: true })}>Score ledger</button>}
-                    {l.reopenHold && <button className="link rline-show-card" onClick={() => set({ holdReopen: l.reopenHold! })}>Show card</button>}
+                    {l.at && <button className="link rline-show-map" onClick={() => show(l)}>{translate("Show on map")}</button>}
+                    {l.reopenTech && <button className="link rline-show-card" onClick={() => useGame.getState().reopenUnlock(l.reopenTech!)}>{translate("Show card")}</button>}
+                    {l.reopenEra && <button className="link rline-show-card" onClick={() => useGame.getState().reopenEra(l.reopenEra!.era, l.reopenEra!.first, l.reopenEra!.age)}>{l.reopenEra.age != null ? translate("Show score check") : translate("Show card")}</button>}
+                    {l.openLedger && <button className="link rline-show-card" onClick={() => set({ vpExpanded: true })}>{translate("Score ledger")}</button>}
+                    {l.reopenHold && <button className="link rline-show-card" onClick={() => set({ holdReopen: l.reopenHold! })}>{translate("Show card")}</button>}
                     {l.openInboxTeam !== undefined && <button className="btn primary" onClick={() => set({
                       diplomacyOpen: true, diplomacyTeam: l.openInboxTeam!, reportOpen: false,
-                    })}>Open Diplomacy</button>}
+                    })}>{translate("Open Diplomacy")}</button>}
                     {l.details.length > 0 && (
                       <div id={detailsId} className="rline-details" hidden={!isOpen}>
                         {l.details.map((d, k) => (
@@ -273,7 +273,7 @@ export function TurnReport({ embedded = false }: { embedded?: boolean }) {
             </div>
           ))}
       </div>
-      {!touch && <div className="report-foot muted">Reopen any time: <b>Turn report</b> in This Turn, or <Kbd>L</Kbd></div>}
+      {!touch && <div className="report-foot muted">{translate("Reopen any time: ")}<b>{translate("Turn report")}</b>{translate(" in This Turn, or ")}<Kbd>L</Kbd></div>}
     </aside>
   );
 }

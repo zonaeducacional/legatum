@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // Opt-in frame-rate readout, for checking the renderer on a machine or browser without devtools
 // at hand (Safari, a tablet). On with ?perf=1 or the Settings toggle
 // (stored in localStorage). Reports display fps from requestAnimationFrame, frame-time average,
@@ -82,13 +83,11 @@ export function PerfOverlay() {
   return (
     <div className="perf-overlay" aria-hidden>
       <b>{s.fps.toFixed(0)} fps</b>
-      <span>
-        frame {s.avgMs.toFixed(1)} ms · p95 {s.p95Ms.toFixed(1)} · max {s.maxMs.toFixed(0)}
+      <span>{translate("frame ")}{s.avgMs.toFixed(1)} ms · p95 {s.p95Ms.toFixed(1)} · max {s.maxMs.toFixed(0)}
       </span>
-      <span>
-        map {s.mapFrames} draws · {s.mapDrawMs.toFixed(1)} ms avg · {s.mapMaxMs.toFixed(0)} max
+      <span>{translate("map ")}{s.mapFrames}{translate(" draws · ")}{s.mapDrawMs.toFixed(1)} ms avg · {s.mapMaxMs.toFixed(0)} max
       </span>
-      <span>blur: {s.blur}</span>
+      <span>{translate("blur: ")}{s.blur}</span>
     </div>
   );
 }

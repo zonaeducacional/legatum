@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useGame } from '../store';
 import { Icon } from './bits';
@@ -52,18 +53,18 @@ export function TurnFailureDialog() {
   };
   return <dialog ref={dialog} className="modal end-turn-confirmation replace-game" data-testid="turn-failure" aria-labelledby={title} aria-describedby={description}
     onCancel={(e) => { e.preventDefault(); set({ turnFailure: null }); }}>
-    <button className="icon-btn end-turn-close" onClick={() => set({ turnFailure: null })} aria-label="Close" title="Close (Esc)"><Icon name="ui-cross" size={14} /></button>
-    <h2 id={title}>This turn will not finish</h2>
+    <button className="icon-btn end-turn-close" onClick={() => set({ turnFailure: null })} aria-label={translate("Close")} title={translate("Close (Esc)")}><Icon name="ui-cross" size={14} /></button>
+    <h2 id={title}>{translate("This turn will not finish")}</h2>
     <p id={description}>
       {failure.cleared
-        ? 'It failed again, even without your orders. Your game is safe at the start of this turn.'
-        : 'The game stopped while ending this turn, and it happened again. Your game is safe at the start of this turn.'}
+        ? translate("It failed again, even without your orders. Your game is safe at the start of this turn.")
+        : translate("The game stopped while ending this turn, and it happened again. Your game is safe at the start of this turn.")}
     </p>
-    <p>Save and report downloads your game and its history, so you can send it with a bug report.</p>
-    {!failure.cleared && <p>Ending the turn with your orders cleared drops what you planned this turn. The other empires still play as usual.</p>}
+    <p>{translate("Save and report downloads your game and its history, so you can send it with a bug report.")}</p>
+    {!failure.cleared && <p>{translate("Ending the turn with your orders cleared drops what you planned this turn. The other empires still play as usual.")}</p>}
     <div className="end-turn-actions">
-      <button className="btn primary" autoFocus onClick={() => void onSave()}>Save and report</button>
-      {!failure.cleared && <button className="btn" onClick={() => endWithoutOrders()}>End the turn with my orders cleared</button>}
+      <button className="btn primary" autoFocus onClick={() => void onSave()}>{translate("Save and report")}</button>
+      {!failure.cleared && <button className="btn" onClick={() => endWithoutOrders()}>{translate("End the turn with my orders cleared")}</button>}
     </div>
     <div role="status" style={{ marginTop: 12 }}>{note && <p>{note}</p>}</div>
   </dialog>;

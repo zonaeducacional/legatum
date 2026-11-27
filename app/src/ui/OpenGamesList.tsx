@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useCallback, useEffect, useState } from 'react';
 import { useGame } from '../store';
 import {
@@ -76,26 +77,23 @@ export function OpenGamesList({ limit, onCount }: { limit?: number; onCount?: (n
     <div className={`open-games ${compact ? 'compact' : ''}`}>
       {load.kind === 'loading' && (
         <div className="waiting-host" role="status">
-          <div className="spinner" />
-          Looking for games…
-        </div>
+          <div className="spinner" />{translate("Looking for games…")}</div>
       )}
       {load.kind === 'failed' && (
         <div className="online-empty" role="alert" data-state="error">
-          <p>The list of games could not be loaded.</p>
+          <p>{translate("The list of games could not be loaded.")}</p>
           <p className="online-empty-sub">
-            <span className="spinner" /> Trying again…
-          </p>
+            <span className="spinner" />{translate(" Trying again…")}</p>
         </div>
       )}
       {load.kind === 'ready' && load.rooms.length === 0 && (
         <div className="online-empty" data-state="empty">
-          <p>No games are being hosted right now.</p>
-          <p className="online-empty-sub">{compact ? 'Host one, or ask a friend to.' : 'Go back and choose Host Game to start one.'}</p>
+          <p>{translate("No games are being hosted right now.")}</p>
+          <p className="online-empty-sub">{compact ? translate("Host one, or ask a friend to.") : translate("Go back and choose Host Game to start one.")}</p>
         </div>
       )}
       {load.kind === 'ready' && load.rooms.length > 0 && (
-        <ul className="online-rooms" aria-label="Hosted games">
+        <ul className="online-rooms" aria-label={translate("Hosted games")}>
           {(compact ? load.rooms.slice(0, limit) : load.rooms).map((room) => {
             // A game on another version the site still serves is joined there: Join opens that version.
             const other = versionProblem(room, online) ? buildForRoom(builds, room) : null;
@@ -115,19 +113,17 @@ export function OpenGamesList({ limit, onCount }: { limit?: number; onCount?: (n
                       {note}
                     </div>
                   )}
-                  <div className="online-room-name">{room.name || 'Unnamed game'}</div>
+                  <div className="online-room-name">{room.name || translate("Unnamed game")}</div>
                   <div className="online-room-meta">
                     <span>{seatsText(room)}</span>
-                    {yours && <span className="online-room-yours">Your seat is here</span>}
+                    {yours && <span className="online-room-yours">{translate("Your seat is here")}</span>}
                     <span className="online-room-phase">{phaseText(room)}</span>
                     {room.locked && (
                       <span className="online-room-lock">
                         <svg viewBox="0 0 12 14" width="11" height="13" aria-hidden focusable="false">
                           <rect x="1.5" y="6" width="9" height="7" rx="1" fill="currentColor" />
                           <path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                        </svg>
-                        Locked
-                      </span>
+                        </svg>{translate("Locked")}</span>
                     )}
                   </div>
                 </div>
@@ -137,7 +133,7 @@ export function OpenGamesList({ limit, onCount }: { limit?: number; onCount?: (n
                   onClick={() => (other ? navigate(buildUrl(other.id, { join: room.room })) : join(room))}
                   aria-label={joining === room.room ? undefined : `${yours && room.phase === 'playing' ? 'Rejoin' : 'Join'} ${room.name || 'this game'}`}
                 >
-                  {joining === room.room ? 'Joining…' : yours && room.phase === 'playing' ? 'Rejoin' : 'Join'}
+                  {joining === room.room ? translate("Joining…") : yours && room.phase === 'playing' ? 'Rejoin' : translate("Join")}
                 </button>
               </li>
             );

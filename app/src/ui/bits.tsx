@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import type { ReactNode } from 'react';
 import type { Breakdown, CityYields, Faction, Yields } from '../types';
 import { iconUrl, resourceArtUrl } from '../icons';
@@ -56,13 +57,13 @@ export function BreakdownTable({ b, title, unit, plain, signedLabels }: { b: Bre
   return (
     <div className="bd">
       {title && <div className="bd-title">{title}</div>}
-      {b.parts.length === 0 && <div className="bd-row muted">Nothing yet</div>}
+      {b.parts.length === 0 && <div className="bd-row muted">{translate("Nothing yet")}</div>}
       {b.parts.map(([label, v], i) => {
         // Decadence raises what growth needs: a cost, so it reads as one (red), not as a neutral "+23".
         const cost = isDecadenceLine(label) && v > 0;
         return (
           <div className={`bd-row${v === 0 ? ' muted' : ''}`} key={i}>
-            <span className={cost ? 'neg' : ''}>{cost ? `Decadence: growth needs +${v} Food` : (wonderOfLabel(label) ? wonderLineLabel(wonderOfLabel(label)!) : label)}</span>
+            <span className={cost ? 'neg' : ''}>{cost ? translate("Decadence: growth needs +{0} Food", String(v)) : (wonderOfLabel(label) ? wonderLineLabel(wonderOfLabel(label)!) : label)}</span>
             <span className={v < 0 || cost ? 'neg' : ''}>{(i === 0 || plain) && v >= 0 && !signedLabels?.includes(label) ? v : signed(v)}</span>
           </div>
         );
@@ -107,7 +108,7 @@ export function YieldSourceTable({ yields, k, context = true }: { yields: CityYi
         <YieldIcon k={k} /> {YIELD_LABEL[k]}
       </div>
       {context && <TileFocusNote yields={yields} />}
-      {rows.length === 0 && <div className="bd-row muted">No sources</div>}
+      {rows.length === 0 && <div className="bd-row muted">{translate("No sources")}</div>}
       {rows.map((s, i) => {
         // A natural wonder's bonus is a named line of its own: its painting, "Grand Canyon +25%", the amount with its icon.
         const wonder = wonderOfLabel(s.label);
@@ -127,7 +128,7 @@ export function YieldSourceTable({ yields, k, context = true }: { yields: CityYi
           </div>
         ))}
       <div className="bd-row bd-total">
-        <span>Total per turn</span>
+        <span>{translate("Total per turn")}</span>
         <span>{yields.total[k]}</span>
       </div>
       {context && (k === 'food' ? <FoodDecadencePointer /> : <CityDecadenceNote sources={rows} />)}
@@ -146,7 +147,7 @@ export function Bar({ value, max, color, className }: { value: number; max: numb
 
 /** A requirement not met: an empty ring (the × is only for close and remove). */
 export function NotMetMark({ size = 11, className = '' }: { size?: number; className?: string }) {
-  return <span className={`not-met-mark ${className}`} role="img" aria-label="missing" style={{ width: size - 2, height: size - 2 }} />;
+  return <span className={`not-met-mark ${className}`} role="img" aria-label={translate("missing")} style={{ width: size - 2, height: size - 2 }} />;
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
@@ -161,8 +162,8 @@ export function YieldsAfter({ now, after }: { now: Yields; after: CityYields }) 
   const changed = YIELD_KEYS.filter((k) => after.total[k] !== now[k]);
   return (
     <div className="bd">
-      <div className="bd-title">After completion</div>
-      <div className="bd-note">At today's population.</div>
+      <div className="bd-title">{translate("After completion")}</div>
+      <div className="bd-note">{translate("At today's population.")}</div>
       {YIELD_KEYS.map((k) => (
         <div className={`bd-row ${changed.includes(k) ? '' : 'muted'}`} key={k}>
           <span><YieldIcon k={k} size={12} /> {YIELD_LABEL[k]}</span>

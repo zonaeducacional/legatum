@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useGame } from '../store';
 
 export function ClientErrorScreen({ message }: { message: string }) {
@@ -7,9 +8,9 @@ export function ClientErrorScreen({ message }: { message: string }) {
   return (
     <main className="client-error-screen">
       <div>
-        <h1>The game could not start</h1>
+        <h1>{translate("The game could not start")}</h1>
         <p className="toast bad inline" role="alert">{message}</p>
-        <button className="btn" onClick={() => { set({ error: null }); goto('title'); }}>Return to title</button>
+        <button className="btn" onClick={() => { set({ error: null }); goto('title'); }}>{translate("Return to title")}</button>
       </div>
     </main>
   );

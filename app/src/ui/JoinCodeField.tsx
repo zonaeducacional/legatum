@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useRef } from 'react';
 import { useGame } from '../store';
 import { typedJoinCode, JOIN_CODE_MAX } from '../net/joinCode';
@@ -19,7 +20,7 @@ export function JoinCodeField() {
   }, [wrong]);
   return (
     <div className={`join-code ${wrong ? 'wrong' : ''}`}>
-      <label className="join-code-label" htmlFor="join-code-input">Private code</label>
+      <label className="join-code-label" htmlFor="join-code-input">{translate("Private code")}</label>
       <input
         ref={input}
         id="join-code-input"
@@ -34,7 +35,7 @@ export function JoinCodeField() {
         onChange={(e) => setText(typedJoinCode(e.target.value))}
       />
       <span id="join-code-hint" className="join-code-hint" role={wrong ? 'alert' : undefined}>
-        {wrong ? <><Icon name="ui-alert" size={12} className="ui-mark" /> {lockout ?? 'Wrong code. Check it with the host and try again.'}</> : text ? 'Now pick a seat.' : 'Type the code the host gave you, then pick a seat.'}
+        {wrong ? <><Icon name="ui-alert" size={12} className="ui-mark" /> {lockout ?? translate("Wrong code. Check it with the host and try again.")}</> : text ? translate("Now pick a seat.") : translate("Type the code the host gave you, then pick a seat.")}
       </span>
     </div>
   );

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { CounterDelta } from '../celebrate/MomentLane';
 import { useGame } from '../store';
@@ -93,9 +94,9 @@ export function TopBar() {
   const decadence = decadenceRules(view.rule_experiments).decadenceSlope > 0 ? mePublic?.decadence_percent ?? 0 : 0;
   const queued = e.gold - gold;
   const goldNotes = <>
-    {queued > 0 && <div className="bd-note" data-testid="queued-gold-note">Treasury {e.gold} · queued this turn −{queued} · left to spend {gold}</div>}
+    {queued > 0 && <div className="bd-note" data-testid="queued-gold-note">{translate("Treasury ")}{e.gold}{translate(" · queued this turn −")}{queued}{translate(" · left to spend ")}{gold}</div>}
     {decadence > 0 && mePublic && <DecadenceNote percent={decadence} lead={mePublic.lead_percent ?? 0} />}
-    <div className="bd-note" data-testid="desert-note">If your treasury cannot pay your upkeep, a unit deserts.</div>
+    <div className="bd-note" data-testid="desert-note">{translate("If your treasury cannot pay your upkeep, a unit deserts.")}</div>
   </>;
   const goldSummary = [
     queued > 0 ? `Treasury ${e.gold}, ${queued} queued this turn` : '',
@@ -103,7 +104,7 @@ export function TopBar() {
   ].filter(Boolean).join(' · ');
   const warning = bankruptcy && e.bankruptcy ? <>
     <div><Amounts text={bankruptcy} /></div>
-    <BreakdownTable b={e.bankruptcy.gold} title="Next turn Gold before bankruptcy" />
+    <BreakdownTable b={e.bankruptcy.gold} title={translate("Next turn Gold before bankruptcy")} />
     <div className="bd-note">{FORECAST_ASSUMPTIONS}</div>
   </> : null;
   const lastTurn = effectiveTurnLimit(view.turn_limit);
@@ -114,9 +115,9 @@ export function TopBar() {
         <Wordmark height={24} />
       </div>
       <div className="tb-stats">
-        <Tip content={<>{phone && warning}<BreakdownTable b={e.gold_per_turn} title="Gold per turn" />{goldNotes}</>} summary={goldSummary ? `Gold per turn: ${e.gold_per_turn.total} · ${goldSummary}` : undefined} className={`stat gold-stat${phone && warning ? ' gold-stat-warn' : ''}`}>
+        <Tip content={<>{phone && warning}<BreakdownTable b={e.gold_per_turn} title={translate("Gold per turn")} />{goldNotes}</>} summary={goldSummary ? translate("Gold per turn: {0} · {1}", String(e.gold_per_turn.total), String(goldSummary)) : undefined} className={`stat gold-stat${phone && warning ? ' gold-stat-warn' : ''}`}>
           {/* Phones have no room for the warning cell: the Gold cell carries the alarm and its tip the details. */}
-          {phone && warning && <span className="gold-warn-mark" role="img" aria-label="Treasury warning"><Icon name="ui-alert" size={14} /></span>}
+          {phone && warning && <span className="gold-warn-mark" role="img" aria-label={translate("Treasury warning")}><Icon name="ui-alert" size={14} /></span>}
           <YieldIcon k="gold" size={16} />
           <b data-celebration-counter="gold">{gold}<CounterDelta counter="gold" /></b>
           <HoardReadout view={view} gold={gold} />
@@ -125,15 +126,15 @@ export function TopBar() {
         <TombReadout view={view} />
         {!phone && warning && e.bankruptcy && (
           <Tip className="gold-warning" content={warning}>
-            <span className="gold-warning-text"><b><Icon name="ui-alert" size={13} className="ui-mark" /> Treasury <Quantity value={e.bankruptcy.gold.total} unit="Gold" /><span className="gw-long"> next turn</span></b><span className="gw-long"> {e.bankruptcy.disband ? `${itemName({ kind: 'Unit', unit: e.bankruptcy.disband.kind }, view.players.find((p) => p.id === view.me)?.faction)} will be disbanded` : 'treasury resets to 0'}</span></span>
+            <span className="gold-warning-text"><b><Icon name="ui-alert" size={13} className="ui-mark" />{translate(" Treasury ")}<Quantity value={e.bankruptcy.gold.total} unit="Gold" /><span className="gw-long">{translate(" next turn")}</span></b><span className="gw-long"> {e.bankruptcy.disband ? translate("{0} will be disbanded", String(itemName({ kind: 'Unit', unit: e.bankruptcy.disband.kind }, view.players.find((p) => p.id === view.me)?.faction))) : translate("treasury resets to 0")}</span></span>
           </Tip>
         )}
         <Tip
           content={
             <>
-              <BreakdownTable b={e.science_per_turn} title="Science per turn" />
+              <BreakdownTable b={e.science_per_turn} title={translate("Science per turn")} />
               {decadence > 0 && mePublic && <DecadenceNote percent={decadence} lead={mePublic.lead_percent ?? 0} />}
-              <div className="bd-note"><Amount n={r.progress} unit="Science" /> stored toward research.</div>
+              <div className="bd-note"><Amount n={r.progress} unit="Science" />{translate(" stored toward research.")}</div>
               {noScience && <div className="bd-note"><Amounts text={noScience} /></div>}
             </>
           }
@@ -144,12 +145,12 @@ export function TopBar() {
           <span className="pos" data-celebration-counter="science">{signed(e.science_per_turn.total)}<CounterDelta counter="science" /></span>
         </Tip>
         <SupplyChips view={view} />
-        <Tip hoverOnly content="Total population in your cities"><span className="population-counter" data-celebration-counter="population"><Icon name="title-most-populous" size={12} className="count-icon ui-mark" label="Population" /><span className="count-label">Pop. </span><b>{view.cities.filter((c) => c.owner === view.me && c.detail).reduce((n, c) => n + c.population, 0)}</b><CounterDelta counter="population" /></span></Tip>
+        <Tip hoverOnly content={translate("Total population in your cities")}><span className="population-counter" data-celebration-counter="population"><Icon name="title-most-populous" size={12} className="count-icon ui-mark" label={translate("Population")} /><span className="count-label">Pop. </span><b>{view.cities.filter((c) => c.owner === view.me && c.detail).reduce((n, c) => n + c.population, 0)}</b><CounterDelta counter="population" /></span></Tip>
         {!phone && <Tip content={<>
           <div className="bd-title">{eraName(r.era)} era</div>
-          <div>{r.era_known} of {r.era_total} {eraName(r.era)} technologies known. Only this era's technologies can be researched; finishing them all enters the next era.</div>
-        </>} summary={`${eraName(r.era)} era: ${r.era_known} of ${r.era_total} technologies known`} className="era-chip-tip">
-          <span className="era-chip" data-testid="era-chip" aria-label={`${eraName(r.era)} era, ${r.era_known} of ${r.era_total} technologies known`}>
+          <div>{r.era_known}{translate(" of ")}{r.era_total} {eraName(r.era)}{translate(" technologies known. Only this era's technologies can be researched; finishing them all enters the next era.")}</div>
+        </>} summary={translate("{0} era: {1} of {2} technologies known", String(eraName(r.era)), String(r.era_known), String(r.era_total))} className="era-chip-tip">
+          <span className="era-chip" data-testid="era-chip" aria-label={translate("{0} era, {1} of {2} technologies known", String(eraName(r.era)), String(r.era_known), String(r.era_total))}>
             <span className="era-chip-numeral" aria-hidden="true">{eraNumeral(r.era)}</span>
             <span className="era-chip-name">{eraName(r.era)}</span>
             <small className="era-chip-count">{r.era_known}/{r.era_total}</small>
@@ -157,13 +158,13 @@ export function TopBar() {
         </Tip>}
         <div className="research-slot">
           <button className={`research-chip ${researching ? '' : 'needs'}`} onClick={() => set({ techOpen: true })}>
-            <span className="research-label">Research</span>
+            <span className="research-label">{translate("Research")}</span>
             {/* Phones hide the plan; the cell still names what is being researched. */}
             {researching && <span className="research-phone-tech">{TECH_NAME[researching]}</span>}
             {researching ? <span className="research-chip-plan">
-              {forecasts.slice(0, 2).map((f, i) => <span key={f.tech}><span className="research-queue-number">{i + 1}</span> {TECH_NAME[f.tech]} <small>{f.arrivalTurn === null ? noScience ? 'No Science yet' : 'Needs Science' : `T${f.arrivalTurn}`}</small>{i === 1 && queue.length > 2 && ` +${queue.length - 2}`}</span>)}
-            </span> : <b>Choose a technology</b>}
-            {pending !== null && <span className="pending-dot" aria-label="Pending until Ready" />}
+              {forecasts.slice(0, 2).map((f, i) => <span key={f.tech}><span className="research-queue-number">{i + 1}</span> {TECH_NAME[f.tech]} <small>{f.arrivalTurn === null ? noScience ? translate("No Science yet") : translate("Needs Science") : `T${f.arrivalTurn}`}</small>{i === 1 && queue.length > 2 && ` +${queue.length - 2}`}</span>)}
+            </span> : <b>{translate("Choose a technology")}</b>}
+            {pending !== null && <span className="pending-dot" aria-label={translate("Pending until Ready")} />}
             {/* Progress toward the current technology, as the city panel shows production. */}
             {researching === r.current && r.current && r.cost ? <span className="research-progress" aria-hidden="true">
               <span style={{ width: `${Math.min(100, Math.max(0, r.progress / r.cost * 100))}%` }} />
@@ -173,16 +174,16 @@ export function TopBar() {
       </div>
       <div className="tb-right">
         {net && (
-          <Tip content={net.status.is_local ? hostTip(hostedRoomId()) : net.conn === 'open' ? 'Connected to the host' : 'Connection lost: reconnecting automatically'} className={`net ${net.conn}`}>
+          <Tip content={net.status.is_local ? hostTip(hostedRoomId()) : net.conn === 'open' ? translate("Connected to the host") : translate("Connection lost: reconnecting automatically")} className={`net ${net.conn}`}>
             <span className={`conn-dot ${net.conn === 'open' ? 'on' : 'warn'}`} />
-            {net.conn === 'open' ? 'Online' : net.conn === 'taken' ? 'Seat taken' : 'Reconnecting'}
+            {net.conn === 'open' ? translate("Online") : net.conn === 'taken' ? translate("Seat taken") : translate("Reconnecting")}
 
           </Tip>
         )}
         <Tip content={<>{turnTip}<TrainingTip /></>} className="turn">
-          <span className="turn-label">Turn</span>
+          <span className="turn-label">{translate("Turn")}</span>
           <b data-testid="turn-number">{view.turn}</b>
-          {lastTurn - view.turn <= FINAL_TURNS && <span className="turn-of" data-testid="turn-of">of {lastTurn}</span>}
+          {lastTurn - view.turn <= FINAL_TURNS && <span className="turn-of" data-testid="turn-of">{translate("of ")}{lastTurn}</span>}
           <span className="turn-year" data-testid="turn-year">· {calendarLabel(view.turn)}</span>
           <TrainingLine />
         </Tip>

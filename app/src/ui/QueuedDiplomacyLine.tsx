@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon } from './bits';
 import './DiplomacyPanel.css';
@@ -21,6 +22,6 @@ export function QueuedDiplomacyLine({ name, children, onCancel, testId, focus = 
   return <p className="diplomacy-queued" data-testid={testId}>
     <Icon name="ui-check" size={13} className="diplomacy-queued-check" fallback="✓" />{' '}
     <strong>{name}:</strong> {children}{' '}
-    <button ref={cancel} className="link" onClick={onCancel}>Cancel</button>
+    <button ref={cancel} className="link" onClick={onCancel}>{translate("Cancel")}</button>
   </p>;
 }

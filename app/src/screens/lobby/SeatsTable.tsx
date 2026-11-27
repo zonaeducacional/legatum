@@ -1,3 +1,4 @@
+import { translate } from "../../locale";
 import { type ReactNode } from 'react';
 import { useGame } from '../../store';
 import { factionColor } from '../../theme';
@@ -41,18 +42,17 @@ export function SeatsTable({
   return (
     <section className="lobby-card lobby-seats">
       <div className="lobby-card-head">
-        <h3>Empires</h3>
+        <h3>{translate("Empires")}</h3>
         <span className="muted">
-          {activeCount(lobby)} of {MAX_PLAYERS} seats
-        </span>
+          {activeCount(lobby)}{translate(" of ")}{MAX_PLAYERS}{translate(" seats")}</span>
       </div>
-      <div className="seat-table" role="table" aria-label="Seats">
+      <div className="seat-table" role="table" aria-label={translate("Seats")}>
         <div className="seat-row head" role="row">
           <span />
-          <span className="lbl">Seat</span>
-          <span className="lbl">{room ? 'Player' : 'Name'}</span>
-          <span className="lbl">Faction</span>
-          <span className="lbl">Team</span>
+          <span className="lbl">{translate("Seat")}</span>
+          <span className="lbl">{room ? translate("Player") : translate("Name")}</span>
+          <span className="lbl">{translate("Faction")}</span>
+          <span className="lbl">{translate("Team")}</span>
           <span />
         </div>
         {lobby.slots.map((s, i) => (
@@ -70,9 +70,7 @@ export function SeatsTable({
         ))}
       </div>
       {onChange && lobby.slots.length < MAX_PLAYERS && (
-        <button className="btn add-seat" onClick={() => onChange(addSlot(lobby))}>
-          + Add an AI empire
-        </button>
+        <button className="btn add-seat" onClick={() => onChange(addSlot(lobby))}>{translate("+ Add an AI empire")}</button>
       )}
     </section>
   );
@@ -85,14 +83,14 @@ function Occupancy({ room, seat }: { room: RoomView; seat: number }) {
   const releaseSeat = useGame((s) => s.releaseStagingSeat);
   const removePlayer = useGame((s) => s.removeStagingPlayer);
   const o = room.state.occupants[seat];
-  if (!o) return <span className="occupant empty">Open · waiting for a player…</span>;
+  if (!o) return <span className="occupant empty">{translate("Open · waiting for a player…")}</span>;
   const status = !o.connected ? 'disconnected' : o.is_host ? 'host' : o.ready ? 'Ready' : 'not ready';
   return (
     <span className={`occupant ${o.ready || o.is_host ? 'ready' : ''}`}>
       <span className="occupant-name">{o.name}</span>
       <span className="occupant-status">
         {o.ready && !o.is_host && <><Icon name="ui-check" size={12} className="ui-mark" /> </>}
-        {status}
+        {translate(status)}
       </span>
       {!room.guest && local && seat !== mySeat && !o.is_host && !o.connected && (
         <OpenSeatButton name={o.name} disabled={!!busy} onOpen={() => releaseSeat(seat)} />
@@ -125,10 +123,10 @@ function SeatRow({
 }) {
   const closed = slot.kind === 'closed';
   const kinds = slotKinds(mode);
-  const kindLabel = (k: SlotKind) => (mode === 'host' && k === 'human' ? 'Online player' : KIND_LABEL[k]);
+  const kindLabel = (k: SlotKind) => translate(mode === 'host' && k === 'human' ? 'Online player' : KIND_LABEL[k]);
   const readOnly = !onChange;
   const networkSeat = !!room && (slot.kind === 'human' || slot.kind === 'you');
-  const youLabel = room?.guest ? 'Host' : mode === 'host' ? 'You · host' : 'You';
+  const youLabel = translate(room?.guest ? 'Host' : mode === 'host' ? 'You · host' : 'You');
   const mine = room?.guest && room.mySeat === index;
 
   let nameCell: ReactNode = null;
@@ -142,8 +140,8 @@ function SeatRow({
         className="lobby-input"
         value={slot.name}
         maxLength={24}
-        aria-label={`Seat ${index + 1} name`}
-        placeholder="Name"
+        aria-label={translate("Seat {0} name", String(index + 1))}
+        placeholder={translate("Name")}
         onChange={(e) => onChange?.({ name: e.target.value })}
       />
     );
@@ -153,7 +151,7 @@ function SeatRow({
       <span className="seat-swatch" aria-hidden />
       <span>
         {mine ? (
-          <span className="seat-you">You</span>
+          <span className="seat-you">{translate("You")}</span>
         ) : slot.kind === 'you' ? (
           <span className="seat-you">{youLabel}</span>
         ) : readOnly ? (
@@ -162,7 +160,7 @@ function SeatRow({
           <select
             className="lobby-select"
             value={slot.kind}
-            aria-label={`Seat ${index + 1} type`}
+            aria-label={translate("Seat {0} type", String(index + 1))}
             onChange={(e) => onChange?.({ kind: e.target.value as SlotKind })}
           >
             {kinds.map((k) => (
@@ -177,11 +175,11 @@ function SeatRow({
       <span>
         {/* Every player picks their faction in their own seat's row; everyone else sees it there. */}
         {!closed && (mine && room?.onMyFaction ? (
-          <FactionPicker value={slot.faction} label="Your faction" onChange={room.onMyFaction} />
+          <FactionPicker value={slot.faction} label={translate("Your faction")} onChange={room.onMyFaction} />
         ) : (
           <FactionPicker
             value={slot.faction}
-            label={`Seat ${index + 1} faction`}
+            label={translate('Seat {0} faction', String(index + 1))}
             // Online players pick their own faction.
             disabled={readOnly || (networkSeat && slot.kind === 'human')}
             onChange={(faction) => onChange?.({ faction })}
@@ -191,17 +189,16 @@ function SeatRow({
       <span>
         {!closed &&
           (readOnly ? (
-            <span className="seat-text">Team {slot.team + 1}</span>
+            <span className="seat-text">{translate("Team ")}{slot.team + 1}</span>
           ) : (
             <select
               className="lobby-select"
               value={slot.team}
-              aria-label={`Seat ${index + 1} team`}
+              aria-label={translate("Seat {0} team", String(index + 1))}
               onChange={(e) => onChange?.({ team: Number(e.target.value) })}
             >
               {Array.from({ length: MAX_PLAYERS }, (_, t) => (
-                <option key={t} value={t}>
-                  Team {t + 1}
+                <option key={t} value={t}>{translate("Team ")}{t + 1}
                 </option>
               ))}
             </select>
@@ -209,7 +206,7 @@ function SeatRow({
       </span>
       <span>
         {canRemove && (
-          <button className="x seat-remove" onClick={onRemove} title="Remove this seat" aria-label={`Remove seat ${index + 1}`}>
+          <button className="x seat-remove" onClick={onRemove} title={translate("Remove this seat")} aria-label={translate("Remove seat {0}", String(index + 1))}>
             <Icon name="ui-cross" size={11} />
           </button>
         )}

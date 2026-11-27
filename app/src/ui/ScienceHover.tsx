@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { BUILDING_KINDS, itemName } from '../data';
 import type { PlayerView } from '../types';
 import { Quantity } from './Amounts';
@@ -32,9 +33,9 @@ function scienceLines(view: PlayerView): ScienceLine[] {
   const lines: ScienceLine[] = [];
   if (capital) lines.push({ key: 'capital', label: 'Capital', amount: capital });
   if (citizens) lines.push({ key: 'cities', label: `${mine.length} ${mine.length === 1 ? 'city' : 'cities'}`, amount: citizens });
-  if (buildings) lines.push({ key: 'buildings', label: 'Buildings', amount: buildings });
-  if (wonders) lines.push({ key: 'wonders', label: 'Natural wonders', amount: wonders });
-  if (bonus) lines.push({ key: 'bonus', label: 'Faction bonus', amount: bonus });
+  if (buildings) lines.push({ key: 'buildings', label: translate("Buildings"), amount: buildings });
+  if (wonders) lines.push({ key: 'wonders', label: translate("Natural wonders"), amount: wonders });
+  if (bonus) lines.push({ key: 'bonus', label: translate("Faction bonus"), amount: bonus });
   return lines;
 }
 
@@ -45,7 +46,7 @@ function decadenceLines(view: PlayerView): ScienceLine[] {
     if (c.owner !== view.me || !c.detail) continue;
     for (const s of c.detail.yields.sources) if (isDecadenceLine(s.label)) taken += s.yields.science;
   }
-  return taken ? [{ key: 'decadence', label: 'Decadence: complacency', amount: taken }] : [];
+  return taken ? [{ key: 'decadence', label: translate("Decadence: complacency"), amount: taken }] : [];
 }
 
 /**
@@ -59,7 +60,7 @@ export function ScienceHoverSummary({ view }: { view: PlayerView }) {
   // The rows add up to the bar's number: anything the list doesn't name is one "Other" row.
   const total = view.economy.science_per_turn.total;
   const other = total - lines.reduce((n, l) => n + l.amount, 0);
-  if (other > 0) lines.push({ key: 'other', label: 'Other', amount: other });
+  if (other > 0) lines.push({ key: 'other', label: translate("Other"), amount: other });
   return (
     <div className="science-hover">
       {lines.map((l) => (

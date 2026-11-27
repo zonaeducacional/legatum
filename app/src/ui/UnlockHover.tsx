@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Faction, ProductionItem } from '../types';
@@ -139,10 +140,10 @@ function UnlockCard({ id, anchor, mode, entry, faction, onClose }: { id: string;
     setPos(placeUnlockCard(card.getBoundingClientRect(), row.getBoundingClientRect(), el.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight }));
   }, [anchor, entry, mode]);
   const pinned = mode === 'pinned';
-  return <div ref={ref} id={id} role={pinned ? 'dialog' : 'tooltip'} aria-label={pinned ? `${entry.label}: details` : undefined}
+  return <div ref={ref} id={id} role={pinned ? 'dialog' : 'tooltip'} aria-label={pinned ? translate("{0}: details", String(entry.label)) : undefined}
     className={`unlock-card ${pinned ? 'pinned' : 'hovering'}`} data-testid="unlock-card" data-side={pos?.side} data-type={hover.type}
     style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, opacity: pos ? 1 : 0 }}>
-    {pinned && <button type="button" className="unlock-card-close" aria-label="Close details" onClick={(e) => { e.stopPropagation(); onClose(); }}><Icon name="ui-cross" size={11} /></button>}
+    {pinned && <button type="button" className="unlock-card-close" aria-label={translate("Close details")} onClick={(e) => { e.stopPropagation(); onClose(); }}><Icon name="ui-cross" size={11} /></button>}
     {hover.type === 'unit' && <UnitBody h={hover} faction={faction} />}
     {hover.type === 'building' && <BuildingBody h={hover} icon={entry.icon} art={unlockEntryArt(entry.unlock?.item, entry.label, entry.tech, faction, 256)} item={entry.unlock?.item} />}
     {hover.type === 'effect' && <EffectBody h={hover} faction={faction} art={unlockEntryArt(null, entry.label, entry.tech, faction, 256)} />}
@@ -185,24 +186,24 @@ function UnitBody({ h, faction }: { h: UnitHover; faction: Faction }) {
     {h.matchup && <div className="uc-matchup" data-testid="uc-matchup">
       <p>{h.matchup.line}</p>
       <div className="uc-chips">
-        {h.matchup.beats.length > 0 && <span className="uc-chip good"><b>Beats</b> {h.matchup.beats.join(', ')}</span>}
-        {h.matchup.weakTo.length > 0 && <span className="uc-chip bad"><b>Weak to</b> {h.matchup.weakTo.join(', ')}</span>}
+        {h.matchup.beats.length > 0 && <span className="uc-chip good"><b>{translate("Beats")}</b> {h.matchup.beats.join(', ')}</span>}
+        {h.matchup.weakTo.length > 0 && <span className="uc-chip bad"><b>{translate("Weak to")}</b> {h.matchup.weakTo.join(', ')}</span>}
       </div>
     </div>}
     {h.rule && <p className="uc-rule"><Amounts text={h.rule} /></p>}
     <div className="uc-compare">
-      {h.replaces && <div className="uc-vs">Compared with <b>{h.replaces.name}</b></div>}
+      {h.replaces && <div className="uc-vs">{translate("Compared with ")}<b>{h.replaces.name}</b></div>}
       <dl className="uc-stats">{h.stats.map((s) => <StatRow key={s.id} s={s} />)}</dl>
     </div>
     {h.replaces && <div className="uc-upgrade" data-testid="uc-upgrade">
       <span className="uc-pair" aria-hidden="true"><UnitFigure kind={h.replaces.kind} faction={faction} size={40} /><span className="uc-arrow">→</span><UnitFigure kind={h.kind} faction={faction} size={40} /></span>
       <span className="uc-upgrade-text">{h.upgradeCost !== null
-        ? <>Upgrade from {h.replaces.name}: <Amount n={h.upgradeCost} unit="Gold" /> in your territory</>
-        : <>Upgrades from {h.replaces.name}</>}</span>
+        ? <>{translate("Upgrade from ")}{h.replaces.name}: <Amount n={h.upgradeCost} unit="Gold" />{translate(" in your territory")}</>
+        : <>{translate("Upgrades from ")}{h.replaces.name}</>}</span>
     </div>}
     {h.locked ? <div className="uc-foot"><span className="uc-locked" data-testid="uc-locked">{h.locked}</span></div> : <div className="uc-foot">
-      <span><span className="uc-foot-label">Build</span> <Amount n={h.cost} unit="Production" /></span>
-      {h.buyCost !== null && <span><span className="uc-foot-label">Buy</span> <Amount n={h.buyCost} unit="Gold" /></span>}
+      <span><span className="uc-foot-label">{translate("Build")}</span> <Amount n={h.cost} unit="Production" /></span>
+      {h.buyCost !== null && <span><span className="uc-foot-label">{translate("Buy")}</span> <Amount n={h.buyCost} unit="Gold" /></span>}
     </div>}
   </>;
 }
@@ -213,21 +214,21 @@ function BuildingBody({ h, icon, art, item }: { h: BuildingHover; icon: string; 
       <Art>{art ? <img className="uc-figure uc-hero" src={art} alt="" /> : <span className="uc-glyph"><Icon name={icon} size={84} /></span>}</Art>
       <div className="uc-head">
         <h5 className="uc-name">{h.name}</h5>
-        <div className="uc-tags"><span className="uc-class">{h.tag}</span>{h.upgradesFrom && <span className="uc-era">Upgrades {h.upgradesFrom}</span>}</div>
+        <div className="uc-tags"><span className="uc-class">{h.tag}</span>{h.upgradesFrom && <span className="uc-era">{translate("Upgrades ")}{h.upgradesFrom}</span>}</div>
         <p className="uc-flavour" data-testid="uc-flavour">{h.flavour}</p>
       </div>
     </div>
     {h.piece && <PieceVsBlock comparison={h.piece} />}
     <div className="uc-gives" data-testid="uc-gives">
-      <div className="uc-vs">What it gives</div>
-      <p className="uc-gives-line">{h.yields.length > 0 ? <YieldAmounts yields={Object.fromEntries(h.yields)} /> : <Amounts text={h.rule} />}{h.yields.length > 0 && h.cityStrength > 0 ? `, +${h.cityStrength} city strength` : ''}</p>
-      <p className="uc-why" data-testid="uc-why"><b>Why build it:</b> {h.why}</p>
+      <div className="uc-vs">{translate("What it gives")}</div>
+      <p className="uc-gives-line">{h.yields.length > 0 ? <YieldAmounts yields={Object.fromEntries(h.yields)} /> : <Amounts text={h.rule} />}{h.yields.length > 0 && h.cityStrength > 0 ? translate(", +{0} city strength", String(h.cityStrength)) : ''}</p>
+      <p className="uc-why" data-testid="uc-why"><b>{translate("Why build it:")}</b> {h.why}</p>
     </div>
     {item && !h.locked && <WhereToBuildLine item={item} />}
     {h.locked ? <div className="uc-foot"><span className="uc-locked" data-testid="uc-locked">{h.locked}</span></div> : <div className="uc-foot">
-      <span><span className="uc-foot-label">Build</span> <Amount n={h.cost} unit="Production" /></span>
-      {h.buyCost !== null ? <span><span className="uc-foot-label">Buy</span> <Amount n={h.buyCost} unit="Gold" /></span> : <span><span className="uc-foot-label">Buy</span> not for sale</span>}
-      {h.minPopulation ? <span><span className="uc-foot-label">Needs</span> population {h.minPopulation}</span> : null}
+      <span><span className="uc-foot-label">{translate("Build")}</span> <Amount n={h.cost} unit="Production" /></span>
+      {h.buyCost !== null ? <span><span className="uc-foot-label">{translate("Buy")}</span> <Amount n={h.buyCost} unit="Gold" /></span> : <span><span className="uc-foot-label">{translate("Buy")}</span>{translate(" not for sale")}</span>}
+      {h.minPopulation ? <span><span className="uc-foot-label">{translate("Needs")}</span>{translate(" population ")}{h.minPopulation}</span> : null}
     </div>}
   </>;
 }
@@ -240,7 +241,7 @@ function EffectBody({ h, faction, art }: { h: EffectHover; faction: Faction; art
         : <Art>{art ? <img className="uc-figure uc-hero" src={art} alt="" /> : <span className="uc-glyph"><Icon name={h.icon} size={72} /></span>}</Art>}
       <div className="uc-head">
         <h5 className="uc-name effect-text"><Amounts text={h.text} /></h5>
-        <div className="uc-tags"><span className="uc-class">Effect</span></div>
+        <div className="uc-tags"><span className="uc-class">{translate("Effect")}</span></div>
         <p className="uc-why" data-testid="uc-why">{h.why}</p>
       </div>
     </div>

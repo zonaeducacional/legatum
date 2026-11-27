@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useMemo, useRef } from 'react';
 import { relationWith } from '../diplomacy';
 import { nearestRival, rivalLine } from '../rivalWin';
@@ -40,7 +41,7 @@ export function VpTrack() {
   // A seat's relation with a team, as its row shows it; a declaration queued this turn reads as on the city card.
   const relationOf = (row: VpRow): RowRelation | null => {
     if (row.isMine) return null;
-    if (declaredOn(row.team)) return { kind: 'war', declared: true, text: 'War declared', title: 'Your declaration of War, pending until the turn resolves' };
+    if (declaredOn(row.team)) return { kind: 'war', declared: true, text: 'War declared', title: translate("Your declaration of War, pending until the turn resolves") };
     const relation = relationWith(view, row.team);
     const state = relation?.state ?? 'War';
     const isNew = state === 'War' && !!newWars?.some((a) => a.kind === 'war' && a.team === row.team);
@@ -48,13 +49,13 @@ export function VpTrack() {
     return {
       kind: state.toLowerCase() as RowRelation['kind'], isNew,
       text: `${state}${isNew ? ' · new' : ''}${guarantee}`,
-      title: relation?.security ? `Alliance protected until turn ${relation.security.protected_until}` : relation?.guarantee_until ? `Peace guaranteed through turn ${relation.guarantee_until - 1}` : state,
+      title: relation?.security ? translate("Alliance protected until turn {0}", String(relation.security.protected_until)) : relation?.guarantee_until ? translate("Peace guaranteed through turn {0}", String(relation.guarantee_until - 1)) : state,
     };
   };
   const raceDetails = <>
       <header className="ph vhc-head">
-        <h3>Victory race</h3>
-        <button className="link" aria-haspopup="dialog" onClick={() => set({ vpExpanded: true })}>Score ledger</button>
+        <h3>{translate("Victory race")}</h3>
+        <button className="link" aria-haspopup="dialog" onClick={() => set({ vpExpanded: true })}>{translate("Score ledger")}</button>
       </header>
       {!finished && model!.holds.length > 0 && <div className="race-headline">
         <HoldStrips model={model!} named />
@@ -65,18 +66,18 @@ export function VpTrack() {
       </details>}
       <RivalsTable view={view} model={model!} relationOf={relationOf} onOpen={(team) => set({ diplomacyOpen: true, diplomacyTeam: team })} />
       {!finished && <footer className="vp-foot rivals-foot">
-        <button className="link" onClick={() => set({ diplomacyOpen: true })}>Diplomacy{incoming ? ` (${incoming})` : ''}</button>
+        <button className="link" onClick={() => set({ diplomacyOpen: true })}>{translate("Diplomacy")}{incoming ? ` (${incoming})` : ''}</button>
       </footer>}
       {!finished && model && <SidebarObjective view={view} model={model} />}
   </>;
   return (
     <>
-    {phone && <button className="phone-vp-strip" data-overlay-slot="victory-race" aria-label={`Victory race: you ${mine?.vp ?? 0} of ${mine?.target ?? 0} VP; leader ${leader?.vp ?? 0} of ${leader?.target ?? 0} VP`}
+    {phone && <button className="phone-vp-strip" data-overlay-slot="victory-race" aria-label={translate("Victory race: you {0} of {1} VP; leader {2} of {3} VP", String(mine?.vp ?? 0), String(mine?.target ?? 0), String(leader?.vp ?? 0), String(leader?.target ?? 0))}
       aria-haspopup="dialog" onClick={() => { set({ vpExpanded: true }); feel.select(); }}>
-      <span>You <b data-celebration-counter="vp">{mine?.vp ?? 0}/{mine?.target ?? 0}</b></span>
-      <span>Lead {leader?.vp ?? 0}/{leader?.target ?? 0} <span aria-hidden="true">▾</span></span>
+      <span>{translate("You ")}<b data-celebration-counter="vp">{mine?.vp ?? 0}/{mine?.target ?? 0}</b></span>
+      <span>{translate("Lead ")}{leader?.vp ?? 0}/{leader?.target ?? 0} <span aria-hidden="true">▾</span></span>
     </button>}
-    {!phone && <section ref={panel} className="panel vp" aria-label="Victory race" data-overlay-slot="victory-race" style={{ ['--vp-teams' as string]: tracks.length }}>
+    {!phone && <section ref={panel} className="panel vp" aria-label={translate("Victory race")} data-overlay-slot="victory-race" style={{ ['--vp-teams' as string]: tracks.length }}>
       {raceDetails}
     </section>}
     </>

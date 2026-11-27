@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The goal rites that are one-time actions: the Swarm (the Aztecs' New Fire), Japan's Sakoku vow, the Athens' broadcast, the
 // Celts's Call the warbands, Egypt's Royal Tomb (built and paused) and Sparta's retirement of a veteran. The race panel carries the
 // action row (where the goals live; Sparta also offers retirement on the veteran itself),
@@ -70,7 +71,7 @@ export function GoalActionRow() {
   // The button's hover carries everything the short window's one-line row leaves out: the rule, the reason it is blocked and the progress.
   const how = st.kind === 'Tomb' ? 'build or pause; you confirm first, and it happens when the turn ends' : 'one action; you confirm first, and it happens when the turn ends';
   const buttonTip = <><p>{rule}.</p>{whyText && <p>{whyText}</p>}{progress && <p>{progress}</p>}<p className="muted">{terms} · {how}.</p></>;
-  return <section className={`goal-action${st.ordered ? ' ordered' : ''}${why ? ' blocked' : ''}`} aria-label={`${goalName}: your faction goal`} data-goal-action={st.kind}>
+  return <section className={`goal-action${st.ordered ? ' ordered' : ''}${why ? ' blocked' : ''}`} aria-label={translate("{0}: your faction goal", String(goalName))} data-goal-action={st.kind}>
     <Tip as="div" className="goal-action-head" content={<><p>{rule}.</p><p className="muted">{terms} · {how}.</p></>}>
       <RingMedallion icon={goal.icon} tone={st.ordered || (st.kind === 'Tomb' && tomb?.tomb != null) ? 'gilt' : 'hollow'} size={28} />
       <h3>{goalName}</h3>
@@ -78,7 +79,7 @@ export function GoalActionRow() {
     </Tip>
     <Tip as="div" className="goal-action-btn-wrap" content={buttonTip}>
       {st.ordered
-        ? <button className="btn goal-action-btn" onClick={() => editOrders((o) => clearAction(o, st.kind))}>Cancel the order</button>
+        ? <button className="btn goal-action-btn" onClick={() => editOrders((o) => clearAction(o, st.kind))}>{translate("Cancel the order")}</button>
         : <button className="btn goal-action-btn" disabled={!!st.blocker} onClick={() => { closeTips(); set({ goalDialog: dialogFor(view, st.kind), goalDecisionSeen: { ...useGame.getState().goalDecisionSeen, [view.me]: true } }); }}>
           {/* One inline run, so a narrow button wraps "Build the Royal Tomb · +2 VP" as text, keeping "· +2 VP" whole. */}
           <span>{label}{!undoing && <span className="goal-action-vp"> · +{factionGoalVp(me.faction)} VP</span>}</span>{!touch && <> <Kbd>G</Kbd></>}
@@ -87,7 +88,7 @@ export function GoalActionRow() {
     {sakoku && <SakokuMeter view={view} />}
     {tomb && <TombMeter view={view} />}
     {wild && <p className="goal-action-note goal-action-progress" data-testid="wild-progress">{progress}</p>}
-    {st.ordered && <p className="goal-action-note" role="status">Ordered: it happens when the turn ends.</p>}
+    {st.ordered && <p className="goal-action-note" role="status">{translate("Ordered: it happens when the turn ends.")}</p>}
     {whyText && <p className="goal-action-why">{whyText}</p>}
   </section>;
 }
@@ -97,15 +98,15 @@ function TombStandingRow({ view, tomb }: { view: PlayerView; tomb: import('../ty
   const goal = FACTION_GOAL.Egypt, vp = factionGoalVp('Egypt');
   const held = tomb.holder === view.me;
   const line = held ? `It stands in ${tomb.name}` : `${empireOfPlayer(view, tomb.holder)} holds it in ${tomb.name}. Retake the city.`;
-  return <section className={`goal-action${held ? ' ordered' : ''}`} aria-label={`${goal.name}: your faction goal`} data-goal-action="Tomb" data-tomb-state={held ? 'held' : 'lost'}>
+  return <section className={`goal-action${held ? ' ordered' : ''}`} aria-label={translate("{0}: your faction goal", String(goal.name))} data-goal-action="Tomb" data-tomb-state={held ? 'held' : 'lost'}>
     <Tip as="div" className="goal-action-head" content={<><p>{factionGoalRule('Egypt')}.</p><p className="muted">{factionGoalTerms('Egypt')}.</p></>}>
       <RingMedallion icon={goal.icon} tone={held ? 'gilt' : 'hollow'} size={28} />
       <h3>{goal.name}</h3>
       <VpSeal vp={vp} />
     </Tip>
     <p className="goal-action-note goal-action-progress colonia-status" data-testid="tomb-standing">{line}</p>
-    <p className="goal-action-note colonia-compact" data-testid="tomb-standing-compact">{goal.name} · +{vp} VP: {held ? `it stands in ${tomb.name}` : line}</p>
-    <button className="link" onClick={() => useGame.getState().jumpTo(tomb.at)}>Show on map</button>
+    <p className="goal-action-note colonia-compact" data-testid="tomb-standing-compact">{goal.name} · +{vp} VP: {held ? translate("it stands in {0}", String(tomb.name)) : line}</p>
+    <button className="link" onClick={() => useGame.getState().jumpTo(tomb.at)}>{translate("Show on map")}</button>
   </section>;
 }
 
@@ -126,11 +127,11 @@ function TombMeter({ view }: { view: PlayerView }) {
   const standing = t.tomb !== null, paused = !standing && !t.working && t.turns > 0;
   return <>
     <div className="goal-action-sakoku" data-testid="tomb-progress">
-      <span className="goal-action-note goal-action-progress">{paused ? `Paused: ${g.label}` : g.label}</span>
-      {!standing && t.turns > 0 && <span className="faction-goal-meter" role="progressbar" aria-label={`The Royal Tomb: ${t.turns} of ${t.target} turns`} aria-valuemin={0} aria-valuemax={t.target} aria-valuenow={Math.min(t.turns, t.target)}><i style={{ width: `${Math.min(100, 100 * t.turns / Math.max(1, t.target))}%` }} /></span>}
+      <span className="goal-action-note goal-action-progress">{paused ? translate("Paused: {0}", String(g.label)) : g.label}</span>
+      {!standing && t.turns > 0 && <span className="faction-goal-meter" role="progressbar" aria-label={translate("The Royal Tomb: {0} of {1} turns", String(t.turns), String(t.target))} aria-valuemin={0} aria-valuemax={t.target} aria-valuenow={Math.min(t.turns, t.target)}><i style={{ width: `${Math.min(100, 100 * t.turns / Math.max(1, t.target))}%` }} /></span>}
     </div>
     {/* The short window hides the line above; a paused count still shows, since the top bar drops it while paused. */}
-    {paused && <p className="goal-action-note goal-compact" data-testid="tomb-compact">Paused at {t.turns} of {t.target} turns</p>}
+    {paused && <p className="goal-action-note goal-compact" data-testid="tomb-compact">{translate("Paused at ")}{t.turns}{translate(" of ")}{t.target}{translate(" turns")}</p>}
   </>;
 }
 
@@ -143,14 +144,14 @@ function RetireProgressRow({ view, orders }: { view: PlayerView; orders: readonl
   const ready = r.veterans.filter((v) => !v.blocker).length;
   const progressText = `${r.retired} of ${r.target} veterans retired · ${r.shrines.length ? `${r.shrines.length} Agoge ${r.shrines.length === 1 ? 'city' : 'cities'}` : 'no Agoge yet'} · ${r.veterans.length ? `${r.veterans.length} ${r.veterans.length === 1 ? 'veteran' : 'veterans'} at level ${r.level}+${ready ? `, ${ready} in place` : ''}` : `no veteran at level ${r.level} yet`}`;
   const whyText = r.veterans.some((v) => !v.blocker) ? 'Ready veterans already have retirement orders; they retire when the turn ends.' : r.veterans[0]?.blocker ?? (r.shrines.length ? `Promote a veteran to level ${r.level} and move it to an Agoge city.` : 'Build an Agoge and promote a veteran.');
-  return <section className="goal-action" aria-label={`${goal.name}: your faction goal`} data-goal-action="Retire">
-    <Tip as="div" className="goal-action-head" content={<><p>{factionGoalRule(me.faction)}.</p><p className="muted">{factionGoalTerms(me.faction)} · retire a veteran here or from its unit panel, in a city with an Agoge.</p></>}>
+  return <section className="goal-action" aria-label={translate("{0}: your faction goal", String(goal.name))} data-goal-action="Retire">
+    <Tip as="div" className="goal-action-head" content={<><p>{factionGoalRule(me.faction)}.</p><p className="muted">{factionGoalTerms(me.faction)}{translate(" · retire a veteran here or from its unit panel, in a city with an Agoge.")}</p></>}>
       <RingMedallion icon={goal.icon} tone={r.retired ? 'gilt' : 'hollow'} size={28} />
       <h3>{goal.name}</h3>
       <VpSeal vp={factionGoalVp(me.faction)} />
     </Tip>
-    <Tip as="div" className="goal-action-btn-wrap" content={<><p>{factionGoalRule(me.faction)}.</p>{!readyVeteran && <p>{whyText}</p>}<p>{progressText}</p><p className="muted">{factionGoalTerms(me.faction)} · retire a veteran here or from its unit panel, in a city with an Agoge.</p></>}>
-      <button className="btn goal-action-btn" disabled={!readyVeteran} onClick={() => { if (readyVeteran) useGame.getState().set({ goalDecisionSeen: { ...useGame.getState().goalDecisionSeen, [view.me]: true }, goalDialog: 'RetireVeteran', goalDialogUnit: readyVeteran.unit }); }}>Retire this veteran {!touch && <Kbd>G</Kbd>}</button>
+    <Tip as="div" className="goal-action-btn-wrap" content={<><p>{factionGoalRule(me.faction)}.</p>{!readyVeteran && <p>{whyText}</p>}<p>{progressText}</p><p className="muted">{factionGoalTerms(me.faction)}{translate(" · retire a veteran here or from its unit panel, in a city with an Agoge.")}</p></>}>
+      <button className="btn goal-action-btn" disabled={!readyVeteran} onClick={() => { if (readyVeteran) useGame.getState().set({ goalDecisionSeen: { ...useGame.getState().goalDecisionSeen, [view.me]: true }, goalDialog: 'RetireVeteran', goalDialogUnit: readyVeteran.unit }); }}>{translate("Retire this veteran ")}{!touch && <Kbd>G</Kbd>}</button>
     </Tip>
     <p className="goal-action-note goal-action-progress" data-testid="retire-progress">{progressText}</p>
     {!readyVeteran && <p className="goal-action-why">{whyText}</p>}
@@ -254,7 +255,7 @@ export function GoalActionDialog() {
   const noRoom = kind === 'CallTheWild' ? view.cities.filter((c) => c.owner === view.me && !wildSites.some((r) => r.city.id === c.id)) : [];
   const receivers = (broadcast?.receivers ?? []).map((id) => ({ id, p: view.players.find((p) => p.id === id)! })).filter((r) => r.p);
   const resume = kind === 'Tomb' && (tomb?.turns ?? 0) > 0;
-  const heading = kind === 'Tomb' ? (resume ? 'Resume the Royal Tomb?' : 'Build the Royal Tomb?') : kind === 'TombPause' ? 'Pause the Royal Tomb?' : kind === 'Swarm' ? 'Kindle the New Fire?' : kind === 'Sakoku' ? 'Close the country?' : kind === 'SakokuReopen' ? 'Reopen the country?' : kind === 'Broadcast' ? 'Share the Learning?' : kind === 'CallTheWild' ? 'Raise the Warbands?' : 'Retire this veteran?';
+  const heading = kind === 'Tomb' ? (resume ? translate("Resume the Royal Tomb?") : translate("Build the Royal Tomb?")) : kind === 'TombPause' ? translate("Pause the Royal Tomb?") : kind === 'Swarm' ? translate("Kindle the New Fire?") : kind === 'Sakoku' ? translate("Close the country?") : kind === 'SakokuReopen' ? translate("Reopen the country?") : kind === 'Broadcast' ? translate("Share the Learning?") : kind === 'CallTheWild' ? translate("Raise the Warbands?") : translate("Retire this veteran?");
   const buttonLabel = kind === 'Tomb' ? (resume ? 'Resume the Royal Tomb' : 'Build the Royal Tomb') : kind === 'TombPause' ? 'Pause the Royal Tomb' : kind === 'RetireVeteran' ? goal.unitAction ?? 'Retire this veteran' : kind === 'Sakoku' ? 'Close the country' : kind === 'SakokuReopen' ? 'Reopen the country' : goal.action;
   return <dialog ref={dialog} className="modal end-turn-confirmation war-prompt goal-dialog" aria-labelledby={title} aria-describedby={description} data-goal-dialog={kind}
     onCancel={(e) => { e.preventDefault(); close(); }}
@@ -267,107 +268,107 @@ export function GoalActionDialog() {
       <div className="war-prompt-main">
         <h2 id={title} className="war-prompt-head"><RingMedallion icon={goal.icon} tone="gilt" size={30} /><span>{heading}</span></h2>
         <p id={description}>{kind === 'Tomb'
-          ? <>While the work is on, none of your cities builds or grows. Gold and Science still come in, and you can still buy with Gold.{tomb!.turns > 0 && <> <b data-testid="tomb-count">{tomb!.turns} of {tomb!.target} turns</b> are already done.</>}{tombSite && <> It will stand in <b>{tombSite}</b>.</>}</>
+          ? <>{translate("While the work is on, none of your cities builds or grows. Gold and Science still come in, and you can still buy with Gold.")}{tomb!.turns > 0 && <> <b data-testid="tomb-count">{tomb!.turns}{translate(" of ")}{tomb!.target}{translate(" turns")}</b>{translate(" are already done.")}</>}{tombSite && <>{translate(" It will stand in ")}<b>{tombSite}</b>.</>}</>
           : kind === 'TombPause'
-          ? <>Stop the work on the tomb. The count is kept: <b data-testid="tomb-count">{tomb!.turns} of {tomb!.target} turns</b> stay done.</>
+          ? <>{translate("Stop the work on the tomb. The count is kept: ")}<b data-testid="tomb-count">{tomb!.turns}{translate(" of ")}{tomb!.target}{translate(" turns")}</b>{translate(" stay done.")}</>
           : kind === 'Sakoku'
-          ? <>Take the vow of Sakoku, in public: every empire sees the closed country and its count.</>
+          ? <>{translate("Take the vow of Sakoku, in public: every empire sees the closed country and its count.")}</>
           : kind === 'SakokuReopen'
-            ? <>Open the country again. You have been closed {Math.min(sakoku?.turns ?? 0, sakokuTurns)} of {sakokuTurns} turns{sakoku?.holding ? ' and hold the VP now' : ''}.</>
+            ? <>{translate("Open the country again. You have been closed ")}{Math.min(sakoku?.turns ?? 0, sakokuTurns)}{translate(" of ")}{sakokuTurns}{translate(" turns")}{sakoku?.holding ? translate(" and hold the VP now") : ''}.</>
             : kind === 'Swarm'
-          ? <>Offer {swarm!.population} population, one at a time from your biggest city, and every city keeps at least 1. Your borders shrink with your cities.</>
+          ? <>{translate("Offer ")}{swarm!.population}{translate(" population, one at a time from your biggest city, and every city keeps at least 1. Your borders shrink with your cities.")}</>
           : kind === 'Broadcast'
-            ? <>Broadcast once: every empire outside your team gains {broadcast!.techs_each} free technologies of its own choice, at once.</>
+            ? <>{translate("Broadcast once: every empire outside your team gains ")}{broadcast!.techs_each}{translate(" free technologies of its own choice, at once.")}</>
             : kind === 'CallTheWild'
-              ? <>Raise a warband camp in the territory of {wildSites.length === 1 ? 'your city' : `each of ${wildSites.length} of your cities`}. You hold {vp} VP while every city you own has one.</>
-              : <>Retire this veteran: <b data-testid="retire-progress-line">{progress?.after} of {progress?.target}</b> toward {goal.name} (+{vp} VP). {retireName[0].toUpperCase()}{retireName.slice(1)}{retiree ? `, promotion level ${entry?.level}` : ''}{retireCity ? `, in ${retireCity.name}` : ''}.</>}</p>
-        {kind === 'RetireVeteran' && progress && <ol className="goal-pips" aria-label={`${progress.retired} of ${progress.target} veterans retired`}>
+              ? <>{translate("Raise a warband camp in the territory of ")}{wildSites.length === 1 ? translate("your city") : translate("each of {0} of your cities", String(wildSites.length))}{translate(". You hold ")}{vp}{translate(" VP while every city you own has one.")}</>
+              : <>{translate("Retire this veteran: ")}<b data-testid="retire-progress-line">{progress?.after}{translate(" of ")}{progress?.target}</b>{translate(" toward ")}{goal.name} (+{vp} VP). {retireName[0].toUpperCase()}{retireName.slice(1)}{retiree ? translate(", promotion level {0}", String(entry?.level)) : ''}{retireCity ? translate(", in {0}", String(retireCity.name)) : ''}.</>}</p>
+        {kind === 'RetireVeteran' && progress && <ol className="goal-pips" aria-label={translate("{0} of {1} veterans retired", String(progress.retired), String(progress.target))}>
           {Array.from({ length: progress.target }, (_, i) => <li key={i} className={i < progress.retired ? 'done' : i === progress.retired ? 'next' : ''}>
-            {i < progress.retired ? 'Retired' : i === progress.retired ? 'This veteran' : 'To retire'}
+            {i < progress.retired ? translate("Retired") : i === progress.retired ? translate("This veteran") : translate("To retire")}
           </li>)}
         </ol>}
-        {closing && <table className="goal-rows tall" aria-label="What closing the country blocks" data-testid="sakoku-blocks">
-          <thead><tr><th scope="col">While closed</th><th scope="col">What it blocks</th></tr></thead>
+        {closing && <table className="goal-rows tall" aria-label={translate("What closing the country blocks")} data-testid="sakoku-blocks">
+          <thead><tr><th scope="col">{translate("While closed")}</th><th scope="col">{translate("What it blocks")}</th></tr></thead>
           <tbody>
-            <tr><th scope="row">War</th><td className="cost">You can&apos;t declare it. Wars on you are fought normally; you may make peace.</td></tr>
-            <tr><th scope="row">Alliances</th><td className="cost">You can&apos;t join one, and nobody can ally with you.</td></tr>
-            <tr><th scope="row">Tech diffusion</th><td className="cost">{diffusion.techs ? <><b>+{diffusion.science} Science</b> on the {diffusion.techs} {diffusion.techs === 1 ? 'technology' : 'technologies'} others know that you could research now.</> : 'Technologies others know stop getting cheaper for you.'}</td></tr>
-            <tr><th scope="row">Foreign units</th><td className="cost">None may enter your land at Peace, couriers included. At war, they can.</td></tr>
+            <tr><th scope="row">{translate("War")}</th><td className="cost">{translate("You can't declare it. Wars on you are fought normally; you may make peace.")}</td></tr>
+            <tr><th scope="row">{translate("Alliances")}</th><td className="cost">{translate("You can't join one, and nobody can ally with you.")}</td></tr>
+            <tr><th scope="row">{translate("Tech diffusion")}</th><td className="cost">{diffusion.techs ? <><b>+{diffusion.science}{translate(" Science")}</b>{translate(" on the ")}{diffusion.techs} {diffusion.techs === 1 ? translate("technology") : translate("technologies")}{translate(" others know that you could research now.")}</> : translate("Technologies others know stop getting cheaper for you.")}</td></tr>
+            <tr><th scope="row">{translate("Foreign units")}</th><td className="cost">{translate("None may enter your land at Peace, couriers included. At war, they can.")}</td></tr>
           </tbody>
         </table>}
-        {kind === 'Swarm' && <div className="new-fire-torches" aria-label={`${swarm!.population} torches, one for each population offered`}>
+        {kind === 'Swarm' && <div className="new-fire-torches" aria-label={translate("{0} torches, one for each population offered", String(swarm!.population))}>
           {Array.from({ length: swarm!.population }, (_, i) => <Icon key={i} name="goal-new-fire" size={16} />)}
         </div>}
-        {kind === 'Swarm' && <table className="goal-rows" aria-label="Population each city gives up">
-          <thead><tr><th scope="col">City</th><th scope="col">Population</th><th scope="col">Territory</th></tr></thead>
+        {kind === 'Swarm' && <table className="goal-rows" aria-label={translate("Population each city gives up")}>
+          <thead><tr><th scope="col">{translate("City")}</th><th scope="col">{translate("Population")}</th><th scope="col">{translate("Territory")}</th></tr></thead>
           <tbody>{rows.map((r) => <tr key={r.city.id}>
             <th scope="row">{r.city.name}</th>
             <td className="cost"><b>−{r.lost}</b> <span>{r.city.population} → {r.population}</span></td>
-            <td>{r.tiles.length ? <span className="cost">releases {r.tiles.length} {r.tiles.length === 1 ? 'tile' : 'tiles'}</span> : <span className="muted">keeps its land</span>}</td>
+            <td>{r.tiles.length ? <span className="cost">{translate("releases ")}{r.tiles.length} {r.tiles.length === 1 ? translate("tile") : translate("tiles")}</span> : <span className="muted">{translate("keeps its land")}</span>}</td>
           </tr>)}</tbody>
         </table>}
-        {kind === 'CallTheWild' && <table className="goal-rows" aria-label="The camp each city gets">
-          <thead><tr><th scope="col">City</th><th scope="col">Camp</th></tr></thead>
+        {kind === 'CallTheWild' && <table className="goal-rows" aria-label={translate("The camp each city gets")}>
+          <thead><tr><th scope="col">{translate("City")}</th><th scope="col">{translate("Camp")}</th></tr></thead>
           <tbody>
             {wildSites.map((r) => <tr key={r.city.id}>
               <th scope="row">{r.city.name}</th>
-              <td className="cost"><b>+1 camp</b> <span>{r.hexes} {r.hexes === 1 ? 'tile' : 'tiles'} out</span></td>
+              <td className="cost"><b>{translate("+1 camp")}</b> <span>{r.hexes} {r.hexes === 1 ? translate("tile") : translate("tiles")}{translate(" out")}</span></td>
             </tr>)}
-            {noRoom.map((c) => <tr key={c.id}><th scope="row">{c.name}</th><td><span className="muted">no free tile of its territory for a camp</span></td></tr>)}
+            {noRoom.map((c) => <tr key={c.id}><th scope="row">{c.name}</th><td><span className="muted">{translate("no free tile of its territory for a camp")}</span></td></tr>)}
           </tbody>
         </table>}
-        {kind === 'Tomb' && <table className="goal-rows" aria-label="What each city stops while the work is on">
-          <thead><tr><th scope="col">City</th><th scope="col">While the work is on</th></tr></thead>
+        {kind === 'Tomb' && <table className="goal-rows" aria-label={translate("What each city stops while the work is on")}>
+          <thead><tr><th scope="col">{translate("City")}</th><th scope="col">{translate("While the work is on")}</th></tr></thead>
           <tbody>{tombCities.map((c) => <tr key={c.id}>
             <th scope="row">{c.name}</th>
-            <td className="cost">{c.detail?.producing ? <>{itemName(c.detail.producing, me.faction)} waits · no growth</> : 'No growth'}</td>
+            <td className="cost">{c.detail?.producing ? <>{itemName(c.detail.producing, me.faction)}{translate(" waits · no growth")}</> : translate("No growth")}</td>
           </tr>)}</tbody>
         </table>}
-        {kind === 'Broadcast' && <ul className="goal-receivers" aria-label="Empires that receive technologies">
+        {kind === 'Broadcast' && <ul className="goal-receivers" aria-label={translate("Empires that receive technologies")}>
           {receivers.map(({ id, p }) => <li key={id}><PortraitRoundel faction={p.faction} size={30} color={playerColor(id)} /><span>{empireOfPlayer(view, id)}</span></li>)}
         </ul>}
-        <div className="war-prompt-for-you"><span className="war-prompt-label">For you</span><ul className="for-you-list">
+        <div className="war-prompt-for-you"><span className="war-prompt-label">{translate("For you")}</span><ul className="for-you-list">
           {kind === 'Tomb'
-            ? <ForYouLine tone="gain"><Amount sign="+" n={vp} unit="VP" /> while you hold its city, once the tomb stands: {tombLeft} more {tombLeft === 1 ? 'turn' : 'turns'} of work.</ForYouLine>
+            ? <ForYouLine tone="gain"><Amount sign="+" n={vp} unit="VP" />{translate(" while you hold its city, once the tomb stands: ")}{tombLeft}{translate(" more ")}{tombLeft === 1 ? translate("turn") : translate("turns")}{translate(" of work.")}</ForYouLine>
             : kind === 'TombPause'
-            ? <ForYouLine tone="gain">Your cities build and grow again when this turn ends.</ForYouLine>
+            ? <ForYouLine tone="gain">{translate("Your cities build and grow again when this turn ends.")}</ForYouLine>
             : kind === 'Sakoku'
-            ? <ForYouLine tone="gain"><Amount sign="+" n={vp} unit="VP" /> after {sakokuTurns} turns closed.</ForYouLine>
+            ? <ForYouLine tone="gain"><Amount sign="+" n={vp} unit="VP" />{translate(" after ")}{sakokuTurns}{translate(" turns closed.")}</ForYouLine>
             : kind === 'SakokuReopen'
-              ? <ForYouLine tone="cost">{sakoku?.holding ? <><Amount sign="−" n={vp} unit="VP" /> now, and the </> : 'The '}{sakoku?.turns ?? 0} turns already closed are lost: closing again starts the count at zero.</ForYouLine>
+              ? <ForYouLine tone="cost">{sakoku?.holding ? <><Amount sign="−" n={vp} unit="VP" />{translate(" now, and the ")}</> : translate("The ")}{sakoku?.turns ?? 0}{translate(" turns already closed are lost: closing again starts the count at zero.")}</ForYouLine>
               : kind === 'CallTheWild'
-            ? <ForYouLine tone="gain"><Amount sign="+" n={vp} unit="VP" />, held while every city has a camp ({wild!.with_camp} of {wild!.cities} do now) and lost the turn one is cleared. Call again to raise another camp in every city.</ForYouLine>
+            ? <ForYouLine tone="gain"><Amount sign="+" n={vp} unit="VP" />{translate(", held while every city has a camp (")}{wild!.with_camp}{translate(" of ")}{wild!.cities}{translate(" do now) and lost the turn one is cleared. Call again to raise another camp in every city.")}</ForYouLine>
             : kind === 'RetireVeteran'
               ? <ForYouLine tone="gain">{progress && progress.after >= progress.target
-                ? <><Amount sign="+" n={vp} unit="VP" />, kept for good: this is the last veteran owed.</>
-                : <>{progress ? progress.target - progress.after : 0} more to retire for <Amount sign="+" n={vp} unit="VP" />, kept for good once the last is retired.</>}</ForYouLine>
-              : <ForYouLine tone="gain"><Amount sign="+" n={vp} unit="VP" />, kept for good. It is one action, and cannot be repeated.</ForYouLine>}
+                ? <><Amount sign="+" n={vp} unit="VP" />{translate(", kept for good: this is the last veteran owed.")}</>
+                : <>{progress ? progress.target - progress.after : 0}{translate(" more to retire for ")}<Amount sign="+" n={vp} unit="VP" />{translate(", kept for good once the last is retired.")}</>}</ForYouLine>
+              : <ForYouLine tone="gain"><Amount sign="+" n={vp} unit="VP" />{translate(", kept for good. It is one action, and cannot be repeated.")}</ForYouLine>}
           {kind === 'Swarm' && <>
-            <ForYouLine tone="cost">{rows.length} {rows.length === 1 ? 'city shrinks' : 'cities shrink'}: their yields and city strength fall with population{tiles ? `, and ${tiles} ${tiles === 1 ? 'tile' : 'tiles'} of territory return to the map` : ''}.</ForYouLine>
-            <ForYouLine tone="cost">Rivals will see a thin empire.</ForYouLine>
+            <ForYouLine tone="cost">{rows.length} {rows.length === 1 ? translate("city shrinks") : translate("cities shrink")}{translate(": their yields and city strength fall with population")}{tiles ? translate(", and {0} {1} of territory return to the map", String(tiles), String(tiles === 1 ? 'tile' : 'tiles')) : ''}.</ForYouLine>
+            <ForYouLine tone="cost">{translate("Rivals will see a thin empire.")}</ForYouLine>
           </>}
-          {kind === 'Tomb' && <ForYouLine tone="cost">{tombCities.length === 1 ? 'Your city stops' : `All ${tombCities.length} of your cities stop`} building and growing for {tombLeft} {tombLeft === 1 ? 'turn' : 'turns'}.</ForYouLine>}
-          {kind === 'Tomb' && <ForYouLine tone="note">You may pause at any time: the count is kept.</ForYouLine>}
-          {kind === 'TombPause' && <ForYouLine tone="cost">The tomb waits: {tombLeft} {tombLeft === 1 ? 'turn' : 'turns'} of work still to do.</ForYouLine>}
-          {kind === 'SakokuReopen' && <ForYouLine tone="gain">You can declare war and sign Alliances again, and technologies others know get cheaper for you again.</ForYouLine>}
-          {kind === 'Broadcast' && <ForYouLine tone="cost">Every rival learns {broadcast!.techs_each} technologies without paying for them: {receivers.length} {receivers.length === 1 ? 'empire' : 'empires'} are stronger for it.</ForYouLine>}
+          {kind === 'Tomb' && <ForYouLine tone="cost">{tombCities.length === 1 ? translate("Your city stops") : translate("All {0} of your cities stop", String(tombCities.length))}{translate(" building and growing for ")}{tombLeft} {tombLeft === 1 ? translate("turn") : translate("turns")}.</ForYouLine>}
+          {kind === 'Tomb' && <ForYouLine tone="note">{translate("You may pause at any time: the count is kept.")}</ForYouLine>}
+          {kind === 'TombPause' && <ForYouLine tone="cost">{translate("The tomb waits: ")}{tombLeft} {tombLeft === 1 ? translate("turn") : translate("turns")}{translate(" of work still to do.")}</ForYouLine>}
+          {kind === 'SakokuReopen' && <ForYouLine tone="gain">{translate("You can declare war and sign Alliances again, and technologies others know get cheaper for you again.")}</ForYouLine>}
+          {kind === 'Broadcast' && <ForYouLine tone="cost">{translate("Every rival learns ")}{broadcast!.techs_each}{translate(" technologies without paying for them: ")}{receivers.length} {receivers.length === 1 ? translate("empire") : translate("empires")}{translate(" are stronger for it.")}</ForYouLine>}
           {kind === 'CallTheWild' && <>
-            <ForYouLine tone="gain">Barbarians don't attack the Celts.</ForYouLine>
-            <ForYouLine tone="cost">The tile a camp stands on, and any tile a barbarian unit holds, gives no yield.</ForYouLine>
-            <ForYouLine tone="cost">A rival that clears a camp takes the usual Gold and ends your VP. You get no Gold for clearing the camps you raised, and a city founded later has none until you call again.</ForYouLine>
+            <ForYouLine tone="gain">{translate("Barbarians don't attack the Celts.")}</ForYouLine>
+            <ForYouLine tone="cost">{translate("The tile a camp stands on, and any tile a barbarian unit holds, gives no yield.")}</ForYouLine>
+            <ForYouLine tone="cost">{translate("A rival that clears a camp takes the usual Gold and ends your VP. You get no Gold for clearing the camps you raised, and a city founded later has none until you call again.")}</ForYouLine>
           </>}
-          {kind === 'RetireVeteran' && retiree && <ForYouLine tone="cost">Your {retireName} (level {entry?.level}, {retiree.hp} health) leaves the army for good. It cannot be brought back, and the army is weaker by that veteran.</ForYouLine>}
-          <ForYouLine tone="note">It happens when the turn ends. Until then you can cancel it from {kind === 'RetireVeteran' ? 'the unit panel' : 'the Victory race (G)'}.</ForYouLine>
+          {kind === 'RetireVeteran' && retiree && <ForYouLine tone="cost">{translate("Your ")}{retireName}{translate(" (level ")}{entry?.level}, {retiree.hp}{translate(" health) leaves the army for good. It cannot be brought back, and the army is weaker by that veteran.")}</ForYouLine>}
+          <ForYouLine tone="note">{translate("It happens when the turn ends. Until then you can cancel it from ")}{kind === 'RetireVeteran' ? translate("the unit panel") : translate("the Victory race (G)")}.</ForYouLine>
         </ul></div>
       </div>
     </div>
     {blocker && <p className="goal-why" role="alert">{blocker}</p>}
     <div className="end-turn-actions">
       <button ref={first} className={`btn primary${kind === 'Swarm' ? ' spends' : ''}`} disabled={!!blocker} aria-label={buttonLabel} aria-describedby={kind === 'Swarm' ? chip : undefined} onClick={confirm}>
-        <span>{buttonLabel}{!touch && <> <Kbd>Return</Kbd></>}</span>
+        <span>{buttonLabel}{!touch && <> <Kbd>{translate("Return")}</Kbd></>}</span>
         {kind === 'Swarm' && totals && <CostChip id={chip} spends={[{ unit: 'population', amount: swarm!.population, from: totals.before, to: totals.after }]} />}
       </button>
-      <button className="btn" aria-label="Cancel" onClick={close}>Cancel{!touch && <> <Kbd>Esc</Kbd></>}</button>
+      <button className="btn" aria-label={translate("Cancel")} onClick={close}>{translate("Cancel")}{!touch && <> <Kbd>Esc</Kbd></>}</button>
     </div>
   </dialog>;
 }

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The body of the victory-hold alarm: what the countdown means from the viewer's side, and the
 // countdown itself as a row of pips (one per turn to hold). The rule is stated, never a route:
 // the user rejected suggested ways to score or to stop a rival (legatum-ui, "no suggestions").
@@ -29,7 +30,7 @@ export function holdFacts(a: Alarm): { tone: Tone; text: string; strong?: boolea
 }
 
 function Mark({ tone }: { tone: Tone }) {
-  return <span className="alarm-mark" aria-label={tone === 'bad' ? 'Bad for you' : tone === 'good' ? 'Good for you' : undefined} role={tone === 'neutral' ? undefined : 'img'}>
+  return <span className="alarm-mark" aria-label={tone === 'bad' ? translate("Bad for you") : tone === 'good' ? translate("Good for you") : undefined} role={tone === 'neutral' ? undefined : 'img'}>
     <ToneIcon tone={tone} size={11} />
   </span>;
 }
@@ -40,14 +41,14 @@ function HoldMeter({ held, needed, vp, target }: { held: number; needed: number;
   return <div className={`hold-meter${ended ? ' ended' : ''}`}>
     <div className="hold-vp">
       <RingMedallion icon="vp" tone={ended ? 'hollow' : 'gilt'} size={40} />
-      <span className="hold-vp-text"><b><Amounts text={`${vp} VP`} /></b><small>target {target}</small></span>
+      <span className="hold-vp-text"><b><Amounts text={translate("{0} VP", String(vp))} /></b><small>{translate("target ")}{target}</small></span>
     </div>
     <div className="hold-count" data-testid="hold-count">
-      <b>{held}</b><span> of {needed}</span>
-      <small>{ended ? 'turns held' : `turns held · ${needed - held} to go`}</small>
+      <b>{held}</b><span>{translate(" of ")}{needed}</span>
+      <small>{ended ? translate("turns held") : translate("turns held · {0} to go", String(needed - held))}</small>
     </div>
-    <div className="hold-pips" role="meter" aria-label="Turns held" aria-valuemin={0} aria-valuemax={needed} aria-valuenow={held}
-      aria-valuetext={`${held} of ${needed} turns held`} style={{ ['--n' as string]: needed }}>
+    <div className="hold-pips" role="meter" aria-label={translate("Turns held")} aria-valuemin={0} aria-valuemax={needed} aria-valuenow={held}
+      aria-valuetext={translate("{0} of {1} turns held", String(held), String(needed))} style={{ ['--n' as string]: needed }}>
       {Array.from({ length: needed }, (_, i) => <i key={i} className={i < held ? 'on' : ''} />)}
     </div>
   </div>;
@@ -62,13 +63,13 @@ export function HoldDetail({ alarm: a, view, named }: { alarm: Alarm; view: Play
     </>}
     <div className="alarm-cols hold-cols">
       <div>
-        <h3>What it means now</h3>
+        <h3>{translate("What it means now")}</h3>
         <ul className="alarm-facts">{holdFacts(a).map((f, i) => <li key={i} className={`alarm-fact ${f.tone}${f.strong ? ' strong' : ''}`}>
           <Mark tone={f.tone} /><span><Amounts text={f.text} /></span></li>)}</ul>
       </div>
       <div className="hold-side">
         <Ribbon tone={h.stance === 'rival' ? 'red' : h.stance === 'self' ? 'gilt' : 'ink'} className="hold-ribbon">
-          <Icon name="vp" size={14} /> Hold for {turnsWord(h.needed)}
+          <Icon name="vp" size={14} />{translate(" Hold for ")}{turnsWord(h.needed)}
         </Ribbon>
         <HoldMeter held={h.held} needed={h.needed} vp={h.vp} target={h.target} />
       </div>
@@ -109,7 +110,7 @@ export function NearDetail({ alarm: a, view }: { alarm: Alarm; view: PlayerView 
     {a.near!.stance === 'rival' && <RivalAlarmActions alarm={a} view={view} />}
     <div className="alarm-cols single">
       <div>
-        <h3>What it means now</h3>
+        <h3>{translate("What it means now")}</h3>
         <ul className="alarm-facts">{nearFacts(a, view).map((f, i) => <li key={i} className={`alarm-fact ${f.tone}${f.strong ? ' strong' : ''}`}>
           <Mark tone={f.tone} /><span><Amounts text={f.text} /></span></li>)}</ul>
       </div>

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { empireOfPlayer } from '../empires';
 import { useGame } from '../store';
@@ -37,11 +38,11 @@ function EraBadge({ view }: { view: PlayerView }) {
   const who = eraFirst(r, r.era);
   const first = who === null ? null : who === view.me ? 'You were first into this era' : `${empireOfPlayer(view, who)} was first into this era`;
   const rows = eraRows(r);
-  return <div className="era-badge" data-testid="era-badge" aria-label={`${r.era_name} era, ${r.era_known} of ${r.era_total} technologies known`}>
+  return <div className="era-badge" data-testid="era-badge" aria-label={translate("{0} era, {1} of {2} technologies known", String(r.era_name), String(r.era_known), String(r.era_total))}>
     <span className="era-badge-numeral" aria-hidden="true">{eraNumeral(r.era)}</span>
     <span className="era-badge-text">
       <b className="era-badge-name">{eraName(r.era)} era</b>
-      <span className="era-badge-count" data-testid="era-progress">{r.era_known} of {r.era_total} known</span>
+      <span className="era-badge-count" data-testid="era-progress">{r.era_known}{translate(" of ")}{r.era_total}{translate(" known")}</span>
       <span className="era-track" aria-hidden="true" title={rows.map((row) => `${row.name}${row.state === 'past' ? ' (done)' : row.state === 'current' ? ' (now)' : ''}`).join(' · ')}>{rows.map((row) => <i key={row.era} className={row.state}>{row.numeral}</i>)}</span>
     </span>
     <span className="era-pips" aria-hidden="true">{Array.from({ length: r.era_total }, (_, i) => <i key={i} className={i < r.era_known ? 'on' : ''} />)}</span>
@@ -190,32 +191,32 @@ export function TechPanel() {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
     }}>
       <div className="modal-head">
-        <div className="research-head-main"><h2 id={titleId}>Research</h2><div className="muted"><Amount n={science} unit="Science" /> per turn · <Amount n={r.progress} unit="Science" /> stored · {knownCount} of {catalog.length} technologies known</div>
+        <div className="research-head-main"><h2 id={titleId}>{translate("Research")}</h2><div className="muted"><Amount n={science} unit="Science" />{translate(" per turn · ")}<Amount n={r.progress} unit="Science" />{translate(" stored · ")}{knownCount}{translate(" of ")}{catalog.length}{translate(" technologies known")}</div>
           {noScience && <p className="research-no-science"><Amounts text={noScience} /></p>}</div>
-        {knownCount < catalog.length && <div className="research-mode" role="group" aria-label="Research view"><button type="button" data-testid="research-view-tree" aria-pressed={mode === 'tree'} onClick={() => setMode('tree')}>Tech tree</button><button type="button" data-testid="research-view-era" aria-pressed={mode === 'era'} onClick={() => setMode('era')}>This era</button></div>}
+        {knownCount < catalog.length && <div className="research-mode" role="group" aria-label={translate("Research view")}><button type="button" data-testid="research-view-tree" aria-pressed={mode === 'tree'} onClick={() => setMode('tree')}>{translate("Tech tree")}</button><button type="button" data-testid="research-view-era" aria-pressed={mode === 'era'} onClick={() => setMode('era')}>{translate("This era")}</button></div>}
         <EraBadge view={view} />
-        <div className="research-head-actions"><button ref={closeButton} className="btn quiet" onClick={() => set({ techOpen: false })} aria-label="Close research">Close <kbd>Esc</kbd></button></div>
+        <div className="research-head-actions"><button ref={closeButton} className="btn quiet" onClick={() => set({ techOpen: false })} aria-label={translate("Close research")}>{translate("Close ")}<kbd>Esc</kbd></button></div>
       </div>
       <ResearchQueue view={view} orders={orders} slotCount={cards.filter((c) => c.researchable && !r.known.includes(c.tech)).length} landed={picked?.tech} />
       {shown === 'tree' ? <TechTree view={view} faction={faction} queue={queue} schedule={schedule} goal={goal} locked={view.finished} open={visible} onResearchNow={researchNow} onQueue={addToQueue} onGoal={setGoal} /> :
       <div className="research-scroll">
-        {knownCount === catalog.length && <section className="science-conversion" aria-label="Science after research">
-          <h3>After the last technology</h3>
-          <p>Every technology is known. Half your Science now becomes Gold, Food or Production: choose which. You can change it every turn.</p>
-          <div className="science-conversion-options" role="group" aria-label="What half your Science becomes">
+        {knownCount === catalog.length && <section className="science-conversion" aria-label={translate("Science after research")}>
+          <h3>{translate("After the last technology")}</h3>
+          <p>{translate("Every technology is known. Half your Science now becomes Gold, Food or Production: choose which. You can change it every turn.")}</p>
+          <div className="science-conversion-options" role="group" aria-label={translate("What half your Science becomes")}>
             {(['Gold', 'Food', 'Production'] as const).map((to) => {
               const gain = to === 'Gold' ? Math.floor(science / 2) : localForecast;
               const chosen = conversion === to;
               return <button key={to} type="button" className={`science-choice${chosen ? ' chosen' : ''}`} data-conversion={to} aria-pressed={chosen} onClick={() => chooseConversion(to)}>
-                <span className="science-choice-name"><YieldIcon k={to.toLowerCase() as 'gold' | 'food' | 'production'} size={20} /><b>{to}</b>{chosen && <span className="science-choice-mark"><Icon name="ui-check" size={12} /> Chosen</span>}</span>
-                <span className="science-choice-gain"><Amount sign="+" n={gain} unit={to} /> per turn</span>
-                <small>{to === 'Gold' ? 'Half of your empire’s Science goes to the treasury.' : `Each city turns half its own Science into ${to}: ${cityScience.map(([name, amount]) => `${name} +${Math.floor(amount / 2)}`).join(', ')}.`}</small>
+                <span className="science-choice-name"><YieldIcon k={to.toLowerCase() as 'gold' | 'food' | 'production'} size={20} /><b>{to}</b>{chosen && <span className="science-choice-mark"><Icon name="ui-check" size={12} />{translate(" Chosen")}</span>}</span>
+                <span className="science-choice-gain"><Amount sign="+" n={gain} unit={to} />{translate(" per turn")}</span>
+                <small>{to === 'Gold' ? translate("Half of your empire’s Science goes to the treasury.") : translate("Each city turns half its own Science into {0}: {1}.", String(to), String(cityScience.map(([name, amount]) => `${name} +${Math.floor(amount / 2)}`).join(', ')))}</small>
               </button>;
             })}
           </div>
         </section>}
-        <section className="era-current" aria-label={`${eraName(r.era)} era technologies`}>
-          <h3 className="era-heading">{eraName(r.era)} era <span className="muted">· only these can be researched now{r.era < ERA_COUNT - 1 ? '; finish them all to enter the next era' : ''}</span></h3>
+        <section className="era-current" aria-label={translate("{0} era technologies", String(eraName(r.era)))}>
+          <h3 className="era-heading">{eraName(r.era)} era <span className="muted">{translate("· only these can be researched now")}{r.era < ERA_COUNT - 1 ? translate("; finish them all to enter the next era") : ''}</span></h3>
           <div className="era-cards" data-count={cards.length}>
             {cards.map((option) => {
               const queueIndex = queue.indexOf(option.tech);
@@ -229,7 +230,7 @@ export function TechPanel() {
         <EraObjectivesResearch view={view} />
         <EraRows view={view} />
       </div>}
-      <div className="modal-foot muted">Forecasts use today's Science, prices and discounts; other empires and city growth can change them. Stored Science carries over, with at most one technology finished per turn.</div>
+      <div className="modal-foot muted">{translate("Forecasts use today's Science, prices and discounts; other empires and city growth can change them. Stored Science carries over, with at most one technology finished per turn.")}</div>
   </dialog>;
 }
 
@@ -242,23 +243,22 @@ function TechDetails({ ref, view, tech, faction, slot, gold }: { ref?: Ref<HTMLE
   const effects = techCardUnlocks(r, tech, faction).filter((entry) => entry.kind === 'Effect').map((entry) => entry.label);
   const parts = costParts(option.cost);
   const turns = slot?.turns ?? option.turns;
-  return <section ref={ref} className="research-detail" aria-label={`${TECH_NAME[tech]} details`} data-tech={tech}>
+  return <section ref={ref} className="research-detail" aria-label={translate("{0} details", String(TECH_NAME[tech]))} data-tech={tech}>
     <div className="research-detail-head"><h3>{TECH_NAME[tech]}</h3>
-      <span className="muted">{known ? 'Researched' : option.researchable ? `Era ${eraNumeral(option.era)} · ${eraName(option.era)}` : `Locked until the ${eraName(option.era - 1)} era is finished`}</span></div>
+      <span className="muted">{known ? translate("Researched") : option.researchable ? `Era ${eraNumeral(option.era)} · ${eraName(option.era)}` : translate("Locked until the {0} era is finished", String(eraName(option.era - 1)))}</span></div>
     <div className="research-detail-columns">
       <div>
         {!known && <>
-          <p><Tip content={<BreakdownTable b={option.cost} title="Research cost" unit="Science" />}><span className="research-cost-tip"><Amount n={parts.base} unit="Science" /> listed
-            {diffusionLine(parts) ? ` · ${diffusionLine(parts)}` : ''} → <b><Amount n={option.cost.total} unit="Science" /></b></span></Tip></p>
-          <p>{turns === null ? 'Needs Science income to finish.' : `${turns} turn${turns === 1 ? '' : 's'} at current Science${slot?.arrivalTurn ? ` · arrives turn ${slot.arrivalTurn}` : ''}`}</p>
+          <p><Tip content={<BreakdownTable b={option.cost} title={translate("Research cost")} unit="Science" />}><span className="research-cost-tip"><Amount n={parts.base} unit="Science" />{translate(" listed")}{diffusionLine(parts) ? ` · ${diffusionLine(parts)}` : ''} → <b><Amount n={option.cost.total} unit="Science" /></b></span></Tip></p>
+          <p>{turns === null ? translate("Needs Science income to finish.") : translate("{0} turn{1} at current Science{2}", String(turns), String(turns === 1 ? '' : 's'), String(slot?.arrivalTurn ? ` · arrives turn ${slot.arrivalTurn}` : ''))}</p>
         </>}
-        {known && <p>Already researched.</p>}
+        {known && <p>{translate("Already researched.")}</p>}
       </div>
       <div className="research-impact">
-        {effects.length > 0 && <p><Amounts text={effects.join('; ')} />. Applies on turns after research.</p>}
-        {revealedByTech(tech).map((resource) => <p key={resource} className="research-reveal"><img src={resourceArtUrl(resource, 64) ?? ''} width={24} height={24} alt="" /> Reveals {resource} on the map.</p>)}
-        {(option.income_change ?? []).map((part) => <p key={part.label}>{part.label}: <YieldAmounts yields={part.yields} /> per turn, after faction penalties.</p>)}
-        {(option.effects?.upgrades ?? []).map((u) => <p key={u.unit}>Unit {u.unit}, {u.from} → {u.to}: <Tip content={<BreakdownTable b={u.after} title="Upgrade after research" unit="Gold" />}><span><Amount n={`${u.before} → ${u.after.total}`} unit="Gold" /></span></Tip>{u.eligible ? (gold >= u.after.total ? ' · affordable at current treasury' : ' · needs more Gold') : ' · first needs the upgrade technology or your own territory'}.</p>)}
+        {effects.length > 0 && <p><Amounts text={effects.join('; ')} />{translate(". Applies on turns after research.")}</p>}
+        {revealedByTech(tech).map((resource) => <p key={resource} className="research-reveal"><img src={resourceArtUrl(resource, 64) ?? ''} width={24} height={24} alt="" />{translate(" Reveals ")}{resource}{translate(" on the map.")}</p>)}
+        {(option.income_change ?? []).map((part) => <p key={part.label}>{part.label}: <YieldAmounts yields={part.yields} />{translate(" per turn, after faction penalties.")}</p>)}
+        {(option.effects?.upgrades ?? []).map((u) => <p key={u.unit}>{translate("Unit ")}{u.unit}, {u.from} → {u.to}: <Tip content={<BreakdownTable b={u.after} title={translate("Upgrade after research")} unit="Gold" />}><span><Amount n={`${u.before} → ${u.after.total}`} unit="Gold" /></span></Tip>{u.eligible ? (gold >= u.after.total ? translate(" · affordable at current treasury") : translate(" · needs more Gold")) : translate(" · first needs the upgrade technology or your own territory")}.</p>)}
         {unlock && <UnlockDetail view={view} unlock={unlock} turns={known ? null : turns} />}
       </div>
     </div>

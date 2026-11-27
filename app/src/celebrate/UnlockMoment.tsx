@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { Icon } from '../ui/bits';
 import { Amount, Amounts } from '../ui/Amounts';
 import { feel } from '../feel';
@@ -61,7 +62,7 @@ export function UnlockMomentCard({ moment, dismiss }: { moment: Moment; dismiss(
   const soleItem = items.length === 1 && card.tiles.every((tile) => tile === items[0] || tile.icon.startsWith('resource-'));
   return <>
     <div className="unlock-scrim" aria-hidden="true" />
-    <article key={moment.id} className="moment-card unlock" data-primary={card.primary} data-dense={card.tiles.length > 2 ? 'true' : undefined} data-tier={moment.tier} data-tech={card.tech} aria-label={`${moment.title}: technology discovered`}>
+    <article key={moment.id} className="moment-card unlock" data-primary={card.primary} data-dense={card.tiles.length > 2 ? 'true' : undefined} data-tier={moment.tier} data-tech={card.tech} aria-label={translate("{0}: technology discovered", String(moment.title))}>
       <div className="unlock-crest"><span className="unlock-rays" aria-hidden="true" />
         <span className="unlock-seal"><Icon name={card.icon} size={30} /></span></div>
       <div className="unlock-kicker">{card.kicker}</div>
@@ -69,28 +70,28 @@ export function UnlockMomentCard({ moment, dismiss }: { moment: Moment; dismiss(
       <p className="unlock-quote">“{card.quote}”</p>
       <div className="unlock-rule" aria-hidden="true"><svg width="10" height="10" viewBox="-5.5 -5.5 11 11"><path d="M0 -5L.95 -.95L5 0L.95 .95L0 5L-.95 .95L-5 0L-.95 -.95Z" fill="var(--accent)" /></svg></div>
       <div className="unlock-body">
-        <div className="unlock-label">Unlocks</div>
-        <ul className="unlock-tiles" data-count={card.tiles.length} data-hero={soleItem ? 'true' : undefined} aria-label="Unlocks">
+        <div className="unlock-label">{translate("Unlocks")}</div>
+        <ul className="unlock-tiles" data-count={card.tiles.length} data-hero={soleItem ? 'true' : undefined} aria-label={translate("Unlocks")}>
           {card.tiles.map((t, i) => <li key={`${t.key ?? t.name}-${i}`} className={`unlock-tile ${t.kind.toLowerCase()}${t.icon.startsWith('unit-') ? ' unit-art' : ''}`}>
             <span className="unlock-kind">{kindLabel(t)}</span>
             <TileIllustration tile={t} multiple={card.tiles.length > 1} />
             <span className="unlock-text">
               <span className="unlock-name" title={t.name}>{t.name}</span>
-              {t.kind !== 'Effect' && (t.cost !== null || t.turns !== null || t.upgradeFrom) && <span className="unlock-cost">{t.cost !== null && <Amount n={costInFactionYield(t.faction, t.cost)} unit={costYield(t.faction)} />}{t.turns !== null && t.inCity && ` · ${turnsText(t.turns)} in ${t.inCity}`}{t.upgradeFrom && `${t.cost !== null || t.turns !== null ? ' · ' : ''}From ${t.upgradeFrom}`}</span>}
+              {t.kind !== 'Effect' && (t.cost !== null || t.turns !== null || t.upgradeFrom) && <span className="unlock-cost">{t.cost !== null && <Amount n={costInFactionYield(t.faction, t.cost)} unit={costYield(t.faction)} />}{t.turns !== null && t.inCity && translate(" · {0} in {1}", String(turnsText(t.turns)), String(t.inCity))}{t.upgradeFrom && translate("{0}From {1}", String(t.cost !== null || t.turns !== null ? ' · ' : ''), String(t.upgradeFrom))}</span>}
               {t.sentence && <span className="unlock-sentence" title={t.sentence}><Amounts text={t.sentence} /></span>}
               {t.notes.length > 0 && <span className="unlock-cost unlock-notes">{t.notes.join(' · ').replace(/^./, (c) => c.toUpperCase())}</span>}
             </span>
           </li>)}
         </ul>
-      {card.next && <p className="unlock-next">Research continues: <b>{card.next.name}</b>{card.next.turns !== null && ` · ${turnsText(card.next.turns)}`}{card.next.unlocks && ` · unlocks ${card.next.unlocks}`}</p>}
-      {card.chooseNext && <p className="unlock-next" data-testid="unlock-choose-next"><b>No research is set.</b> Choose the next one under Technologies.</p>}
+      {card.next && <p className="unlock-next">{translate("Research continues: ")}<b>{card.next.name}</b>{card.next.turns !== null && ` · ${turnsText(card.next.turns)}`}{card.next.unlocks && translate(" · unlocks {0}", String(card.next.unlocks))}</p>}
+      {card.chooseNext && <p className="unlock-next" data-testid="unlock-choose-next"><b>{translate("No research is set.")}</b>{translate(" Choose the next one under Technologies.")}</p>}
       </div>
       <footer className="unlock-foot">
         <button className="btn primary" data-primary-action onClick={() => { feel.select(); dismiss(); activateUnlock(card); }}>
-          {card.primary === 'show' && card.show ? <>Show {card.show.itemName} in {card.show.cityName}</> : card.primary === 'research' ? 'Choose research' : 'Continue'}{' '}
-          <span className="kbd">Return</span></button>
-        {card.chooseNext && card.primary === 'show' && <button className="btn quiet" onClick={() => { feel.select(); dismiss(); chooseResearch(); }}>Choose research <span className="kbd">T</span></button>}
-        {card.primary !== 'continue' && <button className="btn quiet" onClick={() => { feel.select(); dismiss(); }}>Later <span className="kbd">Esc</span></button>}
+          {card.primary === 'show' && card.show ? <>{translate("Show ")}{card.show.itemName}{translate(" in ")}{card.show.cityName}</> : card.primary === 'research' ? translate("Choose research") : translate("Continue")}{' '}
+          <span className="kbd">{translate("Return")}</span></button>
+        {card.chooseNext && card.primary === 'show' && <button className="btn quiet" onClick={() => { feel.select(); dismiss(); chooseResearch(); }}>{translate("Choose research ")}<span className="kbd">T</span></button>}
+        {card.primary !== 'continue' && <button className="btn quiet" onClick={() => { feel.select(); dismiss(); }}>{translate("Later ")}<span className="kbd">Esc</span></button>}
       </footer>
     </article>
   </>;

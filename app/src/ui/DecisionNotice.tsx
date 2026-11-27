@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect } from 'react';
 import { useGame } from '../store';
 import { NOTICE_MS, undoNotice } from '../notice';
@@ -27,6 +28,6 @@ export function DecisionNotice() {
   if (!notice) return null;
   return <div className="toast decision-notice" role="status">
     <span>{notice.text}</span>
-    <button className="btn quiet" aria-label="Undo" onClick={undoNotice}>Undo{!touch && <> <Kbd>Z</Kbd></>}</button>
+    <button className="btn quiet" aria-label={translate("Undo")} onClick={undoNotice}>{translate("Undo")}{!touch && <> <Kbd>Z</Kbd></>}</button>
   </div>;
 }

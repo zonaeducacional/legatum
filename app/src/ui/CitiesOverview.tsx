@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The Cities overview (user, 2026-10-17): "which cities have the highest population... which has the highest
 // production". One screen for every empire-wide question about your cities: a table with a sticky header, sortable by
 // any column, a row per city, and a click on a row takes you to that city (the map centres on it and its panel
@@ -29,22 +30,22 @@ function saveSort(sort: CitySort) {
 }
 
 const COLUMNS: { key: CitySortKey; label: string; yield?: 'food' | 'production' | 'gold' | 'science'; hint: string }[] = [
-  { key: 'name', label: 'City', hint: 'Sort by name' },
-  { key: 'population', label: 'Population', hint: 'Sort by population, with the turns to the next growth' },
-  { key: 'food', label: 'Food', yield: 'food', hint: 'Sort by Food' },
-  { key: 'production', label: 'Production', yield: 'production', hint: 'Sort by Production' },
-  { key: 'gold', label: 'Gold', yield: 'gold', hint: 'Sort by Gold' },
-  { key: 'science', label: 'Science', yield: 'science', hint: 'Sort by Science' },
-  { key: 'defence', label: 'Strength', hint: "Sort by city strength. Its Walls are named under it" },
-  { key: 'build', label: 'Building', hint: 'Sort by what needs you most: idle cities first, then the nearest to finishing' },
+  { key: 'name', label: translate("City"), hint: translate("Sort by name") },
+  { key: 'population', label: translate("Population"), hint: translate("Sort by population, with the turns to the next growth") },
+  { key: 'food', label: translate("Food"), yield: 'food', hint: translate("Sort by Food") },
+  { key: 'production', label: translate("Production"), yield: 'production', hint: translate("Sort by Production") },
+  { key: 'gold', label: translate("Gold"), yield: 'gold', hint: translate("Sort by Gold") },
+  { key: 'science', label: translate("Science"), yield: 'science', hint: translate("Sort by Science") },
+  { key: 'defence', label: translate("Strength"), hint: translate("Sort by city strength. Its Walls are named under it") },
+  { key: 'build', label: translate("Building"), hint: translate("Sort by what needs you most: idle cities first, then the nearest to finishing") },
 ];
 
 function BuildCell({ row, faction, tomb }: { row: CityRow; faction?: Faction; tomb?: boolean }) {
   // Egypt's Royal Tomb work stops every city: the row says so rather than "Idle".
-  if (tomb) return <Tip content={TOMB_CITY_NOTE}><span className="co-building co-tomb" data-testid="city-tomb"><span className="co-build-top"><Icon name="goal-royal-tomb" size={14} /><span className="co-build-name">Royal Tomb</span></span><span className="co-sub">{row.build ? `${row.build.name} waits` : 'Nothing queued'}</span></span></Tip>;
-  if (row.focus && !row.build) return <span className="co-building" data-testid="city-auto-wait">Choosing at Ready<span className="co-sub">{focusLabel(row.focus, faction)}</span></span>;
+  if (tomb) return <Tip content={TOMB_CITY_NOTE}><span className="co-building co-tomb" data-testid="city-tomb"><span className="co-build-top"><Icon name="goal-royal-tomb" size={14} /><span className="co-build-name">{translate("Royal Tomb")}</span></span><span className="co-sub">{row.build ? translate("{0} waits", String(row.build.name)) : translate("Nothing queued")}</span></span></Tip>;
+  if (row.focus && !row.build) return <span className="co-building" data-testid="city-auto-wait">{translate("Choosing at Ready")}<span className="co-sub">{focusLabel(row.focus, faction)}</span></span>;
   if (row.idle || !row.build) {
-    return <span className="co-idle" data-testid="city-idle"><span className="co-idle-mark" aria-hidden="true">!</span><b>Idle</b><span className="co-sub">choose what it builds</span></span>;
+    return <span className="co-idle" data-testid="city-idle"><span className="co-idle-mark" aria-hidden="true">!</span><b>Idle</b><span className="co-sub">{translate("choose what it builds")}</span></span>;
   }
   const b = row.build;
   const left = b.state === 'waiting' ? 'waiting' : b.turns === null ? 'stalled' : `${b.turns} turn${b.turns === 1 ? '' : 's'}`;
@@ -55,10 +56,10 @@ function BuildCell({ row, faction, tomb }: { row: CityRow; faction?: Faction; to
         <ItemArt item={b.item} faction={faction} size={16} />
         <span className="co-build-name">{b.name}</span>
         <b className="co-turns">{left}</b>
-        {b.pending && <span className="co-pending">pending</span>}
+        {b.pending && <span className="co-pending">{translate("pending")}</span>}
       </span>
-      <span className="co-bar" role="progressbar" aria-label={`${b.name} progress`} aria-valuemin={0} aria-valuemax={b.cost} aria-valuenow={b.stored}><i style={{ width: `${f * 100}%` }} /></span>
-      <span className="co-sub">{b.stored}/{b.cost} Production</span>
+      <span className="co-bar" role="progressbar" aria-label={translate("{0} progress", String(b.name))} aria-valuemin={0} aria-valuemax={b.cost} aria-valuenow={b.stored}><i style={{ width: `${f * 100}%` }} /></span>
+      <span className="co-sub">{b.stored}/{b.cost}{translate(" Production")}</span>
     </span>
   );
 }
@@ -119,27 +120,27 @@ export function CitiesOverview() {
       }}>
       <header className="co-head">
         <div>
-          <span className="co-kick"><Star size={8} /> Your empire · turn {view.turn}</span>
-          <h2 id="co-title">Cities</h2>
+          <span className="co-kick"><Star size={8} />{translate(" Your empire · turn ")}{view.turn}</span>
+          <h2 id="co-title">{translate("Cities")}</h2>
         </div>
-        <p className="co-count" data-testid="cities-count"><b>{rows.length}</b> {rows.length === 1 ? 'city' : 'cities'}{idle > 0 && <> · <b className="co-idle-count">{idle} idle</b></>}{tomb && tombNow && <> · <span className="co-tomb-count" data-testid="cities-tomb">{tombShort({ working: true, turns: tombNow.turns, target: tombNow.target, left: tombNow.target - tombNow.turns })}: no city builds or grows</span></>}</p>
-        <p className="co-help">Click a heading to sort. Click a city to go to it.</p>
-        <button ref={closeButton} className="btn quiet co-close" onClick={close} aria-label="Close cities">Close <kbd className="kbd">Esc</kbd></button>
+        <p className="co-count" data-testid="cities-count"><b>{rows.length}</b> {rows.length === 1 ? translate("city") : translate("cities")}{idle > 0 && <> · <b className="co-idle-count">{idle}{translate(" idle")}</b></>}{tomb && tombNow && <> · <span className="co-tomb-count" data-testid="cities-tomb">{tombShort({ working: true, turns: tombNow.turns, target: tombNow.target, left: tombNow.target - tombNow.turns })}{translate(": no city builds or grows")}</span></>}</p>
+        <p className="co-help">{translate("Click a heading to sort. Click a city to go to it.")}</p>
+        <button ref={closeButton} className="btn quiet co-close" onClick={close} aria-label={translate("Close cities")}>{translate("Close ")}<kbd className="kbd">Esc</kbd></button>
       </header>
-      <div className="co-automation" aria-label="Automate selected cities">
-        <span>{chosen.length ? `${chosen.length} selected` : 'Select cities to automate'}</span>
-        <select aria-label="Building focus for selected cities" value={focus} onChange={(e) => setFocus(e.target.value as CityBuildFocus)}>
+      <div className="co-automation" aria-label={translate("Automate selected cities")}>
+        <span>{chosen.length ? translate("{0} selected", String(chosen.length)) : translate("Select cities to automate")}</span>
+        <select aria-label={translate("Building focus for selected cities")} value={focus} onChange={(e) => setFocus(e.target.value as CityBuildFocus)}>
           {FOCUS_CYCLE.map((f) => <option key={f} value={f}>{focusLabel(f, faction)}</option>)}
         </select>
-        <button type="button" className={`btn${chosen.length ? ' primary' : ''}`} disabled={!chosen.length} onClick={() => apply(focus)}>Automate</button>
-        <button type="button" className="btn" disabled={!chosen.length} onClick={() => apply(null)}>Stop automating</button>
+        <button type="button" className={`btn${chosen.length ? ' primary' : ''}`} disabled={!chosen.length} onClick={() => apply(focus)}>{translate("Automate")}</button>
+        <button type="button" className="btn" disabled={!chosen.length} onClick={() => apply(null)}>{translate("Stop automating")}</button>
       </div>
       <div className="co-scroll" tabIndex={-1}>
-        {rows.length === 0 ? <p className="co-empty">You have no cities yet. Found one with a Settler.</p> : (
+        {rows.length === 0 ? <p className="co-empty">{translate("You have no cities yet. Found one with a Settler.")}</p> : (
           <table className="co-table">
             <thead>
               <tr>
-                <th className="co-select"><input type="checkbox" aria-label="Select all cities" checked={chosen.length === rows.length && rows.length > 0} onChange={(e) => setSelected(e.target.checked ? rows.map((r) => r.id) : [])} /></th>
+                <th className="co-select"><input type="checkbox" aria-label={translate("Select all cities")} checked={chosen.length === rows.length && rows.length > 0} onChange={(e) => setSelected(e.target.checked ? rows.map((r) => r.id) : [])} /></th>
                 {COLUMNS.map((c) => {
                   const active = sort.key === c.key;
                   return (
@@ -158,20 +159,20 @@ export function CitiesOverview() {
             <tbody>
               {rows.map((row) => (
                 <tr key={row.id} data-testid="city-row" data-city={row.id} className={row.idle && !tomb ? 'idle' : undefined} onClick={() => go(row)}>
-                  <td className="co-select" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={`Select ${row.name}`} checked={selected.includes(row.id)} onChange={(e) => setSelected((ids) => e.target.checked ? [...ids, row.id] : ids.filter((id) => id !== row.id))} /></td>
+                  <td className="co-select" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label={translate("Select {0}", String(row.name))} checked={selected.includes(row.id)} onChange={(e) => setSelected((ids) => e.target.checked ? [...ids, row.id] : ids.filter((id) => id !== row.id))} /></td>
                   <th scope="row" className="co-name">
-                    <button type="button" className="co-city" onClick={(e) => { e.stopPropagation(); go(row); }} aria-label={`Go to ${row.name}`}>
+                    <button type="button" className="co-city" onClick={(e) => { e.stopPropagation(); go(row); }} aria-label={translate("Go to {0}", String(row.name))}>
                       {row.isCapital && <span className="co-capital" title="Capital"><Star size={9} /></span>}
                       {row.name}
                     </button>
                     {row.focus && <span className="co-auto-badge">{focusLabel(row.focus, faction)}</span>}
                   </th>
                   <td className="co-pop"><b>{row.population}</b><span className={`co-sub${row.growthBad ? ' bad' : ''}`}>{row.growthText}</span></td>
-                  <td className="co-num"><span className={row.foodNet < 0 ? 'bad' : undefined}>{signed(row.foodNet)}</span><span className="co-sub" title={`${row.food} Food from tiles, ${row.food - row.foodNet} eaten by its population`}>{row.food} grown</span></td>
+                  <td className="co-num"><span className={row.foodNet < 0 ? 'bad' : undefined}>{signed(row.foodNet)}</span><span className="co-sub" title={translate("{0} Food from tiles, {1} eaten by its population", String(row.food), String(row.food - row.foodNet))}>{row.food}{translate(" grown")}</span></td>
                   <td className="co-num">{row.production}</td>
                   <td className="co-num">{row.gold}</td>
                   <td className="co-num">{row.science}</td>
-                  <td className="co-def"><Tip content={row.strengthRule}><span><b>{row.strength}</b><span className="co-sub">{row.fort ?? 'No Walls'}{row.hp < row.maxHp && <span className="co-hurt"> · health {row.hp}/{row.maxHp}</span>}</span></span></Tip></td>
+                  <td className="co-def"><Tip content={row.strengthRule}><span><b>{row.strength}</b><span className="co-sub">{row.fort ?? translate("No Walls")}{row.hp < row.maxHp && <span className="co-hurt">{translate(" · health ")}{row.hp}/{row.maxHp}</span>}</span></span></Tip></td>
                   <td className="co-buildcell"><BuildCell row={row} faction={faction} tomb={tomb} /></td>
                   <td className="co-go" aria-hidden="true"><span className="co-chevron">›</span></td>
                 </tr>
@@ -189,9 +190,9 @@ export function CitiesButton() {
   const open = useGame((s) => s.citiesOpen);
   const set = useGame((s) => s.set);
   return (
-    <button className="tb-nav tb-nav-cities" data-testid="cities-button" aria-haspopup="dialog" aria-expanded={open} aria-keyshortcuts="C" aria-label="Cities"
-      title="Every city of yours in one table: population, yields, defence and what each builds (C)" onClick={() => set({ citiesOpen: !open })}>
-      <Icon name="city" size={15} /><span className="tb-label">Cities</span>
+    <button className="tb-nav tb-nav-cities" data-testid="cities-button" aria-haspopup="dialog" aria-expanded={open} aria-keyshortcuts="C" aria-label={translate("Cities")}
+      title={translate("Every city of yours in one table: population, yields, defence and what each builds (C)")} onClick={() => set({ citiesOpen: !open })}>
+      <Icon name="city" size={15} /><span className="tb-label">{translate("Cities")}</span>
     </button>
   );
 }

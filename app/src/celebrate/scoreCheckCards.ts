@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The Age score check (user, 2026-11-22: "a scoring sheet you tally up at regular intervals"): the takeover every player
 // sees when a World Age begins. The score track shows who is ahead; your own sheet shows each way to score as boxes,
 // filled for what you have and empty for what is still open, with one line on how to win the next one.
@@ -124,11 +125,11 @@ function ageLine(view: PlayerView, era: number): SheetLine {
     const ev = view.eras?.find((x) => x.era === e);
     const o = ev ? eraObjectivesFor(view, e) : null;
     const line = o?.lines[0];
-    if (!ev || !o) { boxes.push({ state: 'later', mark: roman(e), title: `${eraName(e - 1)}: not begun yet` }); continue; }
-    if (o.state === 'scored') { boxes.push({ state: 'kept', mark: roman(e), title: `${ev.name}: scored, yours for good` }); continue; }
+    if (!ev || !o) { boxes.push({ state: 'later', mark: roman(e), title: translate("{0}: not begun yet", String(eraName(e - 1))) }); continue; }
+    if (o.state === 'scored') { boxes.push({ state: 'kept', mark: roman(e), title: translate("{0}: scored, yours for good", String(ev.name)) }); continue; }
     // The name and its plain ask, "Breach, capture a walled city"; every card has a name ("Dominion, gain 4 cities").
     const card = line ? cardNameAndAsk(line.text) : 'its card';
-    boxes.push({ state: e === newest ? 'new' : 'open', mark: roman(e), title: `${ev.name}: ${card}, still open` });
+    boxes.push({ state: e === newest ? 'new' : 'open', mark: roman(e), title: translate("{0}: {1}, still open", String(ev.name), String(card)) });
     open.push({ era: e, name: ev.name, card, current: line?.current ?? 0, target: line?.target ?? 0 });
   }
   const fresh = open.find((a) => a.era === newest);
@@ -150,9 +151,9 @@ function capitalLine(view: PlayerView, team: Set<PlayerId>): SheetLine {
   const done = new Set([...held, ...sacked].map(([id]) => id));
   const left = Math.max(0, rivals.length - done.size);
   const boxes: Box[] = [
-    ...sacked.map(([, name]): Box => ({ state: 'kept', star: true, title: `${name}: sacked, yours for good` })),
+    ...sacked.map(([, name]): Box => ({ state: 'kept', star: true, title: translate("{0}: sacked, yours for good", String(name)) })),
     ...held.map(([, name]): Box => ({ state: 'held', star: true, title: `${name}: yours while you hold it` })),
-    ...Array.from({ length: left }, (): Box => ({ state: 'open', star: true, title: 'A rival capital you do not hold' })),
+    ...Array.from({ length: left }, (): Box => ({ state: 'open', star: true, title: translate("A rival capital you do not hold") })),
   ];
   const mineCities = view.cities.filter((c) => c.owner === view.me);
   const targets = view.cities
@@ -187,7 +188,7 @@ function wonderLine(view: PlayerView): SheetLine {
   const boxes: Box[] = [
     ...Array.from({ length: heldVp }, (_, i): Box => {
       const b = heldKinds[i];
-      return { state: 'held', span: 2, icon: b ? buildingIconName(b, me.faction) : GREAT_WORK_ICON, title: `${b ? BUILDING_NAME[b] : 'A world wonder'}: yours while you hold its city` };
+      return { state: 'held', span: 2, icon: b ? buildingIconName(b, me.faction) : GREAT_WORK_ICON, title: translate("{0}: yours while you hold its city", String(b ? BUILDING_NAME[b] : 'A world wonder')) };
     }),
     ...open.map((b): Box => ({ state: 'open', span: 2, icon: buildingIconName(b, me.faction), title: `${BUILDING_NAME[b]}: nobody has built it yet` })),
   ];
@@ -213,7 +214,7 @@ function goalLine(view: PlayerView, faction: Faction): SheetLine | null {
   const mine = !!own?.owners.includes(view.me);
   const live = !!(g.live || g.held);
   const boxes: Box[] = [
-    ...(vp > 0 ? [mine ? { state: live ? 'held' : 'kept', span: vp, icon: g.icon, title: `${g.name}: ${live ? 'yours while it stays done' : 'yours for good'}` } as Box : { state: 'open', span: vp, icon: g.icon, title: `${g.name}: not done yet` } as Box] : []),
+    ...(vp > 0 ? [mine ? { state: live ? 'held' : 'kept', span: vp, icon: g.icon, title: `${g.name}: ${live ? 'yours while it stays done' : 'yours for good'}` } as Box : { state: 'open', span: vp, icon: g.icon, title: translate("{0}: not done yet", String(g.name)) } as Box] : []),
     ...heldRival.map(([s, n]): Box => {
       const rival = FACTION_GOAL[view.players.find((p) => s.kind === 'FactionGoal' && p.id === s.of)?.faction ?? faction];
       return { state: 'held', span: n, icon: rival.icon, title: `${rival.name}: yours while you hold it` };

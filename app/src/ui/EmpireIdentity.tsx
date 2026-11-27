@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { CrestMedallion } from '../brand/ornaments';
 import { describeLocation, empireLocation, empireMembers } from '../empires';
 import { useGame } from '../store';
@@ -26,6 +27,6 @@ export function EmpireWhere({ view, team }: { view: PlayerView; team: TeamId }) 
       // The inbox covers the map's centre (the whole map on a phone): close it so the empire is in
       // view. The pending offer keeps its "Respond to offer" call to action for the way back.
       game.set({ diplomacyOpen: false });
-    }}>Show on map</button>}
+    }}>{translate("Show on map")}</button>}
   </span>;
 }

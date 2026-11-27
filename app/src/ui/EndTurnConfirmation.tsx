@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useId, useLayoutEffect, useRef } from 'react';
 import { useGame } from '../store';
 import { pendingDecisions } from '../turnFlow';
@@ -43,11 +44,11 @@ export function EndTurnConfirmation({ onConfirm }: { onConfirm: () => void }) {
     : first.kind === 'unit' ? `Give the ${first.label.split(':')[0].replace(/ #\d+$/, '')} orders` : first.kind === 'city' ? 'Choose production' : 'Choose research';
   return <dialog ref={dialog} className="modal end-turn-confirmation" aria-labelledby={title} aria-describedby={description}
     onCancel={(e) => { e.preventDefault(); close(); }}>
-    <button className="icon-btn end-turn-close" onClick={close} aria-label="Keep planning" title="Keep planning (Esc)"><Icon name="ui-cross" size={14} /></button>
-    <h2 id={title}>{pending.length ? 'End turn with decisions pending?' : `End the turn without ${who}?`}</h2>
+    <button className="icon-btn end-turn-close" onClick={close} aria-label={translate("Keep planning")} title={translate("Keep planning (Esc)")}><Icon name="ui-cross" size={14} /></button>
+    <h2 id={title}>{pending.length ? translate("End turn with decisions pending?") : translate("End the turn without {0}?", String(who))}</h2>
     <p id={description}>
       {away.length > 0 && <>{awayLine(away, 'turn')}{pending.length ? ' ' : ''}</>}
-      {pending.length > 0 && <>{pending.length === 1 ? 'This still needs you.' : `These ${pending.length} still need you.`} Units without orders stay put and come back next turn.</>}
+      {pending.length > 0 && <>{pending.length === 1 ? translate("This still needs you.") : translate("These {0} still need you.", String(pending.length))}{translate(" Units without orders stay put and come back next turn.")}</>}
     </p>
     {pending.length > 0 && <ul>{pending.map((d) => <li key={`${d.kind}-${'id' in d ? d.id : ''}`}>{d.label}</li>)}</ul>}
     <div className="end-turn-actions">
@@ -55,7 +56,7 @@ export function EndTurnConfirmation({ onConfirm }: { onConfirm: () => void }) {
         close();
         if (first) useGame.getState().nextDecision(true);
       }}>{go}</button>
-      <button className="btn" disabled={blocked} onClick={onConfirm}>End turn anyway</button>
+      <button className="btn" disabled={blocked} onClick={onConfirm}>{translate("End turn anyway")}</button>
     </div>
   </dialog>;
 }

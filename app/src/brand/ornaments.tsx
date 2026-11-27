@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // Brand pieces shared by every screen: the wordmark (the only way the name is ever set), the
 // house four-point star, the deco rule and fan, panel headers, and faction heraldry by size.
 import type { CSSProperties, ReactNode } from 'react';
@@ -30,7 +31,7 @@ export function Wordmark({ height = 24, color, className }: { height?: number; c
     WebkitMaskImage: `url("${logoUrl}")`,
     maskImage: `url("${logoUrl}")`,
   };
-  return <span role="img" aria-label="Legatum" className={`wordmark ${className ?? ''}`} style={style} />;
+  return <span role="img" aria-label={translate("Legatum")} className={`wordmark ${className ?? ''}`} style={style} />;
 }
 
 export function Star({ size = 10, className }: { size?: number; className?: string }) {

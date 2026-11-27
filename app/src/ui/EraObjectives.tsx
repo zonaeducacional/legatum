@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // World Ages, everywhere you look (legatum-ui "era objectives are always visible with progress"): this is how you win.
 // `ObjectiveRows` is the one list of an Age's card with your progress; the race panel's block, the era-up takeover and the
 // research screen all draw it, so a rule reads and counts the same on every surface.
@@ -25,7 +26,7 @@ const COUNT_UNIT: Record<string, string> = {
 /** "2/6" with a bar. Every card counts only what you do after its Age begins and after your last Age score, so an Age not begun shows nothing yet. */
 function Count({ l, preview }: { l: ObjectiveLine; preview: boolean }) {
   const note = COUNT_NOTE;
-  if (l.scoredHere) return <span className="eo-num scored"><Icon name="ui-check" size={11} className="ui-mark" /> Scored</span>;
+  if (l.scoredHere) return <span className="eo-num scored"><Icon name="ui-check" size={11} className="ui-mark" />{translate(" Scored")}</span>;
   if (preview) return <span className="eo-num" title={note}><b>0</b>/{l.target}</span>;
   if (l.met && !preview) return <span className="eo-num met" title={note}><Icon name="ui-check" size={11} className="ui-mark" /> Met</span>;
   return <span className="eo-num" title={note}><b>{l.shown}</b>/{l.target}</span>;
@@ -58,16 +59,16 @@ export function ObjectiveRows({ lines, preview = false, big = false, inline = fa
           : <span className="eo-text" title={cardName(l.text) !== l.text ? l.text : undefined}>{cardName(l.text)}</span>}
         {!idle && <Count l={l} preview={preview} />}
         {accounting && !preview && !l.scoredHere && !idle && l.countBaseline != null && l.countTotal != null && l.countingSinceTurn != null && !l.objective?.kind.match(/^(Breach|HumbleTheMighty|Veterans)$/) &&
-          <span className="eo-account" data-testid="era-count-account">{l.countTotal} {COUNT_UNIT[l.kind] ?? 'total'} now · counting since turn {l.countingSinceTurn}, from {l.countBaseline}</span>}
+          <span className="eo-account" data-testid="era-count-account">{l.countTotal} {COUNT_UNIT[l.kind] ?? 'total'}{translate(" now · counting since turn ")}{l.countingSinceTurn}{translate(", from ")}{l.countBaseline}</span>}
         {!compact && !inline && !preview && !l.scoredHere && !idle && cardHint(l.kind) && <span className="eo-scored-by">{cardHint(l.kind)}</span>}
-        {l.scoredHere && turn !== undefined && <span className="eo-scored-by">Scored on turn {turn} with {cardName(l.text)}</span>}
-        {view && l.scoredBy.length > 0 && !(l.scoredHere && turn !== undefined) && <span className="eo-scored-by">Scored by {l.scoredBy.map(id => id === view.me ? 'you' : empireOfPlayer(view, id)).join(', ')}</span>}
+        {l.scoredHere && turn !== undefined && <span className="eo-scored-by">{translate("Scored on turn ")}{turn}{translate(" with ")}{cardName(l.text)}</span>}
+        {view && l.scoredBy.length > 0 && !(l.scoredHere && turn !== undefined) && <span className="eo-scored-by">{translate("Scored by ")}{l.scoredBy.map(id => id === view.me ? 'you' : empireOfPlayer(view, id)).join(', ')}</span>}
         <span className="eo-bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={l.target} aria-valuenow={preview || idle ? 0 : l.shown}>
           <i style={{ width: `${preview || idle ? 0 : l.target > 0 ? Math.min(100, (l.shown / l.target) * 100) : 0}%` }} />
         </span>
       </li>;
     })}
-  </ul>{restart && view && <p className="eo-restart" data-testid="era-count-restart">When this scores, your {restart.restartEras.map(e => view.eras.find(v => v.era === e)?.name ?? `era ${e}`).join(' and ')} progress goes back to zero.</p>}</>;
+  </ul>{restart && view && <p className="eo-restart" data-testid="era-count-restart">{translate("When this scores, your ")}{restart.restartEras.map(e => view.eras.find(v => v.era === e)?.name ?? `era ${e}`).join(' and ')}{translate(" progress goes back to zero.")}</p>}</>;
 }
 
 /**
@@ -95,19 +96,19 @@ export function EraObjectivesResearch({ view }: { view: PlayerView }) {
   const stamp = !hud.noObjective && decide(sealKey);
   const flash = hud.noObjective ? [] : metSlots.filter((slot) => decide(metKey(slot)));
   useEffect(() => { if (!hud.noObjective) [sealKey, ...metSlots.map(metKey)].forEach((k) => seenStamps.add(k)); });
-  return <section className={`era-objectives-research${hud.noObjective ? ' no-obj' : ''}`} data-testid="research-objectives" aria-label="World Ages">
+  return <section className={`era-objectives-research${hud.noObjective ? ' no-obj' : ''}`} data-testid="research-objectives" aria-label={translate("World Ages")}>
     {hud.noObjective
       ? <div className="eor-col current" data-testid="research-objectives-current">
-        <h4>No Age has begun</h4>
-        <p className="eo-sub">The first Age begins when any empire enters the {focus.name} era, and its card is shown to everyone.</p>
+        <h4>{translate("No Age has begun")}</h4>
+        <p className="eo-sub">{translate("The first Age begins when any empire enters the ")}{focus.name}{translate(" era, and its card is shown to everyone.")}</p>
       </div>
       // An open Age is how you win: its era seal beside the card makes it the screen's big moment, not a status line.
       : <div className={`eor-col current age st-${focus.state}`} data-testid="research-objectives-current">
         <RingMedallion icon={`era-numeral:${eraNumeral(focus.era - 1)}`} tone={focus.state === 'scored' ? 'gilt' : 'hollow'} size={46} className={`eor-seal${stamp ? ' stamp' : ''}`} />
         <div className="eor-body">
           <header className="eor-head">
-            <h4>{focus.state === 'scored' ? <>{ageName(focus.name)}: 1 VP scored</> : <>{ageName(focus.name)}: score 1 VP</>}</h4>
-            {focus.era < ERA_COUNT && <p className="eo-sub eor-next" data-testid="research-objectives-next">The next Age begins when any empire enters the {eraName(focus.era)} era.</p>}
+            <h4>{focus.state === 'scored' ? <>{ageName(focus.name)}{translate(": 1 VP scored")}</> : <>{ageName(focus.name)}{translate(": score 1 VP")}</>}</h4>
+            {focus.era < ERA_COUNT && <p className="eo-sub eor-next" data-testid="research-objectives-next">{translate("The next Age begins when any empire enters the ")}{eraName(focus.era)} era.</p>}
           </header>
           <ObjectiveRows lines={focus.lines} inline accounting view={view} era={focus.era} flash={flash} />
         </div>
@@ -122,9 +123,9 @@ export function SidebarObjective({ view, model }: { view: PlayerView; model: VpM
   // The line follows the oldest open Age, which scores first.
   const focus = hud.oldest ?? (hud.focus.state === 'scored' ? null : hud.focus);
   const g = focus ? glance({ ...hud, focus }, win.members) : null;
-  return <section className="sidebar-objective" data-testid="era-hud" aria-label="Next Age objective">
-    <h3 className="sidebar-section-link age">Next Age {g?.line && <span className="sidebar-objective-stake">{g.tag}</span>}</h3>
-    {g?.line && focus ? <div className="sidebar-next" role="group" aria-label={`${g.tag}: ${g.line.text}`}><ObjectiveRows lines={[g.line]} preview={focus.state === 'preview'} compact view={view} era={focus.era} /></div> : <div className="sidebar-next">Age scored</div>}
-    {hud.focus.era < ERA_COUNT && !hud.noObjective && <small className="eo-next-reveal">The next Age begins when any empire enters the {eraName(hud.focus.era)} era.</small>}
+  return <section className="sidebar-objective" data-testid="era-hud" aria-label={translate("Next Age objective")}>
+    <h3 className="sidebar-section-link age">{translate("Next Age ")}{g?.line && <span className="sidebar-objective-stake">{g.tag}</span>}</h3>
+    {g?.line && focus ? <div className="sidebar-next" role="group" aria-label={`${g.tag}: ${g.line.text}`}><ObjectiveRows lines={[g.line]} preview={focus.state === 'preview'} compact view={view} era={focus.era} /></div> : <div className="sidebar-next">{translate("Age scored")}</div>}
+    {hud.focus.era < ERA_COUNT && !hud.noObjective && <small className="eo-next-reveal">{translate("The next Age begins when any empire enters the ")}{eraName(hud.focus.era)} era.</small>}
   </section>;
 }

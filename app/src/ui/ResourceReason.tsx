@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import type { KeyboardEvent, MouseEvent } from 'react';
 import type { Resource } from '../types';
 import { Amounts } from './Amounts';
@@ -20,6 +21,6 @@ export function ResourceReason({ text, resource, inButton = false }: { text: str
     ? <span className="resource-reason-link" onClick={open}>{resource}</span>
     : <span role="button" tabIndex={0} className="resource-reason-link" onClick={open}
         onKeyDown={(event: KeyboardEvent) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); openResourceChip(resource); } }}
-        aria-label={`Open ${resource} supply`}>{resource}</span>;
+        aria-label={translate("Open {0} supply", String(resource))}>{resource}</span>;
   return <><Amounts text={text.slice(0, at)} />{word}<Amounts text={text.slice(at + resource.length)} /></>;
 }

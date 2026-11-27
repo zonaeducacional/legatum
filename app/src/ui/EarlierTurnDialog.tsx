@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { calendarLabel } from '../data';
 import { parseAutosave, useGame } from '../store';
@@ -53,26 +54,26 @@ export function EarlierTurnDialog({ campaign, current, onClose }: { campaign: st
   };
   return <dialog ref={dialog} className="modal end-turn-confirmation replace-game earlier-turn" data-testid="earlier-turn" aria-labelledby={title}
     onCancel={(e) => { e.preventDefault(); if (!opening) onClose(); }}>
-    <h2 id={title}>Load an earlier turn</h2>
-    {turns === null ? <p>Looking for saved turns…</p>
-      : !turns.length ? <p>No earlier turn is saved yet. The game keeps the last {AUTOSAVE_SLOTS} turns.</p>
+    <h2 id={title}>{translate("Load an earlier turn")}</h2>
+    {turns === null ? <p>{translate("Looking for saved turns…")}</p>
+      : !turns.length ? <p>{translate("No earlier turn is saved yet. The game keeps the last ")}{AUTOSAVE_SLOTS}{translate(" turns.")}</p>
       : <>
-        <p>You are on turn {current}. The game opens at the start of the turn you choose.</p>
-        <div className="earlier-turn-list" role="radiogroup" aria-label="Saved turns">
+        <p>{translate("You are on turn ")}{current}{translate(". The game opens at the start of the turn you choose.")}</p>
+        <div className="earlier-turn-list" role="radiogroup" aria-label={translate("Saved turns")}>
           {turns.map((t) => (
             <label key={t.id} className={`earlier-turn-row ${t.id === chosen ? 'chosen' : ''}`}>
               <input type="radio" name="earlier-turn" checked={t.id === chosen} disabled={opening} onChange={() => setChosen(t.id)} />
-              <span className="earlier-turn-name">Turn {t.turn}</span>
+              <span className="earlier-turn-name">{translate("Turn ")}{t.turn}</span>
               <span className="earlier-turn-when">{calendarLabel(t.turn)}</span>
             </label>
           ))}
         </div>
       </>}
-    {pick && <p className="earlier-turn-forecast">{pick.turn === current - 1 ? `Turn ${pick.turn} is played again. What you did in it is lost.` : `Turns ${pick.turn} to ${current - 1} are played again. What you did in them is lost.`}</p>}
+    {pick && <p className="earlier-turn-forecast">{pick.turn === current - 1 ? translate("Turn {0} is played again. What you did in it is lost.", String(pick.turn)) : translate("Turns {0} to {1} are played again. What you did in them is lost.", String(pick.turn), String(current - 1))}</p>}
     {problem && <p className="earlier-turn-problem" role="alert">{problem}</p>}
     <div className="end-turn-actions">
-      {pick && <button className="btn primary" disabled={opening} onClick={() => void goBack()}>{opening ? 'Opening…' : `Go back to turn ${pick.turn}`}</button>}
-      <button ref={back} className="btn" disabled={opening} onClick={onClose}>Cancel</button>
+      {pick && <button className="btn primary" disabled={opening} onClick={() => void goBack()}>{opening ? translate("Opening…") : translate("Go back to turn {0}", String(pick.turn))}</button>}
+      <button ref={back} className="btn" disabled={opening} onClick={onClose}>{translate("Cancel")}</button>
     </div>
   </dialog>;
 }

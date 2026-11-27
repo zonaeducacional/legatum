@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useGame } from '../store';
 import type { CityView, Order, PlayerView, UnitId } from '../types';
 import { isBarbarian } from '../barbarians';
@@ -71,31 +72,31 @@ export function ForeignCityActions({ city, view, compact = false }: { city: City
     feel.select();
     rangedSelected(city.pos);
   };
-  const badge = <span className={`empire-relation ${(declared ? 'war' : state).toLowerCase()}`}><TreatyEmblem kind={declared ? 'War' : state} size={16} />{declared ? 'War declared' : state}</span>;
+  const badge = <span className={`empire-relation ${(declared ? 'war' : state).toLowerCase()}`}><TreatyEmblem kind={declared ? 'War' : state} size={16} />{declared ? translate("War declared") : state}</span>;
   // The phone sheet's peek: one line of facts and one row of buttons; More ↑ shows the full card.
   if (compact) return <div className="foreign-city compact" data-testid="foreign-city-actions">
-    <p className="foreign-city-relation">{badge} {name}{city.visible ? <> · Pop {city.population} · Strength {city.strength}{fire && <> · <span data-testid="city-fire">{fire.fires ? 'Fires: has Walls' : fire.text.replace('Cannot fire: ', '')}</span></>}</> : ' · out of sight'}</p>
-    {city.greece_captive_tech && <p className="foreign-city-prize">Capture it: +1 free technology</p>}
+    <p className="foreign-city-relation">{badge} {name}{city.visible ? <> · Pop {city.population}{translate(" · Strength ")}{city.strength}{fire && <> · <span data-testid="city-fire">{fire.fires ? translate("Fires: has Walls") : fire.text.replace('Cannot fire: ', '')}</span></>}</> : translate(" · out of sight")}</p>
+    {city.greece_captive_tech && <p className="foreign-city-prize">{translate("Capture it: +1 free technology")}</p>}
     <div className="foreign-city-buttons">
       {canAttack && <button className="btn primary" onClick={attack}>{attackLabel}</button>}
       {canShoot && <button className="btn" onClick={shoot}>{shootLabel}</button>}
-      {!canAttack && !atWar && !declared && 'action' in war && <button className="btn" onClick={() => promptWar(team, null, city.pos)}>Declare War…</button>}
-      <button className="btn" aria-label={`Diplomacy with ${name}`} onClick={diplomacy}>Diplomacy</button>
+      {!canAttack && !atWar && !declared && 'action' in war && <button className="btn" onClick={() => promptWar(team, null, city.pos)}>{translate("Declare War…")}</button>}
+      <button className="btn" aria-label={translate("Diplomacy with {0}", String(name))} onClick={diplomacy}>{translate("Diplomacy")}</button>
     </div>
   </div>;
   return <div className="foreign-city" data-testid="foreign-city-actions">
     <p className="foreign-city-relation">{badge} {standing}</p>
-    {city.greece_captive_tech && <p className="foreign-city-prize">Capture it: +1 free technology</p>}
-    {unit && !inRange && !compact && <p className="muted foreign-city-why">Your {unitName} is {tiles} tiles away ({ranged ? `range ${reach}` : `${reach} moves`}): move it closer to attack.</p>}
+    {city.greece_captive_tech && <p className="foreign-city-prize">{translate("Capture it: +1 free technology")}</p>}
+    {unit && !inRange && !compact && <p className="muted foreign-city-why">{translate("Your ")}{unitName}{translate(" is ")}{tiles}{translate(" tiles away (")}{ranged ? translate("range {0}", String(reach)) : translate("{0} moves", String(reach))}{translate("): move it closer to attack.")}</p>}
     {/* Byzantium's Buy a city, and any offer running on this city (core `buy_city`). */}
     <CityBuy view={view} city={city} />
     <div className="foreign-city-buttons">
       {canAttack && <button className="btn primary" onClick={attack}>{attackLabel}</button>}
       {canShoot && <button className="btn" onClick={shoot}>{shootLabel}</button>}
       {/* Pillar 9: the turn's own call to action stays the primary unless an attack is at hand. */}
-      <button className="btn" onClick={diplomacy}>Diplomacy with {name}</button>
-      {!atWar && !declared && 'action' in war && <button className="btn" onClick={() => promptWar(team, null, city.pos)}>Declare War…</button>}
+      <button className="btn" onClick={diplomacy}>{translate("Diplomacy with ")}{name}</button>
+      {!atWar && !declared && 'action' in war && <button className="btn" onClick={() => promptWar(team, null, city.pos)}>{translate("Declare War…")}</button>}
     </div>
-    {!atWar && !declared && !('action' in war) && !compact && <p className="muted">Not now: Declare War. {war.blocked}</p>}
+    {!atWar && !declared && !('action' in war) && !compact && <p className="muted">{translate("Not now: Declare War. ")}{war.blocked}</p>}
   </div>;
 }

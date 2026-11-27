@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { eraName, eraNumeral } from '../ui/eraResearch';
 import { BUILDING_STATS, FACTION_PIECES, GERMANY_FACTORY_NOTE, TECH_NAME, isGreatWork, itemDescription, itemIcon, itemKey, itemName, sameItem, uniquePieceGain } from '../data';
 import { addsText, pieceComparison, standardText } from '../pieceCompare';
@@ -135,7 +136,7 @@ export function unlockCardFor(view: PlayerView, tech: TechId): UnlockCard {
   const nextUnlocks = current ? techCardUnlocks(view.research, current, faction).map(techUnlockSummary) : [];
   return {
     tech, quote: TECH_QUOTE[tech], icon: 'yield-science',
-    kicker: `Technology discovered · Era ${eraNumeral(era)} · ${eraName(era)}`,
+    kicker: translate("Technology discovered · Era {0} · {1}", String(eraNumeral(era)), String(eraName(era))),
     tiles, keys: tiles.flatMap((t) => t.key ? [t.key] : []),
     show, primary: show ? 'show' : chooseNext ? 'research' : 'continue',
     chooseNext,

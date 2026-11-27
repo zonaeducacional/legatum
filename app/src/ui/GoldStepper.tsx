@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // One way to enter an amount of Gold in a panel (UI review of PR 184): − and + steppers around a
 // number box, then the Gold coin. The offer Gold field (`DealGold`) and Give Gold both use it.
 import { YIELD_COLORS } from '../theme';
@@ -16,10 +17,10 @@ export function GoldStepper({ value, onChange, min = 1, max, step = 10, label }:
   const at = Number.isFinite(n) && value.trim() !== '' ? Math.trunc(n) : min;
   const move = (by: number) => onChange(String(Math.max(min, Math.min(max, at + by))));
   return <span className="gold-stepper">
-    <button type="button" className="gold-step" aria-label={`${step} Gold less`} disabled={at <= min} onClick={() => move(-step)}>−</button>
+    <button type="button" className="gold-step" aria-label={translate("{0} Gold less", String(step))} disabled={at <= min} onClick={() => move(-step)}>−</button>
     <input type="number" inputMode="numeric" min={min} max={Math.max(min, max)} step={step} value={value} aria-label={label}
       onChange={(e) => onChange(e.target.value)} />
-    <button type="button" className="gold-step" aria-label={`${step} Gold more`} disabled={at >= max} onClick={() => move(step)}>+</button>
+    <button type="button" className="gold-step" aria-label={translate("{0} Gold more", String(step))} disabled={at >= max} onClick={() => move(step)}>+</button>
     <Icon name="yield-gold" size={14} color={YIELD_COLORS.gold} />
   </span>;
 }

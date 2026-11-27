@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The 3D map (opt-in until it is finished; the 2D map stays as an option). It reads the same store
 // and issues the same commands as the 2D map (commands.ts), so orders, the minimap, the advisor's
 // ring and jump-to work on either map.
@@ -448,7 +449,7 @@ export default function Map3DView() {
         tabIndex={0}
         data-game-map
         data-overlay-slot="map-viewport"
-        aria-label="3D world map. Press M for the 2D map."
+        aria-label={translate("3D world map. Press M for the 2D map.")}
         className="map-canvas map3d-canvas"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -459,7 +460,7 @@ export default function Map3DView() {
       <canvas ref={marksRef} className="map3d-marks" aria-hidden="true" />
       <CompassRose ref={compassRef} />
       {flatChip && <button type="button" className="map3d-flat-chip" style={{ left: flatChip.left, bottom: flatChip.bottom }}
-        aria-label="Show the 2D map (M)" title="Show the 2D map (M)" onClick={() => useMapView.getState().set('2d')}>2D map</button>}
+        aria-label={translate("Show the 2D map (M)")} title={translate("Show the 2D map (M)")} onClick={() => useMapView.getState().set('2d')}>{translate("2D map")}</button>}
       <LensSwitcher players={view?.players ?? []} me={view?.me}
         lens={lens}
         collapsed={!!selection} onChange={setLens} sites={sites} settlerId={settleUnit?.id ?? null}

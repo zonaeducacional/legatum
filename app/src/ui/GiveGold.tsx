@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // Co-op Gold gifts (core `Order::GiveGold`, rules 50): a "Give Gold" control on each living teammate's
 // row in the diplomacy panel, with the forecast of both treasuries (pillar 5). The core moves the Gold
 // after this turn's purchases, capped at what the giver has left then, so the teammate spends it next turn.
@@ -38,8 +39,8 @@ export function TeamGifts({ view }: { view: PlayerView }) {
   const orders = useGame((s) => s.orders[s.seat] ?? []);
   const mates = view.players.filter((p) => p.team === view.team && p.id !== view.me && p.alive);
   if (!mates.length || view.finished) return null;
-  return <section className="team-gifts" aria-label="Your team" data-testid="team-gifts">
-    <h4 className="diplomacy-section">Your team</h4>
+  return <section className="team-gifts" aria-label={translate("Your team")} data-testid="team-gifts">
+    <h4 className="diplomacy-section">{translate("Your team")}</h4>
     <ul className="empire-list">
       {mates.map((p) => <GiftRow key={p.id} view={view} to={p.id} orders={orders} />)}
     </ul>
@@ -77,14 +78,14 @@ export function GiftControl({ view, to, orders, defaultAmount = 50 }: { view: Pl
   const give = () => { if (valid) useGame.getState().editOrders((os) => [...os, { type: 'GiveGold', to, amount }]); };
   const cancel = () => useGame.getState().editOrders((os) => os.filter((o) => !(o.type === 'GiveGold' && o.to === to)));
   return queued.length > 0
-    ? <QueuedDiplomacyLine name="Gift" onCancel={cancel} testId="gift-queued" focus={justQueued}>you give <Amount n={queued.reduce((n, o) => n + o.amount, 0)} unit="Gold" /> to {inSentence} when you end the turn.</QueuedDiplomacyLine>
+    ? <QueuedDiplomacyLine name="Gift" onCancel={cancel} testId="gift-queued" focus={justQueued}>{translate("you give ")}<Amount n={queued.reduce((n, o) => n + o.amount, 0)} unit="Gold" />{translate(" to ")}{inSentence}{translate(" when you end the turn.")}</QueuedDiplomacyLine>
     : <div className="gift-control">
-        <GoldStepper value={text} onChange={setText} max={Math.max(1, free)} label={`Gold to give ${inSentence}`} />
-        <button className="btn" disabled={!valid} onClick={give} data-testid="give-gold">Give Gold</button>
+        <GoldStepper value={text} onChange={setText} max={Math.max(1, free)} label={translate("Gold to give {0}", String(inSentence))} />
+        <button className="btn" disabled={!valid} onClick={give} data-testid="give-gold">{translate("Give Gold")}</button>
         {valid
-          ? <p className="gift-forecast" data-testid="gift-forecast">You keep <Amount n={f.keep} unit="Gold" />.{f.theirs !== null && <> {Cap} will have <Amount n={f.theirs} unit="Gold" />.</>}</p>
+          ? <p className="gift-forecast" data-testid="gift-forecast">{translate("You keep ")}<Amount n={f.keep} unit="Gold" />.{f.theirs !== null && <> {Cap}{translate(" will have ")}<Amount n={f.theirs} unit="Gold" />.</>}</p>
           : <p className="order-error gift-forecast" role="alert" data-testid="gift-forecast">
-              {free < 1 ? 'You have no Gold to give.' : <>Give between 1 and <Amount n={free} unit="Gold" />.</>}
+              {free < 1 ? translate("You have no Gold to give.") : <>{translate("Give between 1 and ")}<Amount n={free} unit="Gold" />.</>}
             </p>}
       </div>;
 }

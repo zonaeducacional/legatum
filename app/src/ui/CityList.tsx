@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useGame } from '../store';
 import { empireOfPlayer } from '../empires';
 import type { PlayerView } from '../types';
@@ -19,8 +20,8 @@ export function CityList({ view }: { view: PlayerView }) {
   if (!cities.length) return null;
   return (
     <details className="city-list">
-      <summary>Cities seen <b>{mine}</b>{foreign > 0 && <span className="muted"> · {foreign} foreign</span>}</summary>
-      <div className="city-list-items" role="group" aria-label="Cities seen">
+      <summary>{translate("Cities seen ")}<b>{mine}</b>{foreign > 0 && <span className="muted"> · {foreign}{translate(" foreign")}</span>}</summary>
+      <div className="city-list-items" role="group" aria-label={translate("Cities seen")}>
         {cities.map((city) => {
           const owner = view.players.find((p) => p.id === city.owner);
           return (
@@ -32,7 +33,7 @@ export function CityList({ view }: { view: PlayerView }) {
                 // Pending choices count, and a blocked queue is waiting rather than empty.
                 const current = effectiveProduction(orders, city.id, city.detail.producing);
                 const waiting = city.detail.production_queue?.[0];
-                return <span className="muted city-list-production">{current ? itemName(current, owner?.faction) : waiting ? `Waiting: ${itemName(waiting, owner?.faction)}` : 'No production'}</span>;
+                return <span className="muted city-list-production">{current ? itemName(current, owner?.faction) : waiting ? translate("Waiting: {0}", String(itemName(waiting, owner?.faction))) : translate("No production")}</span>;
               })()}
             </button>
           );

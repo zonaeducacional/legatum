@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The Byzantium's Heir in the unit panel: whose goal he carries, who holds him, and what capturing
 // or disbanding him does to the points. All public facts: his `heir_of` and owner are in the view.
 import { isBarbarian, ownerName } from '../barbarians';
@@ -54,11 +55,11 @@ export function HeirDisbandConfirm({ unit, view }: { unit: UnitView; view: Playe
   useEffect(() => { if (ask === unit.id) first.current?.focus({ preventScroll: true }); }, [ask, unit.id]);
   if (ask !== unit.id) return null;
   const own = unit.heir_of === view.me;
-  return <div className="up-heir-confirm" role="alertdialog" aria-label="Disband the Heir?" data-testid="heir-disband-confirm">
-    <p><b>Disband the Heir?</b> <Amounts text={`You forfeit ${vp} VP until he is held again.`} />{own ? ' A new Heir can then be trained.' : ' Byzantium can then train a new one.'}</p>
+  return <div className="up-heir-confirm" role="alertdialog" aria-label={translate("Disband the Heir?")} data-testid="heir-disband-confirm">
+    <p><b>{translate("Disband the Heir?")}</b> <Amounts text={translate("You forfeit {0} VP until he is held again.", String(vp))} />{own ? translate(" A new Heir can then be trained.") : translate(" Byzantium can then train a new one.")}</p>
     <div className="up-heir-confirm-row">
-      <button className="btn danger" ref={first} onClick={confirmDisbandHeir}>Disband him</button>
-      <button className="btn" onClick={() => set({ heirDisbandAsk: null })}>Keep him</button>
+      <button className="btn danger" ref={first} onClick={confirmDisbandHeir}>{translate("Disband him")}</button>
+      <button className="btn" onClick={() => set({ heirDisbandAsk: null })}>{translate("Keep him")}</button>
     </div>
   </div>;
 }

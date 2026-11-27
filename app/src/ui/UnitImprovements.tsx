@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import type { Breakdown, Faction, PlayerView, Resource, UnitKind, UnitView } from '../types';
@@ -71,40 +72,40 @@ export function UnitImprovements({ unit, view, check, primary, pending, gold, si
   const upgradeReasonId = upgradeChecklist ? `${id}-upgrade-needs` : upgradeWhy ? `${id}-${reasons.indexOf(upgradeWhy)}` : undefined;
   const siegeReasonId = siegeWhy ? `${id}-${reasons.indexOf(siegeWhy)}` : undefined;
   if (!check && !offer) return null;
-  return <section className="unit-improve" aria-label="Improve unit">
-    <h3><Star size={10} /> Improve <span /></h3>
-    {check && <ImproveRow label={`Upgrade to ${itemName({ kind: 'Unit', unit: check.to }, faction)}`}
+  return <section className="unit-improve" aria-label={translate("Improve unit")}>
+    <h3><Star size={10} />{translate(" Improve ")}<span /></h3>
+    {check && <ImproveRow label={translate("Upgrade to {0}", String(itemName({ kind: 'Unit', unit: check.to }, faction)))}
       effect={`${upgradeGain(unit, faction, check.to)}${castrumHeal ? ` · +${castrumHeal} health from Castrum` : ''}`} icon="ui-trend-up" hotkey="U" cost={check.cost} resource={check.need}
       primary={primary === 'upgrade'} active={pending === 'UpgradeUnit'} blocked={!!check.blocker} reasonId={upgradeReasonId} onClick={upgradeSelected}
       tip={<>
-        <p>{unitStatsFor(faction, check.to).moves} moves · {unitStatsFor(faction, check.to).strength} strength before promotions{unitStatsFor(faction, check.to).ranged > 0 && ` · ${unitStatsFor(faction, check.to).ranged} ranged · range ${unitStatsFor(faction, check.to).range}`}.</p>
-        <p>{castrumHeal ? `Castrum restores ${castrumHeal} health, to ${unit.hp + castrumHeal}/100, once for this upgrade order.` : 'Keeps its health and promotions.'} Can act again next turn.</p>
-        {unit.siege && builtInSiege(check.to) && <p>Its Siege is built in from then on, so the Iron the bought Siege used is freed.</p>}
-        <p>Treasury: <Amounts text={`${gold} Gold → ${gold - (check.cost ?? 0)} Gold`} />.</p>
-        {unit.upgrade_breakdown && <BreakdownTable b={upgradeStepBreakdown(unit.upgrade_breakdown, unit.kind as UnitKind, unit.upgrade_steps?.length ? unit.upgrade_steps : [check.to], faction)} title="Upgrade cost" unit="Gold" plain />}
+        <p>{unitStatsFor(faction, check.to).moves}{translate(" moves · ")}{unitStatsFor(faction, check.to).strength}{translate(" strength before promotions")}{unitStatsFor(faction, check.to).ranged > 0 && ` · ${unitStatsFor(faction, check.to).ranged} ranged · range ${unitStatsFor(faction, check.to).range}`}.</p>
+        <p>{castrumHeal ? `Castrum restores ${castrumHeal} health, to ${unit.hp + castrumHeal}/100, once for this upgrade order.` : 'Keeps its health and promotions.'}{translate(" Can act again next turn.")}</p>
+        {unit.siege && builtInSiege(check.to) && <p>{translate("Its Siege is built in from then on, so the Iron the bought Siege used is freed.")}</p>}
+        <p>{translate("Treasury: ")}<Amounts text={translate("{0} Gold → {1} Gold", String(gold), String(gold - (check.cost ?? 0)))} />.</p>
+        {unit.upgrade_breakdown && <BreakdownTable b={upgradeStepBreakdown(unit.upgrade_breakdown, unit.kind as UnitKind, unit.upgrade_steps?.length ? unit.upgrade_steps : [check.to], faction)} title={translate("Upgrade cost")} unit="Gold" plain />}
       </>} />}
     {check && held && <div className="upgrade-line unit-better upgrade-held-back" data-better={held.to}>
       <Tip as="span" className="upgrade-detail" placement="right" summary={held.reason} content={<p><Amounts text={held.reason} /></p>}>
-        <ResourceReason text={`${itemName({ kind: 'Unit', unit: held.to }, faction)} needs ${held.need}`} resource={held.need} />
+        <ResourceReason text={translate("{0} needs {1}", String(itemName({ kind: 'Unit', unit: held.to }, faction)), String(held.need))} resource={held.need} />
       </Tip>
     </div>}
-    {offer && <ImproveRow label="Siege" effect={`Covers Walls up to level ${['', 'I', 'II', 'III'][siegeTier(view.research.known)]}`}
+    {offer && <ImproveRow label={translate("Siege")} effect={`Covers Walls up to level ${['', 'I', 'II', 'III'][siegeTier(view.research.known)]}`}
       icon="ui-siege" cost={offer.price.total} resource={SIEGE_USES_IRON ? 'Iron' : null}
       closed={siegeClosed} primary={primary === 'siege'} active={pending === 'UpgradeSiege'} blocked={!!siegeBlocker} reasonId={siegeClosed ? `${id}-siege-closed` : siegeReasonId} onClick={siegeSelected}
-      tip={<><p>{SIEGE_HEADLINE} The unit rests this turn.</p><p>{SIEGE_USES_IRON && 'Uses 1 Iron supply while it exists.'}</p>
-        <p>Treasury: <Amounts text={`${siegeGold} Gold → ${siegeGold - offer.price.total} Gold`} />.</p>
-        <BreakdownTable b={offer.price} title="Siege cost" unit="Gold" /></>} />}
+      tip={<><p>{SIEGE_HEADLINE}{translate(" The unit rests this turn.")}</p><p>{SIEGE_USES_IRON && 'Uses 1 Iron supply while it exists.'}</p>
+        <p>{translate("Treasury: ")}<Amounts text={translate("{0} Gold → {1} Gold", String(siegeGold), String(siegeGold - offer.price.total))} />.</p>
+        <BreakdownTable b={offer.price} title={translate("Siege cost")} unit="Gold" /></>} />}
     {upgradeChecklist && check && <p className="act-reason improve-reason" id={upgradeReasonId}>
-      <span className="act-needs"><b>Needs</b>{check.needs.map((n) =>
+      <span className="act-needs"><b>{translate("Needs")}</b>{check.needs.map((n) =>
         <span key={n.label} className={n.met ? 'met' : 'unmet'}>
           {check.need && n.label.includes(check.need)
             ? <ResourceReason text={n.label} resource={check.need} />
             : <Amounts text={n.label} />}{' '}
-          {n.met ? <Icon name="ui-check" size={11} className="ui-mark" label="done" /> : <NotMetMark />}
+          {n.met ? <Icon name="ui-check" size={11} className="ui-mark" label={translate("done")} /> : <NotMetMark />}
         </span>)}</span>
     </p>}
     {reasons.map((reason, i) => <p className="act-reason improve-reason" id={`${id}-${i}`} key={reason}>
-      {reasons.length > 1 || (upgradeChecklist && reason === siegeWhy) || (!!upgradeWhy !== !!siegeWhy && !!check && !!offer) ? !/^(Siege|Upgrade)( and Siege)? needs? /.test(reason) && <b>{reason === upgradeWhy && !upgradeChecklist ? 'Upgrade' : 'Siege'}: </b> : null}
+      {reasons.length > 1 || (upgradeChecklist && reason === siegeWhy) || (!!upgradeWhy !== !!siegeWhy && !!check && !!offer) ? !/^(Siege|Upgrade)( and Siege)? needs? /.test(reason) && <b>{reason === upgradeWhy && !upgradeChecklist ? translate("Upgrade") : translate("Siege")}: </b> : null}
       {((reason === upgradeWhy && check?.need && reason.includes(check.need)) || (reason === siegeWhy && SIEGE_USES_IRON && reason.includes('Iron')))
         ? <ResourceReason text={reason} resource={reason === upgradeWhy && check?.need ? check.need : 'Iron'} />
         : <Amounts text={reason} />}
@@ -128,7 +129,7 @@ export function ImproveRow({ label, effect, icon, cost, resource, closed, primar
     {closed ? <div className="improve-cost improve-closed" id={reasonId}>{closed}</div>
       : <div className="improve-cost" aria-label={`${cost === null ? 'Price unavailable' : `Costs ${cost} Gold`}${resource ? `; uses 1 ${resource}` : ''}`}>
         {cost !== null && <span><Amounts text={`−${cost} Gold`} /></span>}
-        {resource && <span className="improve-supply"><Amounts text={`Uses 1 ${resource}`} /></span>}
+        {resource && <span className="improve-supply"><Amounts text={translate("Uses 1 {0}", String(resource))} /></span>}
       </div>}
   </div>;
 }
@@ -166,9 +167,9 @@ export function upgradeCheck(unit: UnitView, view: PlayerView, gold: number, res
   const spare = need ? (view.supply?.find((s) => s.resource === need)?.spare ?? 0) - reservedNeed : 0;
   const needs = [
     ...(tech ? [{ label: TECH_NAME[tech], met: hasTech }] : []),
-    { label: 'in your territory', met: inTerritory },
-    ...(cost !== null ? [{ label: `${cost} Gold`, met: affordable }] : []),
-    ...(need ? [{ label: `${need} supply: needs 1 spare, you have ${spare > 0 ? spare : 'none'}`, met: hasSupply }] : []),
+    { label: translate("in your territory"), met: inTerritory },
+    ...(cost !== null ? [{ label: translate("{0} Gold", String(cost)), met: affordable }] : []),
+    ...(need ? [{ label: translate("{0} supply: needs 1 spare, you have {1}", String(need), String(spare > 0 ? spare : 'none')), met: hasSupply }] : []),
   ];
   const blocker = !hasTech ? `Needs ${TECH_NAME[tech!]}`
     : !inTerritory ? 'Move into your territory'

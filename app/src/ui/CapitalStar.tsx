@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { capitalLine, type CapitalMark } from '../capitalMark';
 import { Amounts } from './Amounts';
 import type { PlayerView } from '../types';
@@ -15,7 +16,7 @@ const starPath = (r: number, waist: number) => {
 export function CapitalStarGlyph({ mark, size = 12 }: { mark: CapitalMark; size?: number }) {
   const scored = mark.scored === 'you';
   return (
-    <svg className="capital-star" width={size} height={size} viewBox="-6 -6 12 12" role="img" aria-label={scored ? 'Original capital, its VP held by you' : 'Original capital'}>
+    <svg className="capital-star" width={size} height={size} viewBox="-6 -6 12 12" role="img" aria-label={scored ? translate("Original capital, its VP held by you") : translate("Original capital")}>
       <path d={starPath(5.4, scored ? 0.45 : 0.3)} fill={scored ? 'none' : mark.ink} stroke={mark.ink} strokeWidth={scored ? 1.1 : 0.6} strokeLinejoin="round" />
     </svg>
   );

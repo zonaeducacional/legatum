@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { currentCampaign, hostedSaveText, saveFile, useGame, type SaveFile } from '../store';
 import { EarlierTurnDialog } from './EarlierTurnDialog';
@@ -104,7 +105,7 @@ export function GameMenu() {
         if (to instanceof Node && !e.currentTarget.contains(to)) setOpen(false);
       }}
     >
-      <button ref={trigger} className="icon-btn" onClick={() => setOpen(!open)} aria-label="Menu" title="Menu" aria-expanded={open} aria-controls={open ? 'game-menu' : undefined}>
+      <button ref={trigger} className="icon-btn" onClick={() => setOpen(!open)} aria-label={translate("Menu")} title={translate("Menu")} aria-expanded={open} aria-controls={open ? 'game-menu' : undefined}>
         <svg width="18" height="18" viewBox="0 0 18 18">
           <path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
@@ -112,65 +113,63 @@ export function GameMenu() {
       {earlier && turn !== undefined && <EarlierTurnDialog campaign={currentCampaign()} current={turn} onClose={() => { setEarlier(false); trigger.current?.focus(); }} />}
       {open && (
         <div className="menu-pop" id="game-menu">
-          {kind !== 'remote' && <p className="menu-foot" aria-label="Active play time">Active play: {formatPlayDuration(archivedSeconds + activeSeconds)}</p>}
+          {kind !== 'remote' && <p className="menu-foot" aria-label={translate("Active play time")}>{translate("Active play: ")}{formatPlayDuration(archivedSeconds + activeSeconds)}</p>}
           {kind !== 'remote' && (
             <>
-              <button onClick={() => (saveGameToFile(), setOpen(false))}>Save to file…</button>
+              <button onClick={() => (saveGameToFile(), setOpen(false))}>{translate("Save to file…")}</button>
               <button
                 onClick={() => {
                   setOpen(false);
                   pickSaveFile((save) => loadSave(save, true), (m) => set({ error: `${m} Your current game is unchanged.` }));
                 }}
-              >
-                Load from file…
-              </button>
+              >{translate("Load from file…")}</button>
               {/* Going back is for games on this screen only: an online game's host would rewind everyone. */}
               {kind === 'wasm' && turn !== undefined && turn > 1 &&
-                <button onClick={() => (setOpen(false), setEarlier(true))}>Load an earlier turn…</button>}
+                <button onClick={() => (setOpen(false), setEarlier(true))}>{translate("Load an earlier turn…")}</button>}
               <hr />
             </>
           )}
           {kind === 'remote' && hostHere && (
             <>
-              <button onClick={() => (saveHostedGameToFile(), setOpen(false))}>Save to file…</button>
+              <button onClick={() => (saveHostedGameToFile(), setOpen(false))}>{translate("Save to file…")}</button>
               <hr />
             </>
           )}
-          <button onClick={() => (setOpen(false), setSettingsOpen(true))}>Settings</button>
+          <button onClick={() => (setOpen(false), setSettingsOpen(true))}>{translate("Settings")}</button>
           <hr />
-          <button onClick={() => (trigger.current?.focus(), setOpen(false), openGuide())}>How to Play (?)</button>
-          <button onClick={() => (trigger.current?.focus(), set({ techOpen: true }), setOpen(false))}>Research (T)</button>
+          <button onClick={() => (trigger.current?.focus(), setOpen(false), openGuide())}>{translate("How to Play (?)")}</button>
+          <button onClick={() => (trigger.current?.focus(), set({ techOpen: true }), setOpen(false))}>{translate("Research (T)")}</button>
           <hr />
           {kind === 'remote' ? (
             hostHere ? (
               <button onClick={() => {
                 setOpen(false);
                 if (window.confirm('End this game for everyone? Other players go back to the title, and the game cannot be resumed.')) leaveOnline();
-              }}>End the game for everyone</button>
+              }}>{translate("End the game for everyone")}</button>
             ) : (
-              <button onClick={() => (leaveOnline(), setOpen(false))}>Leave the game (free this seat)</button>
+              <button onClick={() => (leaveOnline(), setOpen(false))}>{translate("Leave the game (free this seat)")}</button>
             )
           ) : (
-            <button onClick={() => (goto('title'), setOpen(false))}>Exit to title</button>
+            <button onClick={() => (goto('title'), setOpen(false))}>{translate("Exit to title")}</button>
           )}
           <div className="menu-foot">
-            {kind !== 'remote' ? 'Autosaved each turn' : hostHere ? 'Online game · you host it: keep this tab open, or save to a file' : 'Online game · the host keeps the game'}
+            {kind !== 'remote' ? translate("Autosaved each turn") : hostHere ? translate("Online game · you host it: keep this tab open, or save to a file") : translate("Online game · the host keeps the game")}
           </div>
           {kind === 'remote' && hostHere && hostedRoomId() && (
-            <div className="menu-foot menu-listed">In the game list, this game is “{listedRoomName(hostedRoomId()!)}”.</div>
+            <div className="menu-foot menu-listed">{translate("In the game list, this game is “")}{listedRoomName(hostedRoomId()!)}”.</div>
           )}
           {/* Troubleshooting only: reachable, but out of the player's way. */}
           <details className="menu-advanced">
-            <summary>Advanced</summary>
+            <summary>{translate("Advanced")}</summary>
             {kind === 'wasm' && <>
               <button onClick={() => {
                 setOpen(false);
                 void exportRetainedHistories(useGame.getState().client?.archive?.()).catch((e) => set({ error: String(e) }));
-              }}>Export game history</button>
+              }}>{translate("Export game history")}</button>
             </>}
             <div className="menu-foot">
-              {kind === 'remote' && 'Online player'}
-              {hash && <div className="mono">state {hash.slice(0, 10)}…</div>}
+              {kind === 'remote' && translate("Online player")}
+              {hash && <div className="mono">{translate("state ")}{hash.slice(0, 10)}…</div>}
             </div>
           </details>
         </div>

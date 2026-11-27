@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { BUILDING_NAME, UNIT_NAME, isGreatWork, itemKey, itemName, pluralUnit, buildingIconName, techCardEffectsFor, unitIconName } from '../data';
 import type { BuildingKind, Faction, ResearchView, TechId, TechUnlock, UnitKind } from '../types';
 import { YIELD_KEYS, YIELD_LABEL, type YieldKey } from './yieldKeys';
@@ -118,7 +119,7 @@ export function techCardUnlocks(research: ResearchView, tech: TechId, faction: F
     effects.push(effect(label));
   }
   const reveals = revealedByTech(tech).map((resource): TechCardUnlock => ({
-    label: `Reveals ${resource} on the map${faction === 'Germany' && resource === 'Iron' ? ' · your deposits supply twice as much' : ''}`, key: null, icon: `resource-${resource.toLowerCase()}`, kind: 'Effect',
+    label: translate("Reveals {0} on the map{1}", String(resource), String(faction === 'Germany' && resource === 'Iron' ? ' · your deposits supply twice as much' : '')), key: null, icon: `resource-${resource.toLowerCase()}`, kind: 'Effect',
     yields: [], strength: null, upgradeFrom: null, notes: [], upgrades: [], unlock: null, locked: null, wonder: false, tech,
   }));
   return [...items, ...effects, ...reveals].map((entry, index) => ({ entry, index }))

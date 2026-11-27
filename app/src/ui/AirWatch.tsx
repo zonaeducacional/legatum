@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useGame } from '../store';
 import { feel } from '../feel';
 import { fightersOnGuard, guardRange } from '../airWing';
@@ -21,16 +22,16 @@ export function AirWatch({ view }: { view: PlayerView }) {
   const guards = fightersOnGuard(view, orders, held);
   if (!guards.length) return null;
   const faction = view.players.find((p) => p.id === view.me)?.faction;
-  return <section className="air-watch" aria-label="Aircraft on guard" data-testid="air-watch">
+  return <section className="air-watch" aria-label={translate("Aircraft on guard")} data-testid="air-watch">
     <ul>
       {guards.slice(0, SHOWN).map(({ plane, city }) => <li key={plane.id}>
         <button onClick={() => { select({ kind: 'city', id: city.id }, true); feel.select(); }}>
           <Icon name={unitIconName(plane.kind, faction)} size={16} />
-          <span><b>{itemName({ kind: 'Unit', unit: plane.kind }, faction)} on guard</b> · {city.name} · covers {guardRange()} tiles</span>
+          <span><b>{itemName({ kind: 'Unit', unit: plane.kind }, faction)}{translate(" on guard")}</b> · {city.name}{translate(" · covers ")}{guardRange()}{translate(" tiles")}</span>
           <span className="air-watch-go" aria-hidden="true">›</span>
         </button>
       </li>)}
-      {guards.length > SHOWN && <li className="muted air-watch-more">+{guards.length - SHOWN} more on guard</li>}
+      {guards.length > SHOWN && <li className="muted air-watch-more">+{guards.length - SHOWN}{translate(" more on guard")}</li>}
     </ul>
   </section>;
 }

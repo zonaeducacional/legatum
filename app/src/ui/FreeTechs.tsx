@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // A rival's Share the Learning left this empire free technologies to choose. Two pieces: the prompt,
 // Civ 6's leader screen with the broadcasting leader's portrait (the alarm pattern of a war
 // declaration, as it is good news), which comes back every turn until the choice is made; and the
@@ -89,22 +90,21 @@ export function FreeTechsPrompt() {
         </span>}
       </div>
       <div className="alarm-title">
-        <h1 id={title}>Choose {n} {n === 1 ? 'technology' : 'technologies'}</h1>
-        {captured && <p className="alarm-empire">You captured {captured} from Athens: choose one free technology.</p>}
-        {from && !captured && <p className="alarm-empire">{hidden ? 'An unknown empire' : empireTitle(view, from.team)} shared its learning: every rival gains {free.pending} free {free.pending === 1 ? 'technology' : 'technologies'} of its own choice.</p>}
+        <h1 id={title}>{translate("Choose ")}{n} {n === 1 ? translate("technology") : translate("technologies")}</h1>
+        {captured && <p className="alarm-empire">{translate("You captured ")}{captured}{translate(" from Athens: choose one free technology.")}</p>}
+        {from && !captured && <p className="alarm-empire">{hidden ? translate("An unknown empire") : empireTitle(view, from.team)}{translate(" shared its learning: every rival gains ")}{free.pending}{translate(" free ")}{free.pending === 1 ? translate("technology") : translate("technologies")}{translate(" of its own choice.")}</p>}
         {from && !hidden && <p className="alarm-motto">“{FACTION_INFO[from.faction].motto}”</p>}
       </div>
       <div className="alarm-actions">
-        <button ref={primary} className="btn primary alarm-primary" onClick={choose}>
-          Choose {n} {n === 1 ? 'technology' : 'technologies'}{!touch && <Kbd>Return</Kbd>}
+        <button ref={primary} className="btn primary alarm-primary" onClick={choose}>{translate("Choose ")}{n} {n === 1 ? translate("technology") : translate("technologies")}{!touch && <Kbd>{translate("Return")}</Kbd>}
         </button>
-        {!touch && <span className="alarm-esc"><Kbd>Esc</Kbd> later</span>}
+        {!touch && <span className="alarm-esc"><Kbd>Esc</Kbd>{translate(" later")}</span>}
       </div>
       <div className="alarm-body">
         <ul className="alarm-facts free-techs-facts">
-          <li className="alarm-fact good strong"><Icon name="ui-trend-up" size={12} className="ui-mark" /> They are free: no Science is spent, and they take effect when this turn ends.</li>
-          <li className="alarm-fact neutral">Pick from your current era's technologies. Nothing is chosen for you.</li>
-          <li className="alarm-fact neutral">The offer stays until you choose: it is listed under "Next" every turn.</li>
+          <li className="alarm-fact good strong"><Icon name="ui-trend-up" size={12} className="ui-mark" />{translate(" They are free: no Science is spent, and they take effect when this turn ends.")}</li>
+          <li className="alarm-fact neutral">{translate("Pick from your current era's technologies. Nothing is chosen for you.")}</li>
+          <li className="alarm-fact neutral">{translate("The offer stays until you choose: it is listed under \"Next\" every turn.")}</li>
         </ul>
       </div>
     </div>
@@ -154,17 +154,16 @@ export function FreeTechPicker() {
     <header className="ftp-head">
       {from && !hidden && <PortraitRoundel faction={from.faction} size={44} color={playerColor(from.id)} />}
       <div>
-        <h2 id={title}>Choose {target} free {target === 1 ? 'technology' : 'technologies'}</h2>
-        <p>{free.captured != null ? 'Spoils of a captured Athenian city. ' : from ? `From ${hidden ? 'an unknown empire’s' : possessive(empireOfPlayer(view, from.id))} broadcast. ` : ''}Free technologies come from your current era only; later eras open as you finish it.</p>
+        <h2 id={title}>{translate("Choose ")}{target}{translate(" free ")}{target === 1 ? translate("technology") : translate("technologies")}</h2>
+        <p>{free.captured != null ? translate("Spoils of a captured Athenian city. ") : from ? translate("From {0} broadcast. ", String(hidden ? 'an unknown empire’s' : possessive(empireOfPlayer(view, from.id)))) : ''}{translate("Free technologies come from your current era only; later eras open as you finish it.")}</p>
       </div>
       <div className="ftp-count" role="status" aria-live="polite">
         <span className="ftp-pips" aria-hidden="true">{Array.from({ length: target }, (_, i) => <i key={i} className={i < chosen.length ? 'on' : ''} />)}</span>
-        <b>{chosen.length} of {target}</b> chosen
-      </div>
+        <b>{chosen.length}{translate(" of ")}{target}</b>{translate(" chosen")}</div>
     </header>
     <div className="ftp-body">
-      <section className="ftp-era" aria-label={`${eraName(research.era)} era`}>
-        <h3>{eraName(research.era)} era <span className="muted">· {research.era_known} of {research.era_total} known</span></h3>
+      <section className="ftp-era" aria-label={translate("{0} era", String(eraName(research.era)))}>
+        <h3>{eraName(research.era)} era <span className="muted">· {research.era_known}{translate(" of ")}{research.era_total}{translate(" known")}</span></h3>
         <div className="ftp-list">
           {currentEraTechs(research).map(({ tech: t }) => {
             const state = pickState(research, chosen, t);
@@ -172,15 +171,15 @@ export function FreeTechPicker() {
             const price = cost(t);
             return <button key={t} className={`ftp-tech ${state}${full ? ' full' : ''}`} aria-pressed={state === 'chosen'} aria-disabled={state === 'known' || state === 'blocked' || full}
               data-tech={t} data-state={state}
-              title={state === 'known' ? 'Already known' : full ? `You have chosen ${target}: unchoose one first` : undefined}
+              title={state === 'known' ? translate("Already known") : full ? translate("You have chosen {0}: unchoose one first", String(target)) : undefined}
               onClick={() => { if (state !== 'known' && state !== 'blocked') setChosen((c) => togglePick(research, c, t, target)); }}>
               <span className="ftp-mark" aria-hidden="true">
                 {state === 'chosen' ? <b>{chosen.indexOf(t) + 1}</b> : state === 'known' ? <Icon name="ui-check" size={12} /> : <b>{eraNumeral(research.era)}</b>}
               </span>
               <span className="ftp-name">{TECH_NAME[t]}</span>
               <span className="ftp-note">
-                {state === 'known' ? 'Known'
-                  : <>{price !== null && <s><Amount n={price} unit="Science" /></s>} free</>}
+                {state === 'known' ? translate("Known")
+                  : <>{price !== null && <s><Amount n={price} unit="Science" /></s>}{translate(" free")}</>}
               </span>
             </button>;
           })}
@@ -188,11 +187,10 @@ export function FreeTechPicker() {
       </section>
     </div>
     <footer className="ftp-foot">
-      <button ref={confirm} className="btn primary" disabled={left !== 0} onClick={take}>
-        Take {target} {target === 1 ? 'technology' : 'technologies'}{!touch && left === 0 && <> <Kbd>Return</Kbd></>}
+      <button ref={confirm} className="btn primary" disabled={left !== 0} onClick={take}>{translate("Take ")}{target} {target === 1 ? translate("technology") : translate("technologies")}{!touch && left === 0 && <> <Kbd>{translate("Return")}</Kbd></>}
       </button>
-      <span className="ftp-why" role="status">{left > 0 ? `Choose ${left} more` : 'They arrive when the turn ends.'}</span>
-      <button className="btn" onClick={close}>Later{!touch && <> <Kbd>Esc</Kbd></>}</button>
+      <span className="ftp-why" role="status">{left > 0 ? translate("Choose {0} more", String(left)) : translate("They arrive when the turn ends.")}</span>
+      <button className="btn" onClick={close}>{translate("Later")}{!touch && <> <Kbd>Esc</Kbd></>}</button>
     </footer>
   </dialog>;
 }

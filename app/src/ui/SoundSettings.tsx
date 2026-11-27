@@ -1,11 +1,12 @@
+import { translate } from "../locale";
 import { playSound, useSound, type SoundPrefs } from '../feel';
 import './SoundSettings.css';
 
 type Row = { label: string; on: 'muted' | 'sfxOn' | 'musicOn'; volume: 'master' | 'sfx' | 'music' };
 const ROWS: Row[] = [
-  { label: 'Sound', on: 'muted', volume: 'master' },
-  { label: 'Effects', on: 'sfxOn', volume: 'sfx' },
-  { label: 'Music', on: 'musicOn', volume: 'music' },
+  { label: translate("Sound"), on: 'muted', volume: 'master' },
+  { label: translate("Effects"), on: 'sfxOn', volume: 'sfx' },
+  { label: translate("Music"), on: 'musicOn', volume: 'music' },
 ];
 
 /** Master, effects and music: a toggle and a volume slider each. Sits next to the Haptics toggle. */
@@ -16,7 +17,7 @@ export function SoundSettings() {
   return <div className="hint-settings sound-settings" onKeyDown={(e) => e.stopPropagation()}>
     {ROWS.map((row) => <div className="sound-row" key={row.volume}>
       <label><input type="checkbox" checked={enabled(row)} onChange={(e) => toggle(row, e.target.checked)} />{row.label}</label>
-      <input type="range" min={0} max={100} step={5} aria-label={`${row.label} volume`}
+      <input type="range" min={0} max={100} step={5} aria-label={translate("{0} volume", String(row.label))}
         value={Math.round(prefs[row.volume] * 100)} disabled={!enabled(row) || (row.volume !== 'master' && prefs.muted)}
         onChange={(e) => prefs.update({ [row.volume]: Number(e.target.value) / 100 } as Partial<SoundPrefs>)}
         // Let the player hear the new effects level once they let go.

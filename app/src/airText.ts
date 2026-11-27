@@ -1,3 +1,4 @@
+import { translate } from "./locale";
 // The words and ranges of the air layer that need no game state (shared by the moment cards, the turn report
 // and the Air wing, so a rule is worded once).
 import { RULES, UNIT_NAME, interceptRule, siegeBonusOf, unitClass } from './data';
@@ -15,8 +16,8 @@ export const guardRange = (kind: UnitKind = 'Fighter'): number => kind === 'Stea
 /** The moment an aircraft is ready: its job in plain sentences (user, 2026-10-17: it must be stated when it is built). */
 export function readyNotice(kind: UnitKind, city: string): { kicker: string; title: string; effect: string; lore: string } {
   const kicker = `Aircraft ready · ${city}`;
-  if (kind === 'Biplane') return { kicker, title: 'Biplane ready', effect: `Order it to strike enemies within ${strikeRange(kind)} tiles of ${city}, with no retaliation. Otherwise it stays on guard and intercepts enemy air strikes within ${guardRange(kind)} tiles of ${city}.`, lore: 'Wood, wire and canvas over the lines.' };
+  if (kind === 'Biplane') return { kicker, title: translate("Biplane ready"), effect: translate("Order it to strike enemies within {0} tiles of {1}, with no retaliation. Otherwise it stays on guard and intercepts enemy air strikes within {2} tiles of {3}.", String(strikeRange(kind)), String(city), String(guardRange(kind)), String(city)), lore: translate("Wood, wire and canvas over the lines.") };
   return isFighter(kind)
-    ? { kicker, title: `${UNIT_NAME[kind]} ready`, effect: `On guard it ${interceptRule(kind === 'StealthFighter' ? 'StealthFighter' : 'Fighter')}. Order it to strike enemies within ${strikeRange(kind)} tiles instead; that uses its turn.`, lore: 'The sky above the ramparts is no longer empty.' }
-    : { kicker, title: `${UNIT_NAME[kind]} ready`, effect: `Order it to strike enemies within ${strikeRange(kind)} tiles of ${city} each turn, with no retaliation and +${siegeBonusOf(kind)} against city health. ${kind === 'StealthBomber' ? 'Only a Stealth Fighter' : 'A Fighter on guard or an Air Defence'} can intercept the strike.`, lore: 'What the ramparts could not reach, wings now can.' };
+    ? { kicker, title: translate("{0} ready", String(UNIT_NAME[kind])), effect: translate("On guard it {0}. Order it to strike enemies within {1} tiles instead; that uses its turn.", String(interceptRule(kind === 'StealthFighter' ? 'StealthFighter' : 'Fighter')), String(strikeRange(kind))), lore: translate("The sky above the ramparts is no longer empty.") }
+    : { kicker, title: translate("{0} ready", String(UNIT_NAME[kind])), effect: `Order it to strike enemies within ${strikeRange(kind)} tiles of ${city} each turn, with no retaliation and +${siegeBonusOf(kind)} against city health. ${kind === 'StealthBomber' ? 'Only a Stealth Fighter' : 'A Fighter on guard or an Air Defence'} can intercept the strike.`, lore: translate("What the ramparts could not reach, wings now can.") };
 }

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { cancelCelebrationFeedback, feel, useCombatFx } from '../feel';
 import { contextFromViews, formatEvent } from '../format';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -49,10 +50,10 @@ export function momentPrimary(card: Moment): { label: string; act(): void } {
   const s = useGame.getState();
   if (card.choose !== undefined) {
     const city = card.choose;
-    return { label: 'Choose production', act: () => { s.set({ reportOpen: false }); s.select({ kind: 'city', id: city }, true); } };
+    return { label: translate("Choose production"), act: () => { s.set({ reportOpen: false }); s.select({ kind: 'city', id: city }, true); } };
   }
-  if (card.at) { const at = card.at; return { label: 'Show on map', act: () => s.jumpTo(at) }; }
-  return { label: 'Continue', act: () => {} };
+  if (card.at) { const at = card.at; return { label: translate("Show on map"), act: () => s.jumpTo(at) }; }
+  return { label: translate("Continue"), act: () => {} };
 }
 
 interface Playback { active: Moment | null; /** An unlock card waits behind an open dialog, then returns. */ deferred: boolean; started: number; reduced: boolean; collapsed: number; holding: boolean; dismiss(): void; interrupt(): void; more(): void }
@@ -236,8 +237,8 @@ export function MomentLane() {
       {card?.scoreCheck && !deferred && <ScoreCheck moment={card} dismiss={dismiss} />}
       {card?.meeting && !deferred && <MeetingTakeover moment={card} dismiss={dismiss} />}
       {card && !heldMoment(card) && <article key={card.id} className={`moment-card ${card.tier} ${card.partner ? 'partner' : ''} ${card.loss ? 'loss' : ''}`} data-tier={card.tier} aria-label={card.title} onClick={(e) => { if (!(e.target as Element).closest('button')) dismiss(); }}>
-        <button className="moment-dismiss" aria-label="Dismiss celebration" onClick={dismiss}><Icon name="ui-cross" size={14} /></button>
-        {(card.kicker ?? (card.partner ? 'From your ally' : null)) && <div className="moment-kicker">{card.kicker ?? 'From your ally'}</div>}
+        <button className="moment-dismiss" aria-label={translate("Dismiss celebration")} onClick={dismiss}><Icon name="ui-cross" size={14} /></button>
+        {(card.kicker ?? (card.partner ? 'From your ally' : null)) && <div className="moment-kicker">{card.kicker ?? translate("From your ally")}</div>}
         <div className="moment-body">
         <div className="moment-heading">
           {vignette && <img className="moment-vignette" src={vignette} alt="" />}
@@ -256,20 +257,20 @@ export function MomentLane() {
           <h2>{card.title}</h2>
           {card.place && <p className="moment-place">{card.place}</p>}
         </div>
-        {card.gains?.length ? <ul className="moment-effect moment-gains" aria-label="You gained">
+        {card.gains?.length ? <ul className="moment-effect moment-gains" aria-label={translate("You gained")}>
           {card.gains.map((g) => <li key={g.text}>{!g.icon.startsWith('yield-') && <Icon name={g.icon} size={24} />}<b><Amounts text={g.text} /></b></li>)}
         </ul> : <p className="moment-effect plain"><span><Amounts text={card.effect} /></span></p>}
         {card.treaty?.gold && <p className={`moment-treaty-gold ${card.treaty.gold.received ? 'gain' : 'cost'}`} data-testid="moment-treaty-gold"><b><Amounts text={card.treaty.gold.text} /></b></p>}
-        {card.treaty?.upkeep ? <p className="moment-treaty-gold cost" data-testid="moment-treaty-upkeep"><b><Amounts text={`Upkeep −${card.treaty.upkeep} Gold a turn`} /></b></p> : null}
+        {card.treaty?.upkeep ? <p className="moment-treaty-gold cost" data-testid="moment-treaty-upkeep"><b><Amounts text={translate("Upkeep −{0} Gold a turn", String(card.treaty.upkeep))} /></b></p> : null}
         {card.lore && <p className="moment-lore">“{card.lore}”</p>}
         {card.details.length > 0 && <div className="moment-details">{card.details.map((text) => <p key={text}><Amounts text={text} /></p>)}</div>}
         </div>
         <footer>
           <button className="btn primary moment-primary" data-primary-action onClick={() => { feel.select(); momentPrimary(card).act(); dismiss(); }}>
-            {momentPrimary(card).label} <span className="kbd">Return</span></button>
+            {momentPrimary(card).label} <span className="kbd">{translate("Return")}</span></button>
         </footer>
       </article>}
-      {collapsed > 0 && <button className="moment-more" onClick={more}>+{collapsed} more <span>in the turn report</span></button>}
+      {collapsed > 0 && <button className="moment-more" onClick={more}>+{collapsed}{translate(" more ")}<span>{translate("in the turn report")}</span></button>}
       <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{active ? `${active.title}. ${active.effect}` : ''}</span>
     </div>
   </>;

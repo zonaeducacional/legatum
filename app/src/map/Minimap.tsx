@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '../store';
 import type { PlayerView } from '../types';
@@ -143,12 +144,12 @@ function MinimapCanvas({ view, maxW, maxH, onPick, label }: CanvasProps) {
 
 function Legend() {
   return (
-    <ul className="minimap-legend" aria-label="Minimap legend">
-      <li><i className="mk city" aria-hidden="true" />City</li>
+    <ul className="minimap-legend" aria-label={translate("Minimap legend")}>
+      <li><i className="mk city" aria-hidden="true" />{translate("City")}</li>
       <li><i className="mk capital" aria-hidden="true" />Capital</li>
-      <li><i className="mk scout" aria-hidden="true" />Your scout</li>
-      <li><i className="mk unit" aria-hidden="true" />Unit</li>
-      <li><i className="mk view" aria-hidden="true" />Your view</li>
+      <li><i className="mk scout" aria-hidden="true" />{translate("Your scout")}</li>
+      <li><i className="mk unit" aria-hidden="true" />{translate("Unit")}</li>
+      <li><i className="mk view" aria-hidden="true" />{translate("Your view")}</li>
     </ul>
   );
 }
@@ -210,18 +211,18 @@ export function Minimap() {
   if (phone) {
     const close = () => { setOpen(false); opener.current?.focus({ preventScroll: true }); };
     return <>
-      <button ref={opener} type="button" className="minimap-button" data-overlay-slot="map-overview" aria-label="World map overview" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+      <button ref={opener} type="button" className="minimap-button" data-overlay-slot="map-overview" aria-label={translate("World map overview")} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
         {MAP_ICON}
-        <span>Map</span>
+        <span>{translate("Map")}</span>
       </button>
       {open && <div className="minimap-overview-scrim" data-game-overlay onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-        <div ref={overview} className="minimap-overview" role="dialog" aria-modal="true" aria-label="World map" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }}>
+        <div ref={overview} className="minimap-overview" role="dialog" aria-modal="true" aria-label={translate("World map")} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }}>
           <div className="minimap-overview-head">
-            <b>World map</b>
-            <button type="button" className="btn quiet minimap-close" onClick={close}>Close</button>
+            <b>{translate("World map")}</b>
+            <button type="button" className="btn quiet minimap-close" onClick={close}>{translate("Close")}</button>
           </div>
-          <p className="minimap-overview-note">Tap a spot to go there.</p>
-          <MinimapCanvas view={view} maxW={overviewBudget.w} maxH={overviewBudget.h} label="Map of the known world. Tap to move the map there." onPick={(x, y, done) => {
+          <p className="minimap-overview-note">{translate("Tap a spot to go there.")}</p>
+          <MinimapCanvas view={view} maxW={overviewBudget.w} maxH={overviewBudget.h} label={translate("Map of the known world. Tap to move the map there.")} onPick={(x, y, done) => {
             centerOnWorld(x, y);
             if (done) close();
           }} />
@@ -233,9 +234,9 @@ export function Minimap() {
 
   const toggle = () => { const next = !collapsed; setCollapsed(next); writeCollapsed(next); };
   return (
-    <section ref={panel} className="panel minimap" data-overlay-slot="minimap" data-collapsed={collapsed} aria-label="Minimap">
-      <button type="button" className="minimap-toggle" aria-expanded={!collapsed} aria-label={collapsed ? 'Show minimap' : 'Hide minimap'} onClick={toggle}>
-        {collapsed ? <>{MAP_ICON}<span>Show map</span></> : <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+    <section ref={panel} className="panel minimap" data-overlay-slot="minimap" data-collapsed={collapsed} aria-label={translate("Minimap")}>
+      <button type="button" className="minimap-toggle" aria-expanded={!collapsed} aria-label={collapsed ? translate("Show minimap") : translate("Hide minimap")} onClick={toggle}>
+        {collapsed ? <>{MAP_ICON}<span>{translate("Show map")}</span></> : <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}
       </button>
       <MapViewToggle />
       {!collapsed && <MinimapCanvas view={view} maxW={budget.w} maxH={budget.h} label={label} onPick={(x, y, done) => {

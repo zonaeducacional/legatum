@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { useMemo } from 'react';
 import { bearing } from '../empires';
 import { RESOURCE_INFO } from '../resources';
@@ -37,10 +38,10 @@ export function CityBorders({ city, view, onChoose, slot }: { city: CityView; vi
     const what = `${tile?.terrain ? TERRAIN_NAME[tile.terrain] : 'Tile'}${tile?.resource ? ` (${RESOURCE_INFO[tile.resource].name})` : ''}, ${n} tile${n === 1 ? '' : 's'} ${bearing(city.pos, buy.queued.tile)}`;
     return <div className="city-borders" data-testid="city-buy-tile">
       <div className="city-borders-buy">
-        <span className="city-borders-queued">Buying {what}</span>
+        <span className="city-borders-queued">{translate("Buying ")}{what}</span>
         <CostChip spends={[{ unit: 'Gold', amount: queuedTag.price, from: buy.goldBefore, to: buy.goldBefore - queuedTag.price }]} when="after Ready" />
-        <button className="btn" disabled={view.finished} aria-label={`Cancel buying the tile: ${what}`}
-          onClick={() => editOrders((o) => toggleBuyTile(o, city.id, buy.queued!.tile))}>Cancel</button>
+        <button className="btn" disabled={view.finished} aria-label={translate("Cancel buying the tile: {0}", String(what))}
+          onClick={() => editOrders((o) => toggleBuyTile(o, city.id, buy.queued!.tile))}>{translate("Cancel")}</button>
         {buy.error ? <span className="hint bad">{buy.error}</span> : null}
       </div>
     </div>;
@@ -56,7 +57,7 @@ export function CityBorders({ city, view, onChoose, slot }: { city: CityView; vi
   const wide = slot === 'territory';
   const button = <button className={`btn city-borders-button${wide ? ' wide' : ''}`} disabled={view.finished || !!reason} title={buy.blocker ?? undefined}
     data-testid="city-buy-tile" aria-describedby={reason ? `city-buy-tile-reason-${city.id}` : undefined} onClick={onChoose}>
-    {reason ? 'Buy a tile' : <>Buy a tile · from <Amounts text={`${buy.cheapest} Gold`} /></>}
+    {reason ? translate("Buy a tile") : <>{translate("Buy a tile · from ")}<Amounts text={translate("{0} Gold", String(buy.cheapest))} /></>}
   </button>;
   const control = <>{button}{reason ? <span className="city-borders-reason" id={`city-buy-tile-reason-${city.id}`}>{reason}</span> : null}</>;
   return slot === 'inline' ? control : <div className={`city-borders${wide ? ' wide' : ''}`}>{control}</div>;

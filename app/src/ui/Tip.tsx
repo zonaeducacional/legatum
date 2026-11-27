@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { Children, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useCoarsePointer } from './useCoarsePointer';
@@ -268,7 +269,7 @@ export function Tip({
   const hoverBody = isRich ? (
     <>
       {autoSummary && <div className="tip-summary">{withAmounts(autoSummary)}</div>}
-      {controlTip && <div className="tip-more">ⓘ for the full breakdown</div>}
+      {controlTip && <div className="tip-more">{translate("ⓘ for the full breakdown")}</div>}
     </>
   ) : withAmounts(content);
 
@@ -302,7 +303,7 @@ export function Tip({
       }}
     >
       {children}
-      {infoButton && <button type="button" className="tip-info" data-tip-info aria-label="Show explanation"
+      {infoButton && <button type="button" className="tip-info" data-tip-info aria-label={translate("Show explanation")}
         aria-controls={id} aria-expanded={mode === 'pinned'} onClick={(e) => { e.stopPropagation(); togglePin(); }}>ⓘ</button>}
       {host && hasContent && createPortal(
         <Bubble id={id} rect={rect} trigger={ref} placement={placement} mode={mode} onClose={close} near={hoverOnly}>
@@ -430,12 +431,12 @@ function Bubble({ id, rect, trigger, placement, children, mode, onClose, near }:
       ref={ref}
       id={id}
       role={pinned ? 'dialog' : 'tooltip'}
-      aria-label={pinned ? 'Breakdown' : undefined}
+      aria-label={pinned ? translate("Breakdown") : undefined}
       hidden={!rect || !mode}
       className={`tip-bubble ${pinned ? 'tip-pinned' : 'tip-hover'}`}
       style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, opacity: pos ? 1 : 0 }}
     >
-      {pinned && <button type="button" className="tip-close" aria-label="Close breakdown" onClick={(e) => { e.stopPropagation(); onClose(); }}><Icon name="ui-cross" size={11} /></button>}
+      {pinned && <button type="button" className="tip-close" aria-label={translate("Close breakdown")} onClick={(e) => { e.stopPropagation(); onClose(); }}><Icon name="ui-cross" size={11} /></button>}
       {children}
     </div>
   );

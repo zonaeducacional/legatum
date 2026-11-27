@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { GoalActionRow } from './GoalActions';
 import { useGame } from '../store';
 import { Amounts } from './Amounts';
@@ -41,8 +42,7 @@ export function HoardReadout({ view, gold }: { view: PlayerView; gold?: number }
   const p = view.faction_goal;
   const me = view.players.find((x) => x.id === view.me);
   if (!p || me?.faction !== 'Switzerland') return null;
-  return <small className="gold-hoard-readout" data-testid="gold-hoard-readout">
-    Reserve {number(gold ?? p.value)} / {number(p.target)}
+  return <small className="gold-hoard-readout" data-testid="gold-hoard-readout">{translate("Reserve ")}{number(gold ?? p.value)} / {number(p.target)}
   </small>;
 }
 
@@ -51,7 +51,7 @@ export function TombReadout({ view }: { view: PlayerView }) {
   const t = view.actions?.tomb;
   if (!t?.working) return null;
   const st = { working: true, turns: t.turns, target: t.target, left: Math.max(0, t.target - t.turns) };
-  return <Tip className="stat tomb-stat" content={<><p><b>{tombShort(st)}</b></p><p>None of your cities builds or grows while the work is on. Gold and Science still come in.</p><p className="muted">Pause it from the Victory race (G). The count is kept.</p></>}>
+  return <Tip className="stat tomb-stat" content={<><p><b>{tombShort(st)}</b></p><p>{translate("None of your cities builds or grows while the work is on. Gold and Science still come in.")}</p><p className="muted">{translate("Pause it from the Victory race (G). The count is kept.")}</p></>}>
     <span className="tomb-readout" data-testid="tomb-readout" style={{ ['--tomb-done' as string]: `${Math.round(100 * st.turns / Math.max(1, st.target))}%` }}><Icon name="goal-royal-tomb" size={16} /><span className="tomb-long">{tombShort(st)}</span><b className="tomb-short">{tombChip(st)}</b></span>
   </Tip>;
 }
@@ -67,9 +67,9 @@ export function SidebarFactionGoal({ view }: { view: PlayerView }) {
     <GoalActionRow />
   </section>;
   return <details className="sidebar-goal">
-    <summary><span>{goal.name}</span><span>{p.done ? (p.live ? 'Held' : 'Scored') : `${Math.min(p.value, p.target)}/${p.target}`} · <Amounts text={`+${factionGoalVp(me.faction)} VP`} /></span></summary>
+    <summary><span>{goal.name}</span><span>{p.done ? (p.live ? translate("Held") : translate("Scored")) : `${Math.min(p.value, p.target)}/${p.target}`} · <Amounts text={`+${factionGoalVp(me.faction)} VP`} /></span></summary>
     <p>{factionGoalRule(me.faction)}. {cappedGoalLabel(p.label)}</p>
-    <button className="link" onClick={() => useGame.getState().set({ vpExpanded: true })}>Score ledger</button>
+    <button className="link" onClick={() => useGame.getState().set({ vpExpanded: true })}>{translate("Score ledger")}</button>
   </details>;
 }
 
@@ -96,17 +96,17 @@ function ColoniaGoalRow({ view }: { view: PlayerView }) {
     : state === 'held' ? `you hold it in ${standing!.name}` : lost ? lost
     : state === 'ready' ? `a level ${level} melee veteran is ready`
     : c && c.best > 0 ? `best melee veteran is level ${c.best} of ${level}` : 'no melee veteran yet';
-  return <section className={`goal-action${state === 'held' ? ' ordered' : ''}`} aria-label={`${goal.name}: your faction goal`} data-goal-action="Colonia" data-colonia-state={state}>
+  return <section className={`goal-action${state === 'held' ? ' ordered' : ''}`} aria-label={translate("{0}: your faction goal", String(goal.name))} data-goal-action="Colonia" data-colonia-state={state}>
     <Tip as="div" className="goal-action-head" content={tip}>
       <RingMedallion icon={goal.icon} tone={state === 'held' ? 'gilt' : 'hollow'} size={28} />
       <h3>{goal.name}</h3>
       <VpSeal vp={factionGoalVp('Rome')} />
     </Tip>
-    <p className="goal-action-note goal-action-progress colonia-status" data-testid="colonia-progress">{ordered ? 'Ordered: your veteran founds it when the turn ends' : lost ?? label}</p>
+    <p className="goal-action-note goal-action-progress colonia-status" data-testid="colonia-progress">{ordered ? translate("Ordered: your veteran founds it when the turn ends") : lost ?? label}</p>
     <p className="goal-action-note colonia-compact" data-testid="colonia-compact">{goal.name} · +{factionGoalVp('Rome')} VP: {short}</p>
     {state === 'before' && <span className="faction-goal-meter" role="progressbar" aria-label={`${goal.name}: ${label}`} aria-valuemin={0} aria-valuemax={p.target} aria-valuenow={Math.min(p.value, p.target)}><i style={{ width: `${Math.min(100, 100 * p.value / Math.max(1, p.target))}%` }} /></span>}
-    {state === 'ready' && founder !== null && !founderSelected && <button className="btn goal-action-btn" onClick={() => useGame.getState().select({ kind: 'unit', id: founder }, true)}>Select the veteran</button>}
-    {(state === 'held' || state === 'lost') && standing && <button className="link" onClick={() => useGame.getState().jumpTo(standing.at)}>Show on map</button>}
-    {state === 'before' && <p className="goal-action-why colonia-why">Promote a melee unit to level {view.actions?.colonia?.level ?? 3}. {COLONIA_SITE_RULE}</p>}
+    {state === 'ready' && founder !== null && !founderSelected && <button className="btn goal-action-btn" onClick={() => useGame.getState().select({ kind: 'unit', id: founder }, true)}>{translate("Select the veteran")}</button>}
+    {(state === 'held' || state === 'lost') && standing && <button className="link" onClick={() => useGame.getState().jumpTo(standing.at)}>{translate("Show on map")}</button>}
+    {state === 'before' && <p className="goal-action-why colonia-why">{translate("Promote a melee unit to level ")}{view.actions?.colonia?.level ?? 3}. {COLONIA_SITE_RULE}</p>}
   </section>;
 }

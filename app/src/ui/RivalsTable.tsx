@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import type { PlayerView } from '../types';
 import type { VpModel, VpRow } from '../vpModel';
 import { empireOfPlayer, empireTitle } from '../empires';
@@ -39,11 +40,11 @@ export function teamStats(view: PlayerView, row: VpRow): RivalStats {
 
 /** What each column of the rivals table counts: the hover text on its icon (an icon alone never explains itself). */
 export const COLUMN_TIPS = {
-  vp: (target: number) => <><b>Victory points (VP)</b><div>The first team to hold {target} VP for {HOLD_TURNS} turns wins.</div></>,
-  gold: <><b>Gold</b><div>Gold in the treasury.</div></>,
-  army: <><b>Army points</b><div>The fighting strength of all its units. Red: {STRONG_ARMY_RATIO} times yours or more.</div></>,
-  cities: <><b>Cities</b><div>How many cities it owns.</div></>,
-  science: <><b>Science</b><div>Science per turn.</div></>,
+  vp: (target: number) => <><b>{translate("Victory points (VP)")}</b><div>{translate("The first team to hold ")}{target}{translate(" VP for ")}{HOLD_TURNS}{translate(" turns wins.")}</div></>,
+  gold: <><b>{translate("Gold")}</b><div>{translate("Gold in the treasury.")}</div></>,
+  army: <><b>{translate("Army points")}</b><div>{translate("The fighting strength of all its units. Red: ")}{STRONG_ARMY_RATIO}{translate(" times yours or more.")}</div></>,
+  cities: <><b>{translate("Cities")}</b><div>{translate("How many cities it owns.")}</div></>,
+  science: <><b>{translate("Science")}</b><div>{translate("Science per turn.")}</div></>,
 };
 
 /**
@@ -60,14 +61,14 @@ export function RivalsTable({ view, model, relationOf, onOpen }: {
   const myArmy = mine ? teamStats(view, mine).army : 0;
   const target = model.rows[0]?.target ?? 10;
   return (
-    <div className="rivals" role="table" aria-label="Rivals">
+    <div className="rivals" role="table" aria-label={translate("Rivals")}>
       <div className="rv-grid rv-head" role="row">
-        <span role="columnheader">Empire</span>
-        <span role="columnheader"><Tip hoverOnly placement="top" className="rv-head-tip" content={COLUMN_TIPS.vp(target)}>VP</Tip></span>
-        <span role="columnheader" aria-label="Gold" className="rv-x"><Tip hoverOnly placement="top" className="rv-head-tip" content={COLUMN_TIPS.gold}><Icon name="yield-gold" size={13} /></Tip></span>
-        <span role="columnheader" aria-label="Army points" className="rv-x"><Tip hoverOnly placement="top" className="rv-head-tip" content={COLUMN_TIPS.army}><Icon name="title-strongest-army" size={13} /></Tip></span>
-        <span role="columnheader" aria-label="Cities" className="rv-x"><Tip hoverOnly placement="top" className="rv-head-tip" content={COLUMN_TIPS.cities}><Icon name="city" size={13} /></Tip></span>
-        <span role="columnheader" aria-label="Science per turn" className="rv-x"><Tip hoverOnly placement="top" className="rv-head-tip" content={COLUMN_TIPS.science}><Icon name="yield-science" size={13} /></Tip></span>
+        <span role="columnheader">{translate("Empire")}</span>
+        <span role="columnheader"><Tip hoverOnly placement="top" className="rv-head-tip" content={COLUMN_TIPS.vp(target)}>{translate('VP')}</Tip></span>
+        <span role="columnheader" aria-label={translate("Gold")} className="rv-x"><Tip hoverOnly placement="top" className="rv-head-tip" content={COLUMN_TIPS.gold}><Icon name="yield-gold" size={13} /></Tip></span>
+        <span role="columnheader" aria-label={translate("Army points")} className="rv-x"><Tip hoverOnly placement="top" className="rv-head-tip" content={COLUMN_TIPS.army}><Icon name="title-strongest-army" size={13} /></Tip></span>
+        <span role="columnheader" aria-label={translate("Cities")} className="rv-x"><Tip hoverOnly placement="top" className="rv-head-tip" content={COLUMN_TIPS.cities}><Icon name="city" size={13} /></Tip></span>
+        <span role="columnheader" aria-label={translate("Science per turn")} className="rv-x"><Tip hoverOnly placement="top" className="rv-head-tip" content={COLUMN_TIPS.science}><Icon name="yield-science" size={13} /></Tip></span>
       </div>
       {model.rows.map((row) => {
         const s = teamStats(view, row);
@@ -75,15 +76,15 @@ export function RivalsTable({ view, model, relationOf, onOpen }: {
         // A War names the enemy even before contact (`unmetTeam`), and so does your own declaration queued this turn.
         const unmet = row.unmet && !rel?.declared;
         const strong = !row.isMine && !unmet && myArmy >= 0 && s.army > 0 && s.army >= myArmy * STRONG_ARMY_RATIO;
-        const label = row.isMine ? (row.members.length > 1 ? 'Your team' : 'You') : unmet ? 'Unknown' : row.unmet ? empireTitle(view, row.team) : row.label;
+        const label = row.isMine ? translate(row.members.length > 1 ? 'Your team' : 'You') : unmet ? translate('Unknown') : row.unmet ? empireTitle(view, row.team) : row.label;
         const vp = <span className="rv-num rv-vp" role="cell" data-celebration-counter={row.isMine ? 'vp' : undefined}><b>{row.vp}</b><small>/{row.target}</small>{row.isMine && <CounterDelta counter="vp" />}</span>;
         const cells = unmet
-          ? <span className="rv-hidden rv-x" role="cell">Not met yet</span>
+          ? <span className="rv-hidden rv-x" role="cell">{translate("Not met yet")}</span>
           : <>
-            <span className="rv-num rv-x" role="cell"><Tip hoverOnly content={`Gold in the treasury: ${exact(s.gold)}`}>{shortNumber(s.gold)}</Tip></span>
-            <span className={`rv-num rv-x${strong ? ' strong' : ''}`} role="cell"><Tip hoverOnly content={strong ? `Army points ${exact(s.army)}: ${STRONG_ARMY_RATIO} times yours or more` : `Army points: ${exact(s.army)}`}>{shortNumber(s.army)}</Tip></span>
-            <span className="rv-num rv-x" role="cell"><Tip hoverOnly content={`Cities: ${exact(s.cities)}`}>{shortNumber(s.cities)}</Tip></span>
-            <span className="rv-num rv-x" role="cell"><Tip hoverOnly content={`Science per turn: ${exact(s.science)}`}>{shortNumber(s.science)}</Tip></span>
+            <span className="rv-num rv-x" role="cell"><Tip hoverOnly content={translate("Gold in the treasury: {0}", String(exact(s.gold)))}>{shortNumber(s.gold)}</Tip></span>
+            <span className={`rv-num rv-x${strong ? ' strong' : ''}`} role="cell"><Tip hoverOnly content={strong ? translate("Army points {0}: {1} times yours or more", String(exact(s.army)), String(STRONG_ARMY_RATIO)) : translate("Army points: {0}", String(exact(s.army)))}>{shortNumber(s.army)}</Tip></span>
+            <span className="rv-num rv-x" role="cell"><Tip hoverOnly content={translate("Cities: {0}", String(exact(s.cities)))}>{shortNumber(s.cities)}</Tip></span>
+            <span className="rv-num rv-x" role="cell"><Tip hoverOnly content={translate("Science per turn: {0}", String(exact(s.science)))}>{shortNumber(s.science)}</Tip></span>
           </>;
         // A rival's name says its AI level and that the row opens Diplomacy.
         const nameTip = row.isMine || unmet ? null : `${row.members.filter((m) => m.aiLevel).map((m) => `${row.members.length > 1 ? `${empireOfPlayer(view, m.id)}: ` : ''}AI · ${m.aiLevel}. `).join('')}Click to open Diplomacy.`;
@@ -102,8 +103,8 @@ export function RivalsTable({ view, model, relationOf, onOpen }: {
         </span>;
         // Public chips get their own line across the row, so a long one never runs into the numbers.
         const chips = !unmet && <span className="rv-status">
-          {!row.isMine && bordersOpen(view, row.team) && <Tip hoverOnly content="Open Borders: your units may enter each other’s land."><span className="rv-borders" data-testid="rivals-open-borders"
-            ><TreatyEmblem kind="OpenBorders" size={12} />Open Borders</span></Tip>}
+          {!row.isMine && bordersOpen(view, row.team) && <Tip hoverOnly content={translate("Open Borders: your units may enter each other’s land.")}><span className="rv-borders" data-testid="rivals-open-borders"
+            ><TreatyEmblem kind="OpenBorders" size={12} />{translate("Open Borders")}</span></Tip>}
           <ClosedChip members={row.members} />
           <TombChip members={row.members} />
           <LeadChip members={row.members} rules={model.raceRules.rules} />
@@ -117,7 +118,7 @@ export function RivalsTable({ view, model, relationOf, onOpen }: {
         // A met rival's row opens Diplomacy with it; your own row and an unmet one are not buttons.
         return row.isMine || unmet
           ? <div key={row.team} className={cls} style={style} role="row" aria-label={aria}>{who}{vp}{cells}{chips}{bar}</div>
-          : <button key={row.team} type="button" className={cls} style={style} role="row" aria-label={`${aria}. Open Diplomacy`} onClick={() => onOpen(row.team)}>{who}{vp}{cells}{chips}{bar}</button>;
+          : <button key={row.team} type="button" className={cls} style={style} role="row" aria-label={translate("{0}. Open Diplomacy", String(aria))} onClick={() => onOpen(row.team)}>{who}{vp}{cells}{chips}{bar}</button>;
       })}
     </div>
   );

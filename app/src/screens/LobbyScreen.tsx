@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The game lobby: a staging room like any 4X's. A seats table (who plays, which
 // faction, which team, how hard each AI plays), game settings and the victory targets beside it.
 // Hosting a network game, the same screen is the room: every edit is
@@ -37,7 +38,7 @@ import { hostedJoinCode, hostedRoomId } from '../net/hosting';
 import { InviteCard } from '../ui/InviteCard';
 import '../lobby.css';
 
-const TITLES: Record<LobbyMode, string> = { solo: 'Single Player', host: 'Game room' };
+const TITLES: Record<LobbyMode, string> = { solo: translate("Single Player"), host: translate("Game room") };
 function forgetHostRoom(roomId: string | undefined) {
   const saved = rememberedSeat();
   if (roomId && saved?.seat === 0 && saved.roomId === roomId) rememberSeat(null);
@@ -120,9 +121,7 @@ export function LobbyScreen() {
     return (
       <LobbyFrame title={TITLES[mode]} onBack={back} backDisabled={!!busy} error={error}>
         <div className="waiting-host staging-wait">
-          <div className="spinner" />
-          Restoring the game room…
-        </div>
+          <div className="spinner" />{translate("Restoring the game room…")}</div>
       </LobbyFrame>
     );
   }
@@ -164,10 +163,9 @@ export function LobbyScreen() {
         ))}
       </div>
       <button className="btn big primary lobby-go" disabled={blockers.length > 0 || !!busy} onClick={start}>
-        {busy ? busy : mode === 'host' && !room ? 'Host the game' : 'Start game'}
+        {busy ? busy : mode === 'host' && !room ? translate("Host the game") : translate("Start game")}
         <span className="btn-sub">
-          {activeCount(lobby)} empires · {mapSizeLabel(lobby.mapSize).toLowerCase()} map
-        </span>
+          {activeCount(lobby)}{translate(" empires · ")}{mapSizeLabel(lobby.mapSize).toLowerCase()}{translate(" map")}</span>
       </button>
       {replacing && <ReplaceGameDialog saved={replacing} onCancel={() => setReplacing(null)}
         onStart={() => { setReplacing(null); startGame(buildSetup(lobby), { training: lobby.training === true }); }} />}
@@ -178,7 +176,7 @@ export function LobbyScreen() {
   return (
     <LobbyFrame
       title={TITLES[mode]}
-      subtitle={mode === 'host' ? 'You are the host. Players who join take the Online player seats and choose their own faction.' : undefined}
+      subtitle={mode === 'host' ? translate("You are the host. Players who join take the Online player seats and choose their own faction.") : undefined}
       onBack={back} backDisabled={!!busy} error={error} dock={dock}
     >
       {/* Once the host's room is open, the first thing under the title is how friends find it, at every window size. */}
@@ -242,9 +240,7 @@ export function LobbyFrame({ title, subtitle, onBack, backDisabled = false, erro
       <HexBackdrop />
       <div className="lobby-inner">
         <div className="setup-top">
-          <button className="btn quiet" onClick={onBack} disabled={backDisabled}>
-            ← Back
-          </button>
+          <button className="btn quiet" onClick={onBack} disabled={backDisabled}>{translate("← Back")}</button>
           <h2>{title}</h2>
           <div />
         </div>
@@ -252,7 +248,7 @@ export function LobbyFrame({ title, subtitle, onBack, backDisabled = false, erro
         {error === HOST_AWAY ? (
           <div className="toast bad inline host-away" role="status">
             <div>{error}</div>
-            <div className="host-away-wait"><span className="spinner" /> Waiting for the host to come back…</div>
+            <div className="host-away-wait"><span className="spinner" />{translate(" Waiting for the host to come back…")}</div>
           </div>
         ) : error && <div className="toast bad inline" role="alert">{error}</div>}
         {children}
@@ -273,23 +269,21 @@ export function Victory({ lobby }: { lobby: Lobby }) {
   return (
     <section className="lobby-card">
       <div className="lobby-card-head">
-        <h3>Victory</h3>
+        <h3>{translate("Victory")}</h3>
       </div>
-      <p className="lobby-victory-lede">
-        A team wins by reaching its VP target and holding it for {HOLD_TURNS} turns; otherwise the most VP at turn {RULES.defaultTurnLimit}. Teammates share vision and victory.
-      </p>
+      <p className="lobby-victory-lede">{translate("A team wins by reaching its VP target and holding it for ")}{HOLD_TURNS}{translate(" turns; otherwise the most VP at turn ")}{RULES.defaultTurnLimit}{translate(". Teammates share vision and victory.")}</p>
       <div className="team-targets">
         {ts.map((t) => (
           <div key={t.lobbyTeam} className="team-target">
-            <span className="team-name">Team {t.lobbyTeam + 1}</span>
+            <span className="team-name">{translate("Team ")}{t.lobbyTeam + 1}</span>
             <span className="team-members">
               {t.slots.map((s) => (
                 <span key={s} className="team-member" style={{ ['--pc' as string]: colored[s] ? factionColor(colored[s]!) : '#3a3f47' }}>
-                  {lobby.slots[s].name || `Seat ${s + 1}`}
+                  {lobby.slots[s].name || translate("Seat {0}", String(s + 1))}
                 </span>
               ))}
             </span>
-            <Tip content={`${t.slots.length === 1 ? 'A one-empire team needs 10 VP.' : `A team needs 10 VP per empire: ${t.slots.length} empires need ${t.target}.`} Hold it for ${turnsWord(HOLD_TURNS)} to win.`}>
+            <Tip content={translate("{0} Hold it for {1} to win.", String(t.slots.length === 1 ? 'A one-empire team needs 10 VP.' : `A team needs 10 VP per empire: ${t.slots.length} empires need ${t.target}.`), String(turnsWord(HOLD_TURNS)))}>
               <b className="team-vp"><Amount n={t.target} unit="VP" /></b>
             </Tip>
           </div>

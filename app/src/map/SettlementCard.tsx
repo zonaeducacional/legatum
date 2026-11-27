@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import type { SettlementSite } from '../types';
 import { WONDER_INFO, WONDER_PERCENT, wonderYieldWord } from '../wonders';
 import { useState } from 'react';
@@ -13,7 +14,7 @@ function NearbyWonders({ site }: { site: SettlementSite }) {
   const near = site.wonders;
   if (!near.length) return null;
   return <ul className="settlement-wonders" data-testid="settle-wonders">{near.map((n, i) => (
-    <li key={i}><b>{WONDER_INFO[n.wonder].name}</b> {n.distance === 0 ? 'on the site' : `${n.distance} ${n.distance === 1 ? 'tile' : 'tiles'} away`}: the city that owns it gets <b>+{WONDER_PERCENT}% {wonderYieldWord(n.wonder)}</b> <YieldIcon k={WONDER_INFO[n.wonder].yield} size={13} /></li>
+    <li key={i}><b>{WONDER_INFO[n.wonder].name}</b> {n.distance === 0 ? translate("on the site") : translate("{0} {1} away", String(n.distance), String(n.distance === 1 ? 'tile' : 'tiles'))}{translate(": the city that owns it gets ")}<b>+{WONDER_PERCENT}% {wonderYieldWord(n.wonder)}</b> <YieldIcon k={WONDER_INFO[n.wonder].yield} size={13} /></li>
   ))}</ul>;
 }
 
@@ -24,7 +25,7 @@ function SettlementSummary({ site, faction }: { site: SettlementSite; faction?: 
     {/* Rome's goal leads the card: a city founded here is the Colonia Victrix. */}
     {site.colonia && <p className="settlement-colonia" data-testid="settle-colonia"><Icon name="goal-colonia" size={16} /><span><Amounts text={COLONIA_SITE_LEAD} /></span></p>}
     <p className="settlement-summary" data-settle-band={site.band} title={bandTitle(site)}><i className={`settle-swatch band-${site.band.toLowerCase()}`} aria-hidden="true" /><span><b>{verdict.head}:</b> {verdict.rest}</span></p>
-    <ul className="settlement-reasons" aria-label="Key numbers for this spot">{qualityLines(site).map((line) => <li key={line.id} data-settle-line={line.id}><Amounts text={line.text} /></li>)}</ul>
+    <ul className="settlement-reasons" aria-label={translate("Key numbers for this spot")}>{qualityLines(site).map((line) => <li key={line.id} data-settle-line={line.id}><Amounts text={line.text} /></li>)}</ul>
     <NearbyWonders site={site} />
     <p className="settlement-route" data-settle-route>{settleSummary(site)}</p>
   </>;
@@ -36,28 +37,28 @@ export function SettlementDetails({ site, faction }: { site: SettlementSite; fac
   return <>
     <SettlementSummary site={site} faction={faction} />
     <details className="settlement-breakdown" open={expanded} onToggle={(e) => setExpanded(e.currentTarget.open)}>
-    <summary>Details</summary>
-    <div className="settlement-score"><b>Site quality: {site.quality} ({site.band}, {bandRange(site.band)})</b></div>
-    <p className="muted">Quality is a fixed scale, the same on every map and for every Settler of your people: {SETTLE_BANDS.map((b) => `${b} ${bandRange(b)}`).join(', ')}.</p>
-    <dl className="settlement-math" aria-label="Site quality calculation">{qualityParts(site, faction).map((part) => <div key={part.id + part.label}><dt>{part.label}</dt><dd>{signed(part.points)}</dd></div>)}</dl>
-    <p className="muted">For this Settler, travel and threats change the score to {site.score}; the band does not move.</p>
-    <dl className="settlement-math" aria-label="Suitability calculation">{site.breakdown.filter((part) => part.value !== 0 || part.label.startsWith('India local network') || part.label.startsWith('Corruption:')).map((part, i) => <div key={i}><dt>{part.label}</dt><dd>{signed(part.value)}</dd></div>)}</dl>
-    <p>Center terrain <YieldLine yields={site.center_yields} /></p>
-    <p>Founding border: {site.ring_one.length ? <>{site.ring_one.length} tiles worked from turn one <YieldLine yields={site.ring_one.reduce((sum, t) => ({ food: sum.food + t.yields.food, production: sum.production + t.yields.production, gold: sum.gold + t.yields.gold, science: sum.science + t.yields.science }), { food: 0, production: 0, gold: 0, science: 0 })} /></> : 'no known free tile in the initial border.'}</p>
-    <p className="muted">A city works every tile it owns within 3, and each population claims one more, nearest first. Terrain yields only; city income is added separately.</p>
-    <p>Land within 3 tiles (outer ring at half) <YieldLine yields={site.potential_yields} /></p>
-    {Object.values(site.terrain_bonus).some(Boolean) && <p>Faction terrain bonus <YieldLine yields={site.terrain_bonus} /></p>}
-    <p>{site.nearest_city === null ? 'Your first city' : `${site.nearest_city} hexes to your nearest city`} · {site.travel_turns === null ? 'No known route' : `${site.travel_turns} travel turns`}</p>
-    <p>Border overlap: {site.own_border_tiles} own · {site.foreign_tiles} foreign tiles. Foreign yields excluded; founding can reassign your initial ring.</p>
-    <p>{site.threats ? `${site.threats} known enemy units can attack here next turn.` : 'Outside known enemy attack reach.'}</p>
-    <p className="muted">{site.unknown_tiles} unknown tiles within 3. Known legal site; unseen cities or changed borders may block founding. Travel assumes no new blockers.</p>
+    <summary>{translate("Details")}</summary>
+    <div className="settlement-score"><b>{translate("Site quality: ")}{site.quality} ({site.band}, {bandRange(site.band)})</b></div>
+    <p className="muted">{translate("Quality is a fixed scale, the same on every map and for every Settler of your people: ")}{SETTLE_BANDS.map((b) => `${b} ${bandRange(b)}`).join(', ')}.</p>
+    <dl className="settlement-math" aria-label={translate("Site quality calculation")}>{qualityParts(site, faction).map((part) => <div key={part.id + part.label}><dt>{part.label}</dt><dd>{signed(part.points)}</dd></div>)}</dl>
+    <p className="muted">{translate("For this Settler, travel and threats change the score to ")}{site.score}{translate("; the band does not move.")}</p>
+    <dl className="settlement-math" aria-label={translate("Suitability calculation")}>{site.breakdown.filter((part) => part.value !== 0 || part.label.startsWith('India local network') || part.label.startsWith('Corruption:')).map((part, i) => <div key={i}><dt>{part.label}</dt><dd>{signed(part.value)}</dd></div>)}</dl>
+    <p>{translate("Center terrain ")}<YieldLine yields={site.center_yields} /></p>
+    <p>{translate("Founding border: ")}{site.ring_one.length ? <>{site.ring_one.length}{translate(" tiles worked from turn one ")}<YieldLine yields={site.ring_one.reduce((sum, t) => ({ food: sum.food + t.yields.food, production: sum.production + t.yields.production, gold: sum.gold + t.yields.gold, science: sum.science + t.yields.science }), { food: 0, production: 0, gold: 0, science: 0 })} /></> : translate("no known free tile in the initial border.")}</p>
+    <p className="muted">{translate("A city works every tile it owns within 3, and each population claims one more, nearest first. Terrain yields only; city income is added separately.")}</p>
+    <p>{translate("Land within 3 tiles (outer ring at half) ")}<YieldLine yields={site.potential_yields} /></p>
+    {Object.values(site.terrain_bonus).some(Boolean) && <p>{translate("Faction terrain bonus ")}<YieldLine yields={site.terrain_bonus} /></p>}
+    <p>{site.nearest_city === null ? translate("Your first city") : translate("{0} hexes to your nearest city", String(site.nearest_city))} · {site.travel_turns === null ? translate("No known route") : translate("{0} travel turns", String(site.travel_turns))}</p>
+    <p>{translate("Border overlap: ")}{site.own_border_tiles}{translate(" own · ")}{site.foreign_tiles}{translate(" foreign tiles. Foreign yields excluded; founding can reassign your initial ring.")}</p>
+    <p>{site.threats ? translate("{0} known enemy units can attack here next turn.", String(site.threats)) : translate("Outside known enemy attack reach.")}</p>
+    <p className="muted">{site.unknown_tiles}{translate(" unknown tiles within 3. Known legal site; unseen cities or changed borders may block founding. Travel assumes no new blockers.")}</p>
     </details>
   </>;
 }
 export function SettlementCard({ site, anchor, faction }: { site: SettlementSite; anchor: CardAnchor; faction?: string }) {
   const placed = usePlacedCard<HTMLDivElement>(anchor);
-  return <div className="tilecard settlement-card" ref={placed.ref} style={placed.style} aria-label="Settlement suitability">
+  return <div className="tilecard settlement-card" ref={placed.ref} style={placed.style} aria-label={translate("Settlement suitability")}>
     <SettlementSummary site={site} faction={faction} />
-    <p className="muted">Click the tile for details.</p>
+    <p className="muted">{translate("Click the tile for details.")}</p>
   </div>;
 }

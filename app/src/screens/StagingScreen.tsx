@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // A network player's view of the host's staging room: take an open seat, pick your name and
 // faction in that seat's own row, Ready up from the dock, and wait for the host to start.
 import { useEffect, useState } from 'react';
@@ -37,11 +38,9 @@ export function StagingScreen() {
 
   if (!staging) {
     return (
-      <LobbyFrame title="Game room" onBack={back} error={error}>
+      <LobbyFrame title={translate("Game room")} onBack={back} error={error}>
         <div className="waiting-host staging-wait">
-          <div className="spinner" />
-          Waiting for the host to open a game room…
-        </div>
+          <div className="spinner" />{translate("Waiting for the host to open a game room…")}</div>
       </LobbyFrame>
     );
   }
@@ -62,7 +61,7 @@ export function StagingScreen() {
             className="lobby-input"
             value={name}
             maxLength={24}
-            aria-label="Your name"
+            aria-label={translate("Your name")}
             onChange={(e) => {
               setName(e.target.value);
               rememberPlayerName(e.target.value);
@@ -76,14 +75,12 @@ export function StagingScreen() {
       return (
         <span className={`occupant ${o.ready ? 'ready' : ''}`}>
           <span className="occupant-name">{o.name}</span>
-          <span className="occupant-status">{!o.connected ? 'Reserved — ask the host to open this seat' : o.ready ? <><Icon name="ui-check" size={12} className="ui-mark" /> Ready</> : 'not ready'}</span>
+          <span className="occupant-status">{!o.connected ? translate("Reserved — ask the host to open this seat") : o.ready ? <><Icon name="ui-check" size={12} className="ui-mark" />{translate(" Ready")}</> : translate("not ready")}</span>
         </span>
       );
     }
     return (
-      <button className="btn primary take-seat" disabled={mySeat !== null || (locked && !codeText)} onClick={() => g().takeStagingSeat(seat, name.trim() || 'Player')}>
-        Take seat
-      </button>
+      <button className="btn primary take-seat" disabled={mySeat !== null || (locked && !codeText)} onClick={() => g().takeStagingSeat(seat, name.trim() || 'Player')}>{translate("Take seat")}</button>
     );
   };
 
@@ -93,23 +90,21 @@ export function StagingScreen() {
       <div className="lobby-dock-status" role="status">
         <div className="lobby-dock-note">
           {mySeat === null
-            ? 'Take an open seat to play.'
+            ? translate("Take an open seat to play.")
             : allReady
-              ? 'Everyone is Ready. Waiting for the host to start…'
+              ? translate("Everyone is Ready. Waiting for the host to start…")
               : me?.ready
-                ? 'Waiting for the other players to be Ready.'
-                : 'Choose your faction in your row, then press Ready.'}
+                ? translate("Waiting for the other players to be Ready.")
+                : translate("Choose your faction in your row, then press Ready.")}
         </div>
         {leaveReason && <div id="leave-seat-reason">{leaveReason}</div>}
       </div>
       {mySeat !== null && me && (
         <>
-          <button className="btn quiet" disabled={!!leaveReason} aria-describedby={leaveReason ? 'leave-seat-reason' : undefined} onClick={() => g().leaveStagingSeat()}>
-            Leave seat
-          </button>
+          <button className="btn quiet" disabled={!!leaveReason} aria-describedby={leaveReason ? 'leave-seat-reason' : undefined} onClick={() => g().leaveStagingSeat()}>{translate("Leave seat")}</button>
           <button className={`btn big lobby-go ${me.ready ? '' : 'primary'}`} onClick={() => g().setStagingReady(!me.ready)}>
-            {me.ready ? <><Icon name="ui-check" size={14} className="ui-mark" /> Ready</> : 'Ready'}
-            <span className="btn-sub">{me.ready ? 'Click to change your mind' : 'Lock in your seat and faction'}</span>
+            {me.ready ? <><Icon name="ui-check" size={14} className="ui-mark" />{translate(" Ready")}</> : translate("Ready")}
+            <span className="btn-sub">{me.ready ? translate("Click to change your mind") : translate("Lock in your seat and faction")}</span>
           </button>
         </>
       )}
@@ -117,7 +112,7 @@ export function StagingScreen() {
   );
 
   return (
-    <LobbyFrame title="Game room" subtitle={`${host ? `Hosted by ${host}` : 'You joined this game'}. The host sets the map and starts the game.`} onBack={back} error={error} dock={dock}>
+    <LobbyFrame title={translate("Game room")} subtitle={translate("{0}. The host sets the map and starts the game.", String(host ? `Hosted by ${host}` : 'You joined this game'))} onBack={back} error={error} dock={dock}>
       {locked && mySeat === null && <JoinCodeField />}
       <div className="lobby-body">
         <SeatsTable

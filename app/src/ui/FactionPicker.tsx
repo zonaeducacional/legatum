@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // A TI4-style faction picker: a full-screen gallery of crests plus a detail sheet for the chosen
 // faction (lore, playstyle pips, strengths paired with their price, the painted cards of its special
 // unit and buildings, its goal in one block, and its counter). The click is the selection: clicking a tile (or arrowing to it) makes
@@ -72,7 +73,7 @@ export function FactionPicker({
   };
 
   const shown = value;
-  const shownName = shown === 'Random' ? 'Random' : FACTION_INFO[shown].name;
+  const shownName = shown === 'Random' ? translate('Random') : FACTION_INFO[shown].name;
 
   return (
     <div className="faction-picker">
@@ -80,14 +81,14 @@ export function FactionPicker({
         ref={trigger}
         className="lobby-select faction-current"
         aria-haspopup="dialog"
-        aria-label={`${label}: ${value === 'Random' ? value : FACTION_INFO[value].name}`}
+        aria-label={`${label}: ${value === 'Random' ? translate('Random') : FACTION_INFO[value].name}`}
         disabled={disabled}
         onClick={() => setOpen(true)}
       >
         <PortraitRoundel faction={value} size={48} />
         <span className="faction-current-text">
-          <span className="faction-current-name">{value === 'Random' ? value : FACTION_INFO[value].name}</span>
-          <span className="faction-current-identity">{value === 'Random' ? 'Decided by the map seed' : FACTION_SHEETS[value].identity}</span>
+          <span className="faction-current-name">{value === 'Random' ? translate('Random') : FACTION_INFO[value].name}</span>
+          <span className="faction-current-identity">{value === 'Random' ? translate("Decided by the map seed") : FACTION_SHEETS[value].identity}</span>
         </span>
       </button>
       <dialog
@@ -118,13 +119,12 @@ export function FactionPicker({
         }}
       >
         <header className="fs-head">
-          <h1 id={titleId}>Choose your empire</h1>
+          <h1 id={titleId}>{translate("Choose your empire")}</h1>
           <span className="fs-chosen" role="status" data-testid="faction-chosen">
             <Icon name="ui-check" size={14} className="ui-mark" />
-            <span>Chosen: <strong>{shownName}</strong></span>
+            <span>{translate("Chosen: ")}<strong>{shownName}</strong></span>
           </span>
-          <button className="btn primary fs-close" onClick={close} aria-label="Close faction picker">
-            Close {!touch && <Kbd>Return</Kbd>}
+          <button className="btn primary fs-close" onClick={close} aria-label={translate("Close faction picker")}>{translate("Close ")}{!touch && <Kbd>{translate("Return")}</Kbd>}
           </button>
         </header>
         <div className="fs-body">
@@ -148,8 +148,8 @@ export function FactionPicker({
               >
                 <PortraitRoundel faction={f} size={32} className="fs-thumb" />
                 <span className="fs-tile-text">
-                  <span className="fs-tile-name">{f === 'Random' ? 'Random' : FACTION_INFO[f].name}{f !== 'Random' && FACTION_SHEETS[f].early && <span className="fs-early-tag">Early design</span>}</span>
-                  <span className="fs-tile-identity">{f === 'Random' ? 'Decided by the map seed' : FACTION_SHEETS[f].identity}</span>
+                  <span className="fs-tile-name">{f === 'Random' ? translate("Random") : FACTION_INFO[f].name}{f !== 'Random' && FACTION_SHEETS[f].early && <span className="fs-early-tag">{translate("Early design")}</span>}</span>
+                  <span className="fs-tile-identity">{f === 'Random' ? translate("Decided by the map seed") : FACTION_SHEETS[f].identity}</span>
                 </span>
                 {current === i && <Icon name="ui-check" size={14} className="ui-mark fs-tile-check" />}
               </button>
@@ -162,15 +162,15 @@ export function FactionPicker({
                   {RANDOM_PORTRAIT_URL ? <img src={RANDOM_PORTRAIT_URL} alt="" draggable={false} /> : <Icon name="ui-random" size={72} className="random-mark" />}
                 </PortraitFrame>
                 <div className="fs-hero-text">
-                  <div className="fs-sheet-name">Random</div>
-                  <div className="fs-sheet-motto">Decided by the map seed</div>
+                  <div className="fs-sheet-name">{translate("Random")}</div>
+                  <div className="fs-sheet-motto">{translate("Decided by the map seed")}</div>
                   <StarDivider />
-                  <p className="fs-lore">A faction picked from the map seed when the game begins.</p>
+                  <p className="fs-lore">{translate("A faction picked from the map seed when the game begins.")}</p>
                 </div>
               </div>
               <StarDivider className="fs-random-divider" />
-              <section className="fs-random-candidates" aria-label="Possible factions">
-                <div className="fs-random-label">Could be any of these</div>
+              <section className="fs-random-candidates" aria-label={translate("Possible factions")}>
+                <div className="fs-random-label">{translate("Could be any of these")}</div>
                 <div className="fs-random-seals">
                   {FACTIONS.map((f) => <span key={f} className="fs-random-seal">
                     <PortraitRoundel faction={f} size={52} />
@@ -180,7 +180,7 @@ export function FactionPicker({
                     </span>
                   </span>)}
                 </div>
-                <p>The seed chooses one when the game begins.</p>
+                <p>{translate("The seed chooses one when the game begins.")}</p>
               </section>
             </div>
           ) : (
@@ -219,12 +219,12 @@ export function FactionSheetView({
       <div className="fs-hero">
         <PortraitFrame faction={faction} className="fs-portrait" />
         <div className="fs-hero-text">
-          <div className="fs-sheet-name">{info.name}{sheet.early && <span className="fs-early-tag" data-testid="fs-early">Early design</span>}</div>
+          <div className="fs-sheet-name">{info.name}{sheet.early && <span className="fs-early-tag" data-testid="fs-early">{translate("Early design")}</span>}</div>
           <p className="fs-lore">{sheet.lore}</p>
           <div className="fs-ratings">
-            <Pips label="Aggression" value={sheet.ratings.aggression} />
-            <Pips label="Economy" value={sheet.ratings.economy} />
-            <Pips label="Complexity" value={sheet.ratings.complexity} />
+            <Pips label={translate("Aggression")} value={sheet.ratings.aggression} />
+            <Pips label={translate("Economy")} value={sheet.ratings.economy} />
+            <Pips label={translate("Complexity")} value={sheet.ratings.complexity} />
           </div>
         </div>
       </div>
@@ -252,7 +252,7 @@ export function FactionSheetView({
         <div className="fs-facts">
           {goal && (
             <div className="fs-fact fs-goal">
-              <span className="lbl"><Icon name={goal.icon} size={13} />Goal</span>
+              <span className="lbl"><Icon name={goal.icon} size={13} />{translate("Goal")}</span>
               <div className="fs-goal-head"><b>{goal.name}</b><span><Amounts text={factionGoalTerms(faction)} /></span></div>
               <p><Amounts text={`${(goal.sheet ?? goal.detail)()}.`} /></p>
               {where && <p className="fs-goal-location">{where}</p>}
@@ -260,21 +260,21 @@ export function FactionSheetView({
           )}
           {!goal && sheet.early && (
             <div className="fs-fact fs-goal fs-goal-early" data-testid="fs-goal-early">
-              <span className="lbl"><Icon name="ui-alert" size={13} />Goal</span>
-              <p>Early design: no faction goal yet.</p>
+              <span className="lbl"><Icon name="ui-alert" size={13} />{translate("Goal")}</span>
+              <p>{translate("Early design: no faction goal yet.")}</p>
             </div>
           )}
           {(sheet.counteredBy || sheet.lose) && (
             <div className="fs-facts-col">
               {sheet.lose && (
                 <div className="fs-fact">
-                  <span className="lbl"><Icon name={FACT_ICONS.lose} size={13} />How you lose</span>
+                  <span className="lbl"><Icon name={FACT_ICONS.lose} size={13} />{translate("How you lose")}</span>
                   <p><Amounts text={sheet.lose} /></p>
                 </div>
               )}
               {sheet.counteredBy && (
                 <div className="fs-fact">
-                  <span className="lbl"><Icon name={FACT_ICONS.counter} size={13} />Countered by</span>
+                  <span className="lbl"><Icon name={FACT_ICONS.counter} size={13} />{translate("Countered by")}</span>
                   <p><Amounts text={sheet.counteredBy} /></p>
                 </div>
               )}

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 import { ageName } from '../data';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { feel, useCombatFx } from '../feel';
@@ -119,7 +120,7 @@ export function ScoreCheck({ moment, dismiss }: { moment: Moment; dismiss(): voi
   // Counted when shown, however the check is closed (Continue, Return or Esc).
   useEffect(() => { if (coach) markSeen(coach); }, [coach, markSeen]);
   const myFaction = card.track.flatMap((t) => t.pieces).find((p) => p.isMine)?.faction;
-  return <div ref={root} key={moment.id} className={`era-takeover score-check ${reduced ? 'reduced' : ''}`} role="dialog" aria-modal="true" aria-label={`Score check: the ${ageName(card.name)} begins`}
+  return <div ref={root} key={moment.id} className={`era-takeover score-check ${reduced ? 'reduced' : ''}`} role="dialog" aria-modal="true" aria-label={translate("Score check: the {0} begins", String(ageName(card.name)))}
     data-testid="score-check" data-era={card.era}>
     <div className="et-art" aria-hidden="true">
       {art && <img src={art.small} srcSet={`${art.small} 1280w, ${art.large} 1920w`} sizes="100vw" alt="" draggable={false} />}
@@ -128,27 +129,27 @@ export function ScoreCheck({ moment, dismiss }: { moment: Moment; dismiss(): voi
     <div className="sc-body" onPointerDown={finish}>
       <header className="sc-head">
         <div>
-          <div className="sc-kicker">{card.replay ? `The ${ageName(card.name)} · the score now · Turn ${card.turn}` : `The ${ageName(card.name)} begins · Turn ${card.turn}`}</div>
-          <h2 className="sc-title">Score check</h2>
+          <div className="sc-kicker">{card.replay ? translate("The {0} · the score now · Turn {1}", String(ageName(card.name)), String(card.turn)) : translate("The {0} begins · Turn {1}", String(ageName(card.name)), String(card.turn))}</div>
+          <h2 className="sc-title">{translate("Score check")}</h2>
         </div>
-        <p className="sc-rule">{card.opener}{/* The advisor's note says it in full; never twice on one screen. */}{!coach && <><br />First to hold <b>{card.target} VP</b> for <b>10 turns</b> wins.</>}</p>
+        <p className="sc-rule">{card.opener}{/* The advisor's note says it in full; never twice on one screen. */}{!coach && <><br />{translate("First to hold ")}<b>{card.target} VP</b>{translate(" for ")}<b>{translate("10 turns")}</b>{translate(" wins.")}</>}</p>
       </header>
 
-      <section className="sc-panel sc-track" aria-label="Who is ahead" data-testid="score-track">
+      <section className="sc-panel sc-track" aria-label={translate("Who is ahead")} data-testid="score-track">
         <ol style={{ gridTemplateColumns: `repeat(${card.track.length}, minmax(0, 1fr))` }}>
           {card.track.map((s) => <li key={s.vp} className={`${s.pieces.some((p) => p.isMine) ? 'mine' : ''} ${s.vp === card.target ? 'win' : ''}`} data-vp={s.vp}>
             <span className="sc-pieces">
-              {s.pieces.map((p) => <span key={p.id} className={`sc-piece${p.isMine ? ' mine' : ''}`} data-vp={s.vp} title={`${p.name}: ${s.vp} VP`}>{p.unmet ? <EmpireCrest e={{ faction: p.faction, ink: p.color, unmet: true }} size={CREST} /> : <CrestMedallion faction={p.faction} color={p.color} size={CREST} />}</span>)}
+              {s.pieces.map((p) => <span key={p.id} className={`sc-piece${p.isMine ? ' mine' : ''}`} data-vp={s.vp} title={translate("{0}: {1} VP", String(p.name), String(s.vp))}>{p.unmet ? <EmpireCrest e={{ faction: p.faction, ink: p.color, unmet: true }} size={CREST} /> : <CrestMedallion faction={p.faction} color={p.color} size={CREST} />}</span>)}
             </span>
-            <span className="sc-space">{s.vp === card.target ? `${s.vp} · Win` : s.vp}</span>
+            <span className="sc-space">{s.vp === card.target ? translate("{0} · Win", String(s.vp)) : s.vp}</span>
           </li>)}
         </ol>
         <p className="sc-standing"><span>{card.standing}</span><span>{card.leader}</span></p>
         {card.hold && <p className="sc-hold" role="alert">{card.hold}</p>}
       </section>
 
-      <section className="sc-panel sc-sheet" aria-label="Your score sheet" data-testid="score-sheet">
-        <div className="sc-row sc-cols" aria-hidden="true"><span>Your sheet</span><span>Scored and open</span><span>How to score more</span><span>VP left</span></div>
+      <section className="sc-panel sc-sheet" aria-label={translate("Your score sheet")} data-testid="score-sheet">
+        <div className="sc-row sc-cols" aria-hidden="true"><span>{translate("Your sheet")}</span><span>{translate("Scored and open")}</span><span>{translate("How to score more")}</span><span>{translate("VP left")}</span></div>
         {card.lines.map((l) => <div key={l.key} className={`sc-row${l.fresh ? ' fresh' : ''}`} data-line={l.key}>
           <span className="sc-name"><b>{l.name}</b><small>{l.terms}</small></span>
           <span className="sc-boxes">{l.boxes.map((b, i) => <span key={i} className={`sc-cell ${b.state}`}><span className={`sc-box ${b.state}`} title={b.title} aria-label={b.title} data-span={b.span ?? 1}
@@ -156,19 +157,19 @@ export function ScoreCheck({ moment, dismiss }: { moment: Moment; dismiss(): voi
           <span className="sc-how"><b>{l.how}</b>{l.detail && <small title={l.detail}>{l.detail}</small>}</span>
           <span className="sc-open">{l.open > 0 ? `+${l.open}` : '–'}</span>
         </div>)}
-        <ul className="sc-legend" aria-label="Key">{LEGEND.map((k) => <li key={k.state}><span className={`sc-box ${k.state}`} aria-hidden="true" />{k.text}</li>)}</ul>
+        <ul className="sc-legend" aria-label={translate("Key")}>{LEGEND.map((k) => <li key={k.state}><span className={`sc-box ${k.state}`} aria-hidden="true" />{k.text}</li>)}</ul>
       </section>
 
       <footer className="et-foot sc-foot">
-        {coach ? <aside className="sc-coach" aria-label="Advisor" data-testid="score-coach">
-          <h3>{myFaction && <FactionMark faction={myFaction} size={20} />}<span>How to win</span></h3>
+        {coach ? <aside className="sc-coach" aria-label={translate("Advisor")} data-testid="score-coach">
+          <h3>{myFaction && <FactionMark faction={myFaction} size={20} />}<span>{translate("How to win")}</span></h3>
           <ul>
-            <li>On your sheet, each small square is 1 victory point (VP); a wide one is 2. Filled ones are yours.</li>
-            {card.lines.some((l) => l.fresh) && <li>The gold-outlined square is this Age’s new card. Do what it says to score 1 VP.</li>}
-            <li>Hold <b>{card.target} VP</b> for <b>{HOLD_TURNS} turns</b> to win. If nobody does by turn {card.turnLimit}, the most VP then wins.</li>
+            <li>{translate("On your sheet, each small square is 1 victory point (VP); a wide one is 2. Filled ones are yours.")}</li>
+            {card.lines.some((l) => l.fresh) && <li>{translate("The gold-outlined square is this Age’s new card. Do what it says to score 1 VP.")}</li>}
+            <li>{translate("Hold ")}<b>{card.target} VP</b>{translate(" for ")}<b>{HOLD_TURNS}{translate(" turns")}</b>{translate(" to win. If nobody does by turn ")}{card.turnLimit}{translate(", the most VP then wins.")}</li>
           </ul>
         </aside> : <span />}
-        <button ref={primary} className="btn primary" data-primary-action onClick={() => { feel.select(); dismiss(); }}>Continue <span className="kbd">Return</span></button>
+        <button ref={primary} className="btn primary" data-primary-action onClick={() => { feel.select(); dismiss(); }}>{translate("Continue ")}<span className="kbd">{translate("Return")}</span></button>
       </footer>
     </div>
   </div>;

@@ -1,3 +1,4 @@
+import { translate } from "../locale";
 // The last line of defence: a calm full-screen card when the app itself breaks, instead of a blank page.
 // Three ways in: a render error anywhere under the root (RootErrorBoundary), an unhandled error or
 // rejection that `isFatal` recognises (installGlobalErrorHandlers), and an engine that failed to download
@@ -251,7 +252,7 @@ export function CrashCard({ error, kind = 'crash', handlers }: { error: unknown;
 
   const hasSave = !!saved?.any;
   const engine = kind === 'engine';
-  const heading = engine ? 'The game could not load' : 'Something went wrong';
+  const heading = engine ? translate("The game could not load") : translate("Something went wrong");
   const goBack = !engine && !!saved?.again && saved.earlier;
   const sentence = engine
     ? 'The game did not finish loading. Check your connection, then reload the page.'
@@ -277,18 +278,17 @@ export function CrashCard({ error, kind = 'crash', handlers }: { error: unknown;
         <h1 id="crash-title">{heading}</h1>
         <p id="crash-text" className="crash-text">{sentence}</p>
         <div className="crash-actions">
-          <button ref={reloadRef} type="button" className="btn primary crash-reload" onClick={() => act.reload()}>
-            Reload <span className="kbd">Return</span>
+          <button ref={reloadRef} type="button" className="btn primary crash-reload" onClick={() => act.reload()}>{translate("Reload ")}<span className="kbd">{translate("Return")}</span>
           </button>
-          {hasSave && <button type="button" className="btn" onClick={() => void onSave()}>Save to file</button>}
-          {goBack && <button type="button" className="btn" onClick={() => void act.previous()}>Reload on the previous turn</button>}
+          {hasSave && <button type="button" className="btn" onClick={() => void onSave()}>{translate("Save to file")}</button>}
+          {goBack && <button type="button" className="btn" onClick={() => void act.previous()}>{translate("Reload on the previous turn")}</button>}
         </div>
-        <p className="crash-more"><button type="button" className="btn quiet" onClick={() => void onCopy()}>Copy error details</button></p>
+        <p className="crash-more"><button type="button" className="btn quiet" onClick={() => void onCopy()}>{translate("Copy error details")}</button></p>
         <div role="status">
           {saveNote && <p className="crash-note">{saveNote}</p>}
           {copyNote && <p className="crash-note">{copyNote}</p>}
         </div>
-        {manual && <textarea ref={detailsRef} className="crash-details" readOnly value={manual} aria-label="Error details" rows={6} onFocus={(e) => e.currentTarget.select()} />}
+        {manual && <textarea ref={detailsRef} className="crash-details" readOnly value={manual} aria-label={translate("Error details")} rows={6} onFocus={(e) => e.currentTarget.select()} />}
       </div>
     </main>
   );
